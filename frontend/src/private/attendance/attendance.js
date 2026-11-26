@@ -61,16 +61,12 @@ export const startViewMap = async (nearestSite) => {
 
 
 async function initComponent() {
-
   setButtonsState(null, null);
   displayAlert(alertInfo,
         'Conectando con el servicio de Georreferenciación...', 1500);
-
   try {
     await loadSites();
-
     await startViewMap(null); 
-
     await defineCurrentPosition();
   } catch (e) {
     console.error('[attendance] initComponent failed', e); 

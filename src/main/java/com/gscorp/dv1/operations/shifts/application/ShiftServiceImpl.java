@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -256,6 +257,16 @@ public class ShiftServiceImpl implements ShiftService {
                 .toList();
     }
 
+    @Value("${attendance.early-checkin-minutes:45}")
+    private long earlyCheckinMinutes;
+
+    @Transactional(readOnly = true)
+    public Optional<Shift> findShiftToStart(UUID userExternalId, OffsetDateTime ts) {
+        return shiftRepository.findFirstShiftToAssign(
+            userExternalId, ts, ts.plusMinutes(earlyCheckinMinutes)
+        );
+    }
+
     @Transactional
     public Shift assignAndStartShift(UUID userExternalId, OffsetDateTime punchTs){
         if (userExternalId == null) {
@@ -267,15 +278,13 @@ public class ShiftServiceImpl implements ShiftService {
         // Verificar si ya tiene un turno activo
         Optional<Shift> activeShiftOpt = shiftRepository.findActiveShiftToAssign(userExternalId);
         if(activeShiftOpt.isPresent()) return activeShiftOpt.get();
-        Optional<Shift> shiftOpt = shiftRepository.findFirstShiftToAssign(
-                                            userExternalId, punchTs);
-        if (shiftOpt.isPresent()){
-            Shift shift = shiftOpt.get();
-            shift.setStatus(ShiftStatus.IN_PROGRESS);
-            shift.setStartExecutionTs(punchTs);
-            return shiftRepository.save(shift);
-        }
-        return null;
+        Shift shift = findShiftToStart(userExternalId, punchTs)
+                .orElseThrow(() -> new IllegalStateException(
+                    "No se encontrao un turno asignado."
+                ));
+        shift.setStatus(ShiftStatus.IN_PROGRESS);
+        shift.setStartExecutionTs(punchTs);
+        return shiftRepository.save(shift);
     }
 
     @Transactional

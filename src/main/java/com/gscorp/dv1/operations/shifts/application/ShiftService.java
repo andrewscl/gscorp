@@ -67,6 +67,10 @@ public interface ShiftService {
                             int limit
                         );
 
+    Optional<Shift> findShiftToStart(
+                            UUID userExternalId,
+                            OffsetDateTime ts);
+
     Shift assignAndStartShift(
                         UUID userExternalId,
                         OffsetDateTime punchTs

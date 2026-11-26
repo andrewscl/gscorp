@@ -114,8 +114,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         if(activeShiftOpt.isPresent()){
             nextAction = "OUT";
         } else {
-            Optional<Shift> plannedShiftOpt = shiftRepository.findFirstShiftToAssign(
-                                                    userExternalId, now);
+            Optional<Shift> plannedShiftOpt = shiftService.findShiftToStart(userExternalId, now);
             System.out.println("Planned shift: " + plannedShiftOpt.orElse(null));
             if(plannedShiftOpt.isEmpty()){
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -662,7 +661,6 @@ public class AttendanceServiceImpl implements AttendanceService {
                     return "Último marcaje: " + date + " (" + action + ")";
                 })
                 .orElse("Sin marcaciones registradas.");
-
         Optional<Shift> active = shiftRepository.findActiveShiftToAssign(userExternalId);
         if (active.isPresent()) {
             return new AttendanceCardState (
@@ -670,7 +668,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 "Registrar salida", "Turno en curso", lastPunchText
             );
         }
-        Optional<Shift> planned = shiftRepository.findFirstShiftToAssign(userExternalId, now);
+        Optional<Shift> planned = shiftService.findShiftToStart(userExternalId, now);
         if (planned.isPresent()) {
             Shift shift = planned.get();
             String startTime = shift.getStartTs()
