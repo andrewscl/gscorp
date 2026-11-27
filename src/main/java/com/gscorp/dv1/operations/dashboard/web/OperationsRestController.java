@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.gscorp.dv1.attendance.application.AttendanceStatService;
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.dashboard.web.dto.OperationsDashboardResponse;
+import com.gscorp.dv1.operations.dashboard.web.dto.OpsPlanDashboardResponse;
 import com.gscorp.dv1.operations.shiftrequests.application.ShiftRequestStatService;
 import com.gscorp.dv1.operations.shifts.application.ShiftStatService;
 
@@ -49,19 +50,14 @@ public class OperationsRestController {
     }
 
     @GetMapping("/ops-plan-dashboard-metrics")
-    public OperationsDashboardResponse getOpsPlanDashboard (
+    public OpsPlanDashboardResponse getOpsPlanDashboard (
                     @AuthenticationPrincipal SecurityUser securityUser,
                     @RequestParam(required = false) String zoneIdStr
     ){
         if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
         UUID userExternalId = securityUser.getUser().getExternalId();
-        OperationsDashboardResponse metrics = new OperationsDashboardResponse(
-                shiftRequestStatService
-                    .getProjectSiteShiftRequestsSummaryTodaySummaryByUserExternalId(userExternalId),
-                attendanceStatService
-                    .getProjectSiteAttendancesTodaySummaryByUserExternalId(userExternalId),
-                shiftStatService
-                    .getNext24hoursProjectSiteShiftsSummary(userExternalId, zoneIdStr),
+        OpsPlanDashboardResponse metrics = new OpsPlanDashboardResponse(
+                shiftStatService.getNext24hoursProjectSiteShiftsSummary(userExternalId, zoneIdStr),
                 shiftStatService.getShiftsCountNext24Hours(userExternalId)
             );
         return metrics;
