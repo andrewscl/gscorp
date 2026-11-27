@@ -1,4 +1,3 @@
-// charts/shifts/shifts-planned-donut.ts
 import { createSummaryDonut } from './summary-donut';
 import { planningCounts } from './planning-counts';
 
