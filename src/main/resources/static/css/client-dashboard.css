@@ -171,7 +171,7 @@ p {
   width: 100%;
   position: relative;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .site-shifts-chart .site-shifts-chart-container #site-coverage-bar-chart {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .site-shifts-chart .site-shifts-chart-container .site-bar-chart {
   width: 100%;
   height: 14rem;
   min-height: 13rem;
@@ -181,57 +181,57 @@ p {
     padding: 0.875rem;
     border-radius: 0.75rem;
   }
-  .private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .site-shifts-chart .site-shifts-chart-container #site-coverage-bar-chart {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .site-shifts-chart .site-shifts-chart-container #site-bar-chart {
     height: 14rem;
   }
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper {
   display: flex;
   flex-direction: column;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .shifts-coverage-donut-container {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .shifts-donut-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .shifts-coverage-donut-container .shifts-coverage-donut-chart {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .shifts-donut-container .shifts-donut-chart {
   width: 100%;
   height: 12rem;
 }
 @media (max-width: 30rem) {
-  .private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .shifts-coverage-donut-container {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .shifts-donut-container {
     gap: 0.75rem;
   }
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .card-info {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .card-info {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .card-info .card-totals {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .card-info .card-totals {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .card-info .card-totals .total-value,
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .card-info .card-totals .meta-value {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .card-info .card-totals .total-value,
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .card-info .card-totals .meta-value {
   font-family: "Montserrat", sans-serif;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-coverage-donut-wrapper .card-info .card-totals .total-unit {
+.private-layout .main-content .content .client-dashboard .dashboard-period .kpis-line .shifts-donut-wrapper .card-info .card-totals .total-unit {
   font-family: "Montserrat", sans-serif;
   font-size: 0.875rem;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper {
   display: flex;
   flex-direction: column;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .chart-section-title {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .chart-section-title {
   font-family: "Montserrat", sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
@@ -240,48 +240,47 @@ p {
   line-height: 1.2;
   margin: 0 0 1rem;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut {
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
   width: 100%;
   margin-bottom: 1rem;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] {
   flex: 1;
   min-width: 9.375rem;
   min-height: 10rem;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #e2e8f0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 0.875rem;
   padding: 1rem;
   text-align: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node]:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.08);
-  transform: translateY(-3px);
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node]:hover {
+  background: #f8fafc;
+  transform: none;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper .hourly-donut {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper .hourly-donut {
   width: 8.75rem;
   height: 8.75rem;
   margin: 0 auto;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info {
   margin-top: 0.5rem;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
   font-family: "Montserrat", sans-serif;
   font-size: 0.825rem;
   font-weight: 600;
@@ -290,7 +289,7 @@ p {
   letter-spacing: 0.3px;
   margin: 0 0 0.25rem 0;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,7 +297,7 @@ p {
   margin-top: 0.4rem;
   padding: 0.25rem 0;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
   font-family: "Montserrat", sans-serif;
   font-size: 0.825rem;
   font-weight: 600;
@@ -306,8 +305,8 @@ p {
   color: #475569;
   line-height: 1;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-slash,
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .meta-value {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-slash,
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .meta-value {
   font-family: "Montserrat", sans-serif;
   font-size: 0.825rem;
   font-weight: 600;
@@ -315,7 +314,7 @@ p {
   color: #94a3b8;
   line-height: 1;
 }
-.private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-unit {
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-unit {
   font-family: "Montserrat", sans-serif;
   font-size: 0.825rem;
   font-weight: 600;
@@ -324,17 +323,17 @@ p {
   line-height: 1;
 }
 @media (max-width: 480px) {
-  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut {
     gap: 0.75rem;
   }
-  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] {
     min-width: 7.5rem;
     padding: 0.75rem;
   }
-  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
     font-size: 0.75rem;
   }
-  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-coverage-ingress-donut-wrapper .shifts-coverage-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
+  .private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
     font-size: 1.1rem;
   }
 }/*# sourceMappingURL=client-dashboard.css.map */

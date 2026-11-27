@@ -1,9 +1,9 @@
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
 @use '../abstracts/palette' as *;
-@use '../private/operations/dashboards/fragments/shifts-coverage-ingress-donut' as * ;
+@use '../private/operations/dashboards/fragments/shifts-ingress-donut' as * ;
 @use '../private/operations/dashboards/fragments/site-shift-chart' as *;
-@use '../private/operations/dashboards/fragments/shifts-coverage-donut' as *;
+@use '../private/operations/dashboards/fragments/shifts-donut' as *;
 
 .private-layout{
     .main-content{
@@ -37,9 +37,9 @@
                             grid-template-columns: 1fr;
                         }
                         @include site-shifts-chart-style();
-                        @include shifts-coverage-donut();
+                        @include shifts-donut();
                     }
-                    @include shifts-coverage-ingress-donut();
+                    @include shifts-ingress-donut();
                 }
             }
         }
