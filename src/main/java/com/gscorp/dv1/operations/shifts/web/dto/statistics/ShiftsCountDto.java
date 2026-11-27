@@ -1,10 +1,10 @@
-package com.gscorp.dv1.operations.shifts.web.dto;
+package com.gscorp.dv1.operations.shifts.web.dto.statistics;
 
 import java.time.OffsetDateTime;
 
-import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftsCountLast24HoursProjection;
+import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftsCountProjection;
 
-public record ShiftsCountLast24HoursDto (
+public record ShiftsCountDto (
     Long totalShifts,
     Long unplannedShifts,
     Long plannedShifts,
@@ -19,8 +19,8 @@ public record ShiftsCountLast24HoursDto (
     Double uncoveredPct,
     OffsetDateTime startTs
 ){
-    public static ShiftsCountLast24HoursDto
-            fromProjection(ShiftsCountLast24HoursProjection p){
+    public static ShiftsCountDto
+            fromProjection(ShiftsCountProjection p){
         if (p == null) return null;
         long total = nz(p.getTotalShifts());
         long cancelled = nz(p.getCancelledShifts());
@@ -29,7 +29,7 @@ public record ShiftsCountLast24HoursDto (
         long covered = valid - uncovered;
         double coveredPct = valid == 0 ? 0.0 : round1( covered * 100.0 / valid) ;
         double uncoveredPct = valid == 0 ? 0.0 : round1( 100.0 - coveredPct) ;
-        return new ShiftsCountLast24HoursDto(
+        return new ShiftsCountDto(
             p.getTotalShifts(),
             p.getUnplannedShifts(),
             p.getPlannedShifts(),

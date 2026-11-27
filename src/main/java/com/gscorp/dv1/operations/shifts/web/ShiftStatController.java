@@ -37,6 +37,16 @@ public class ShiftStatController {
         return ResponseEntity.ok(dtos);
     }
 
-
+    @GetMapping("/getNext24Hours")
+    public ResponseEntity<List<ProjectSiteShiftsSummaryDto>> getNext24Hours(
+        @AuthenticationPrincipal SecurityUser securityUser,
+        @RequestParam(required = false) String zoneIdStr
+    ){
+        UUID userExternalId = securityUser.getUser().getExternalId();
+        List<ProjectSiteShiftsSummaryDto> dtos = 
+            shiftStatService.getNext24hoursProjectSiteShiftsSummary(
+                                            userExternalId, zoneIdStr);
+        return ResponseEntity.ok(dtos);
+    }
 
 }

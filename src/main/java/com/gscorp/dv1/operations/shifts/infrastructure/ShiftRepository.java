@@ -19,7 +19,7 @@ import com.gscorp.dv1.operations.shiftassignments.infrastructure.ShiftAssignment
 import com.gscorp.dv1.operations.shiftrequests.infrastructure.ShiftRequest;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ProjectSiteShiftsSummaryProjection;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftProjection;
-import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftsCountLast24HoursProjection;
+import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftsCountProjection;
 
 @Repository
 public interface ShiftRepository extends JpaRepository<Shift, Long>{
@@ -74,7 +74,7 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
             AND sh.startTs <= :until
         GROUP BY sh.startTs
         """)
-    List<ShiftsCountLast24HoursProjection> getShiftsCountLast24Hours (
+    List<ShiftsCountProjection> getShiftsCountLast24Hours (
             @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
             @Param("projectIds") List<Long> projectIds,
             @Param("since") OffsetDateTime since,

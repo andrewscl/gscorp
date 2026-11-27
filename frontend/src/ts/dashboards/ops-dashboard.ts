@@ -9,7 +9,7 @@ import { mkChart } from "../lib/echarts-setup";
 const ROOT_SELECTOR = '#ops-dashboard-root';
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const LOG = '[OpsDashboard]';
-
+    
 type RegisteredChart = {
     ctrl: ChartController<any>;
     extractData: (res: OperationsDashboardResponse) => unknown;

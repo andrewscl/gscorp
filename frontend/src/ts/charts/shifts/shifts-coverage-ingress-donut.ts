@@ -1,20 +1,20 @@
 import { EChartsInstance } from '../../lib/echarts-setup';
 import { safeSetNoData } from '../../utils/chart-uiutils';
 import type { ChartController } from '../../types/chart-types';
-import type { ShiftsCountLast24HoursDto } from '../../types/ops-dashboard-types';
+import type { ShiftsCountDto } from '../../types/ops-dashboard-types';
 import type { EChartsType } from 'echarts/core';
 
 export async function initShiftCoverageIngressDonuts(
   selector: string,
   options: { mkChart: (el: HTMLElement) => EChartsType | null }
-): Promise<ChartController<ShiftsCountLast24HoursDto[]> | null> {
+): Promise<ChartController<ShiftsCountDto[]> | null> {
   
   const gridContainer = document.querySelector(selector) as HTMLElement | null;
   if (!gridContainer) return null;
 
   const activeCharts = new Map<string, EChartsInstance>();
 
-  function render(dataList?: ShiftsCountLast24HoursDto[]) {
+  function render(dataList?: ShiftsCountDto[]) {
     if (!gridContainer) return;
     // 2. Validación de datos recibidos desde el orquestador.
     if (!dataList || dataList.length === 0) {

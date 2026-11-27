@@ -14,7 +14,7 @@ import com.gscorp.dv1.components.ZoneResolver;
 import com.gscorp.dv1.components.dto.ZoneResolutionResult;
 import com.gscorp.dv1.operations.shifts.infrastructure.ShiftRepository;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ProjectSiteShiftsSummaryProjection;
-import com.gscorp.dv1.operations.shifts.web.dto.ShiftsCountLast24HoursDto;
+import com.gscorp.dv1.operations.shifts.web.dto.statistics.ShiftsCountDto;
 import com.gscorp.dv1.operations.shifts.web.dto.statistics.ProjectSiteShiftsSummaryDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
@@ -29,6 +29,7 @@ public class ShiftStatServiceImpl implements ShiftStatService {
     private final ShiftRepository shiftRepository;
     private final ZoneResolver zoneResolver;
     
+    @Override
     @Transactional(readOnly = true)
     public List<ProjectSiteShiftsSummaryDto> getLast24hoursProjectSiteShiftsSummary (
                                                     UUID userExternalId,
@@ -55,8 +56,38 @@ public class ShiftStatServiceImpl implements ShiftStatService {
                     .toList();
     }
 
+    @Override 
     @Transactional(readOnly = true)
-    public List<ShiftsCountLast24HoursDto> getShiftsCountLast24Hours(
+    public List<ProjectSiteShiftsSummaryDto> getNext24hoursProjectSiteShiftsSummary (
+                        UUID userExternalId, String zoneIdStr){
+        OffsetDateTime now = nowFor(userExternalId, zoneIdStr);
+        return buildSummary(now, now.plusHours(24));
+    }
+
+    private OffsetDateTime nowFor(UUID userExternalId, String zoneIdStr) {
+        if (userExternalId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
+        }
+        ZoneId zoneId = zoneResolver.resolveZone(userExternalId, zoneIdStr).zoneId();
+        return OffsetDateTime.now(zoneId);
+    }
+
+    private List<ProjectSiteShiftsSummaryDto> buildSummary(
+            OffsetDateTime fromTs, OffsetDateTime toTs) {
+        ProjectScope scope = userScopeService.getProjectScope();
+        return shiftRepository.findProjectSiteShiftsLast24HoursSummaryByProjectIds(
+                        scope.ignoreFilter(),
+                        scope.projectIds(),
+                        fromTs, toTs,
+                        null, null, null, null)
+                .stream()
+                .map(ProjectSiteShiftsSummaryDto::fromProjection)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ShiftsCountDto> getShiftsCountLast24Hours(
                                                 UUID userExternalId){
         if (userExternalId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
@@ -65,19 +96,32 @@ public class ShiftStatServiceImpl implements ShiftStatService {
         OffsetDateTime since = OffsetDateTime.now().minusHours(24);
         OffsetDateTime until = OffsetDateTime.now();
         var projections = shiftRepository.getShiftsCountLast24Hours(scope.ignoreFilter(), scope.projectIds(), since, until);
-        System.out.println("====== PROBANDO ENDPOINT LAST 24 HOURS ======");
-        System.out.println("Cantidad de registros devueltos: " + (projections != null ? projections.size() : "NULL"));
-        if (projections != null) {
-            projections.forEach(row -> {
-                System.out.println("Fecha/Hora: " + row.getStartTs() + " | Turnos: " + row.getTotalShifts());
-            });
-        }
-        System.out.println("=============================================");
         if (projections == null) {
             return List.of(); 
         }
         return projections.stream()
-                    .map(ShiftsCountLast24HoursDto::fromProjection)
+                    .map(ShiftsCountDto::fromProjection)
                     .toList();
     }
+
+    @Override 
+    @Transactional(readOnly = true)
+    public List<ShiftsCountDto> getShiftsCountNext24Hours(UUID userExternalId){
+        OffsetDateTime now = OffsetDateTime.now();
+        return buildShiftsCount(userExternalId, now, now.plusHours(24));
+    }
+
+    private List<ShiftsCountDto> buildShiftsCount(
+            UUID userExternalId, OffsetDateTime since, OffsetDateTime until) {
+        if (userExternalId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
+        }
+        ProjectScope scope = userScopeService.getProjectScope();
+        return shiftRepository
+                .getShiftsCountLast24Hours(scope.ignoreFilter(), scope.projectIds(), since, until)
+                .stream()
+                .map(ShiftsCountDto::fromProjection)
+                .toList();
+    }
+
 }

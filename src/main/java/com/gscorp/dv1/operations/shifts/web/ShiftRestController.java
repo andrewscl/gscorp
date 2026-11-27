@@ -31,7 +31,7 @@ import com.gscorp.dv1.operations.shifts.application.ShiftService;
 import com.gscorp.dv1.operations.shifts.application.ShiftStatService;
 import com.gscorp.dv1.operations.shifts.web.dto.CreateShift;
 import com.gscorp.dv1.operations.shifts.web.dto.ShiftDto;
-import com.gscorp.dv1.operations.shifts.web.dto.ShiftsCountLast24HoursDto;
+import com.gscorp.dv1.operations.shifts.web.dto.statistics.ShiftsCountDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
 
@@ -118,7 +118,7 @@ public class ShiftRestController {
     }
 
     @GetMapping("/last-24hours-shifts")
-    public ResponseEntity<List<ShiftsCountLast24HoursDto>> getShiftsCountLast24Hours (
+    public ResponseEntity<List<ShiftsCountDto>> getShiftsCountLast24Hours (
                 @AuthenticationPrincipal SecurityUser securityUser
     ){
         if (securityUser == null) {
@@ -146,7 +146,6 @@ public class ShiftRestController {
                     .map(ResponseEntity::ok)
                     .orElseGet(() -> ResponseEntity.noContent().build());
     }
-
 
     @GetMapping("/next-shifts/shift-request/{shiftRequestExternalId}/shift")
     public ResponseEntity<List<ShiftDto>> getUpComingShiftsByShiftRequest (

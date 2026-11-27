@@ -1,0 +1,38 @@
+import { createDashboard } from '../../lib/dashboard-runtime';
+import { OpsPlanDashboardService } from '../../services/ops-dashboard-service';
+import { OpsPlanDashboardResponse } from '../../types/ops-dashboard-types';
+import { initShiftsPlannedIngressDonut } from '../../charts/shifts/shifts-planned-ingress-donut';
+
+
+const ROOT_SELECTOR = '#ops-plan-dashboard-root';
+
+export async function init({ container }: { container: HTMLElement }) {
+    const service = new OpsPlanDashboardService();
+    const zoneId = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    return createDashboard<OpsPlanDashboardResponse>(container, {
+        rootSelector: ROOT_SELECTOR,
+        logPrefix: '[Ops Plan Dashboard]',
+        fetchMetrics: () => service.getOpsPlanDashboardMetrics(zoneId),
+        charts: [
+            {
+                init: initShiftsPlannedIngressDonut,
+                selector: '#shifts-planned-ingress-donut-card',
+                extract: (data) => data.shiftsCountNext24Hours,
+            },
+        ],
+    });
+
+}
+
+function boot() {
+    const root = document.querySelector<HTMLElement>(ROOT_SELECTOR);
+    if (root) void init({ container: root });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+} else {
+    boot();
+}
+

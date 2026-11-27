@@ -48,4 +48,23 @@ public class OperationsRestController {
         return metrics;
     }
 
+    @GetMapping("/ops-plan-dashboard-metrics")
+    public OperationsDashboardResponse getOpsPlanDashboard (
+                    @AuthenticationPrincipal SecurityUser securityUser,
+                    @RequestParam(required = false) String zoneIdStr
+    ){
+        if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
+        UUID userExternalId = securityUser.getUser().getExternalId();
+        OperationsDashboardResponse metrics = new OperationsDashboardResponse(
+                shiftRequestStatService
+                    .getProjectSiteShiftRequestsSummaryTodaySummaryByUserExternalId(userExternalId),
+                attendanceStatService
+                    .getProjectSiteAttendancesTodaySummaryByUserExternalId(userExternalId),
+                shiftStatService
+                    .getNext24hoursProjectSiteShiftsSummary(userExternalId, zoneIdStr),
+                shiftStatService.getShiftsCountNext24Hours(userExternalId)
+            );
+        return metrics;
+    }
+
 }

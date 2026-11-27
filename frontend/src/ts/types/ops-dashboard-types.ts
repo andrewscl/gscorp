@@ -2,8 +2,14 @@ export interface OperationsDashboardResponse {
     projectSiteShiftRequestsSummary: ProjectSiteShiftRequestsSummaryDto[];
     projectSiteAttendancesSummary: ProjectSiteAttendancesSummaryDto[];
     projectSiteShiftsSummary: ProjectSiteShiftsSummaryDto[];
-    shiftsCountLast24Hours: ShiftsCountLast24HoursDto[];
+    shiftsCountLast24Hours: ShiftsCountDto[];
 }
+
+export interface OpsPlanDashboardResponse {
+    projectSiteShiftsNext24Hours: ProjectSiteShiftsSummaryDto[];
+    shiftsCountNext24Hours: ShiftsCountDto[];
+}
+
 export interface ProjectSiteShiftRequestsSummaryDto {
     projectId: number;
     projectName: string;
@@ -30,7 +36,7 @@ export interface ProjectSiteShiftsSummaryDto {
     coveredPercentage: number;
     uncoveredPercentage: number;
 }
-export interface ShiftsCountLast24HoursDto {
+export interface ShiftsCountDto {
     totalShifts: number;
     unplannedShifts: number;
     plannedShifts: number;
