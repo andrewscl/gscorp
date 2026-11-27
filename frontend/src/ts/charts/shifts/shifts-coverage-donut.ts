@@ -40,7 +40,7 @@ export async function initShiftsCoverageDonut(
       return;
     }
 
-    const wrapper = container.closest('.shifts-coverage-donut-wrapper');
+    const wrapper = container.closest('.shifts-donut-wrapper');
     const totalNode = wrapper?.querySelector('.total-value');
     const metaNode = wrapper?.querySelector('.meta-value');
 
