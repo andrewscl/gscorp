@@ -17,13 +17,14 @@ export async function init({ container }: { container: HTMLElement }) {
         charts: [
             {
                 init: initShiftsPlannedIngressDonut,
-                selector: '#shifts-planned-ingress-donut-card',
+                selector: '#shifts-planned-ingress-donut',
                 extract: (data) => data.shiftsCountNext24Hours,
             },
         ],
     });
 
 }
+
 
 function boot() {
     const root = document.querySelector<HTMLElement>(ROOT_SELECTOR);
