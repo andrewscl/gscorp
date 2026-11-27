@@ -14,7 +14,11 @@ public record ProjectSiteShiftsSummaryDto (
     Long coveredShifts,
     Long uncoveredShifts,
     Double coveredPercentage,
-    Double uncoveredPercentage
+    Double uncoveredPercentage,
+    Long plannedShifts,
+    Long inProgressShifts,
+    Long completedShifts,
+    Long cancelledShifts
 ){
     public static ProjectSiteShiftsSummaryDto fromProjection (
         ProjectSiteShiftsSummaryProjection p
@@ -31,7 +35,11 @@ public record ProjectSiteShiftsSummaryDto (
             p.getCoveredShifts(),
             p.getUncoveredShifts(),
             p.getCoveredPercentage(),
-            p.getUncoveredPercentage()
+            p.getUncoveredPercentage(),
+            p.getPlannedShifts(),
+            p.getInProgressShifts(),
+            p.getCompletedShifts(),
+            p.getCancelledShifts()
         );
 
     }

@@ -2,7 +2,7 @@ import { mkChart } from "../../lib/echarts-setup";
 import { mapSiteCoverageDtoToMetricCoverage } from "../../mappers/dashboard-mappers";
 import { createCoverageBarOption } from "../options/coverage-bar-options";
 import type { ChartController } from "../../types/chart-types";
-import type { ProjectSiteShiftsSummaryDto } from "../../types/ops-dashboard-types";
+import type { ProjectSiteShiftsSummaryDto } from "../../types/ProjectSiteShiftsSummaryDto";
 
 export async function initSiteCoverageBarChart(
     selector: string

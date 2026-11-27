@@ -13,4 +13,8 @@ public interface ProjectSiteShiftsSummaryProjection {
     Long getUncoveredShifts();
     Double getCoveredPercentage();
     Double getUncoveredPercentage();
+    Long getPlannedShifts();
+    Long getInProgressShifts();
+    Long getCompletedShifts();
+    Long getCancelledShifts();
 }

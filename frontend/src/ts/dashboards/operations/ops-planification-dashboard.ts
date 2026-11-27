@@ -3,6 +3,7 @@ import { OpsPlanDashboardService } from '../../services/ops-dashboard-service';
 import type { OpsPlanDashboardResponse } from '../../types/ops-dashboard-types';
 import { initShiftsPlannedIngressDonut } from '../../charts/shifts/shifts-planned-ingress-donut';
 import { initShiftsPlannedDonut } from '../../charts/shifts/shifts-planned-donut';
+import { initSitePlannedBarChart } from '../../charts/site-coverage/site-planned-bar-chart';
 
 
 const ROOT_SELECTOR = '#ops-plan-dashboard-root';
@@ -26,6 +27,11 @@ export async function init({ container }: { container: HTMLElement }) {
                 selector: '#shifts-planned-ingress-donut',
                 extract: (data) => data.shiftsCountNext24Hours,
             },
+            {
+                init: initSitePlannedBarChart,
+                selector: '#site-planned-bar-chart',
+                extract: (data) => data.projectSiteShiftsNext24Hours,
+            }
         ],
     });
 

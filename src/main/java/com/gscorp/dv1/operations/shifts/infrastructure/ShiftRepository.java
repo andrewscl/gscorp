@@ -236,7 +236,11 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                 COALESCE (
                     (SUM(CASE WHEN sh.status = 'UNCOVERED' THEN 1.0 ELSE 0.0 END) /
                             NULLIF(SUM(CASE WHEN sh.status <> 'CANCELLED' THEN 1.0 ELSE 0.0 END), 0) )
-                , 0.0 ) * 100.0 AS uncoveredPercentage
+                , 0.0 ) * 100.0 AS uncoveredPercentage,
+                SUM(CASE WHEN sh.status = 'PLANNED'     THEN 1 ELSE 0 END) AS plannedShifts,
+                SUM(CASE WHEN sh.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgressShifts,
+                SUM(CASE WHEN sh.status = 'COMPLETED'   THEN 1 ELSE 0 END) AS completedShifts,
+                SUM(CASE WHEN sh.status = 'CANCELLED'   THEN 1 ELSE 0 END) AS cancelledShifts
             FROM Shift sh
             LEFT JOIN sh.site s
             LEFT JOIN s.project p

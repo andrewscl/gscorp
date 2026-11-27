@@ -1,10 +1,9 @@
-<div th:fragment="content" id="site-shifts-chart" class="site-shifts-chart">
+<div th:fragment="content(kind)"
+     th:id="|site-${kind}-shifts-chart|"
+     class="site-shifts-chart">
 
     <div class="site-shifts-chart-container">
-
-        <div id="site-coverage-bar-chart" class="site-coverage-bar-chart"></div>
-
+        <div th:id="|site-${kind}-bar-chart|" class="site-bar-chart"></div>
     </div>
 
 </div>
-

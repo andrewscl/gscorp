@@ -1,3 +1,5 @@
+import type { ProjectSiteShiftsSummaryDto } from "./ProjectSiteShiftsSummaryDto";
+
 export interface OperationsDashboardResponse {
     projectSiteShiftRequestsSummary: ProjectSiteShiftRequestsSummaryDto[];
     projectSiteAttendancesSummary: ProjectSiteAttendancesSummaryDto[];
@@ -24,18 +26,7 @@ export interface ProjectSiteAttendancesSummaryDto {
     siteName: string;
     attendanceCount: number;
 }
-export interface ProjectSiteShiftsSummaryDto {
-    projectExternalId: string;
-    projectName: string;
-    siteExternalId: string;
-    siteName: string;
-    shifts: number;
-    validShifts: number;
-    coveredShifts: number;
-    uncoveredShifts: number;
-    coveredPercentage: number;
-    uncoveredPercentage: number;
-}
+
 export interface ShiftsCountDto {
     totalShifts: number;
     unplannedShifts: number;
