@@ -1,7 +1,8 @@
 import { createDashboard } from '../../lib/dashboard-runtime';
 import { OpsPlanDashboardService } from '../../services/ops-dashboard-service';
-import { OpsPlanDashboardResponse } from '../../types/ops-dashboard-types';
+import type { OpsPlanDashboardResponse } from '../../types/ops-dashboard-types';
 import { initShiftsPlannedIngressDonut } from '../../charts/shifts/shifts-planned-ingress-donut';
+import { initShiftsPlannedDonut } from '../../charts/shifts/shifts-planned-donut';
 
 
 const ROOT_SELECTOR = '#ops-plan-dashboard-root';
@@ -15,6 +16,11 @@ export async function init({ container }: { container: HTMLElement }) {
         logPrefix: '[Ops Plan Dashboard]',
         fetchMetrics: () => service.getOpsPlanDashboardMetrics(zoneId),
         charts: [
+            {
+                init: initShiftsPlannedDonut,
+                selector: '#shifts-planned-donut',
+                extract: (data) => data.shiftsCountNext24Hours,
+            },
             {
                 init: initShiftsPlannedIngressDonut,
                 selector: '#shifts-planned-ingress-donut',

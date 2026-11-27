@@ -1,12 +1,12 @@
 import { safeSetNoData } from '../../utils/chart-uiutils';
 import type { ChartController } from '../../types/chart-types';
-import type { ShiftsCountLast24HoursDto } from '../../types/ops-dashboard-types';
+import type { ShiftsCountDto } from '../../types/ops-dashboard-types';
 import type { EChartsType } from 'echarts/core';
 
 export async function initShiftsCoverageDonut(
   selector: string,
   options: { mkChart: (el: HTMLElement) => EChartsType | null }
-): Promise<ChartController<ShiftsCountLast24HoursDto[]> | null> {
+): Promise<ChartController<ShiftsCountDto[]> | null> {
 
   const element = document.querySelector<HTMLElement>(selector);
   if (!element) return null;
@@ -16,7 +16,7 @@ export async function initShiftsCoverageDonut(
   const container: HTMLElement = element;
   const chart: EChartsType = instance;
 
-  function render(dataList?: ShiftsCountLast24HoursDto[]) {
+  function render(dataList?: ShiftsCountDto[]) {
     chart.clear();
     container.querySelector('.chart-placeholder')?.remove();
 
