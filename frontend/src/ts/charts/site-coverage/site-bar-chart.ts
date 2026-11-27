@@ -15,9 +15,10 @@ export function createSiteBarChart(config: SiteBarChartConfig) {
         selector: string,
         options: { mkChart: (el: HTMLElement) => EChartsType | null }
     ): Promise<ChartController<ProjectSiteShiftsSummaryDto[]> | null> {
-        console.log('[SiteBar] init', selector, !!document.querySelector(selector));
+
         const container = document.querySelector<HTMLElement>(selector);
         if (!container) return null;
+
         const chart = options.mkChart(container);
         if (!chart) return null;
 

@@ -3,7 +3,7 @@
 @use '../../../../abstracts/palette' as *;
 @use '../fragments/site-shift-chart' as * ;
 @use '../fragments/shifts-donut' as *;  
-@use '../fragments/shifts-coverage-donut' as *;
+@use '../fragments/shifts-ingress-donut' as *;
 
 .private-layout {
     .main-content {
@@ -37,9 +37,9 @@
                             grid-template-columns: 1fr;
                         }
                         @include site-shifts-chart-style();
-                        @include shifts-coverage-donut();
+                        @include shifts-donut();
                     }
-                    @include shifts-donut();
+                    @include shifts-ingress-donut();
                 }
             }
         }
