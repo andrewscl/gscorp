@@ -252,20 +252,19 @@ p {
   min-width: 9.375rem;
   min-height: 10rem;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #e2e8f0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 0.875rem;
   padding: 1rem;
   text-align: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node]:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.08);
-  transform: translateY(-3px);
+  background: #f8fafc;
+  transform: none;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
   width: 100%;
@@ -335,6 +334,9 @@ p {
     font-size: 0.75rem;
   }
   .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
+    font-size: 1.1rem;
+  }
+}/*# sourceMappingURL=ops-dashboard.css.map */-shift-node] .card-info .card-totals .total-value {
     font-size: 1.1rem;
   }
 }/*# sourceMappingURL=ops-dashboard.css.map */
