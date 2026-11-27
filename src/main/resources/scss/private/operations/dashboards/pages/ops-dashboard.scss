@@ -2,7 +2,7 @@
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/palette' as *;
 @use '../fragments/site-shift-chart' as * ;
-@use '../fragments/shifts-coverage-ingress-donut' as *;
+@use '../fragments/shifts-ingress-donut' as *;
 @use '../fragments/shifts-coverage-donut' as *;
 
 .private-layout {
@@ -39,7 +39,7 @@
                         @include site-shifts-chart-style();
                         @include shifts-coverage-donut();
                     }
-                    @include shifts-coverage-ingress-donut();
+                    @include shifts-ingress-donut();
                 }
             }
         }

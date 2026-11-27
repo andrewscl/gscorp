@@ -4,9 +4,9 @@
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/typography' as *;
 
-@mixin shifts-coverage-ingress-donut(){
+@mixin shifts-ingress-donut(){
 
-    .shift-coverage-ingress-donut-wrapper {
+    .shift-ingress-donut-wrapper {
         display: flex;
         flex-direction: column;
 
@@ -17,7 +17,7 @@
             margin: 0 0 1rem;
         }
 
-        .shifts-coverage-ingress-donut {
+        .shifts-ingress-donut {
                 display: flex;
                 flex-wrap: wrap; // Permite que salten de línea en pantallas ultra pequeñas
                 gap: 1.25rem;
