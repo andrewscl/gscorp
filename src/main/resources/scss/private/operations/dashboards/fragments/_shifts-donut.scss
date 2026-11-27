@@ -4,18 +4,18 @@
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/typography' as *;
 
-@mixin shifts-coverage-donut(){
+@mixin shifts-donut(){
 
-    .shifts-coverage-donut-wrapper {
+    .shifts-donut-wrapper {
         display: flex;
         flex-direction: column;
 
-        .shifts-coverage-donut-container {
+        .shifts-donut-container {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 width: 100%;
-                .shifts-coverage-donut-chart {
+                .shifts-donut-chart {
                     width: 100%;
                     height: 12rem;
                 }
