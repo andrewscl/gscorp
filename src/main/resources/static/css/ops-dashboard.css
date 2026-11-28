@@ -275,7 +275,6 @@ p {
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #94a3b8;
-  margin-bottom: 0.25rem;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
   width: 100%;
@@ -289,11 +288,11 @@ p {
   margin: 0 auto;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #475569;
@@ -305,11 +304,11 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  padding: 0.25rem 0;
+  padding: 0.15rem 0;
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #475569;
@@ -318,7 +317,7 @@ p {
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-slash,
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .meta-value {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #94a3b8;
@@ -326,7 +325,7 @@ p {
 }
 .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-unit {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #94a3b8;
@@ -346,4 +345,4 @@ p {
   .private-layout .main-content .content .ops-dashboard-root .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
     font-size: 1.1rem;
   }
-}/*# sourceMappingURL=ops-dashboard.css.map */
+}/*# sourceMappingURL=ops-dashboard.css.map */MappingURL=ops-dashboard.css.map */

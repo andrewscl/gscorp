@@ -49,16 +49,13 @@
                     .block-date {
                         @include montserrat-font(0.75rem, 600);
                         color: $label-text-color;
-                        margin-bottom: 0.25rem;
                     }
-
                     // Contenedor del canvas de ECharts
                     .donut-wrapper {
                         width: 100%;
                         display: flex;
                         justify-content: center;
                         align-items: center;
-
                         .hourly-donut {
                             width: 8.75rem;
                             height: 8.75rem;
@@ -68,9 +65,9 @@
 
                     // Bloque de textos
                     .card-info {
-                        margin-top: 0.25rem;
+                        margin-top: 0.2rem;
                         .block-title {
-                            @include montserrat-font(0.825rem, 600);
+                            @include montserrat-font(0.8rem, 600);
                             color: $heading-color;
                             letter-spacing: 0.3px;
                             margin: 0 0 0.25rem 0;
@@ -80,22 +77,22 @@
                             align-items: center;
                             justify-content: center;
                             gap: 0.2rem;       
-                            padding: 0.25rem 0;
+                            padding: 0.15rem 0;
                             .total-value {
-                                @include montserrat-font(0.825rem, 600);
+                                @include montserrat-font(0.8rem, 600);
                                 color: $heading-color;
                                 line-height: 1;
                             }
                             // El separador "/" y la Meta
                             .total-slash,
                             .meta-value {
-                                @include montserrat-font(0.825rem, 600);
+                                @include montserrat-font(0.8rem, 600);
                                 color: $label-text-color;
                                 line-height: 1;
                             }
                             // La unidad corregida (Sin transformaciones raras, todo en minúscula limpia)
                             .total-unit {
-                                @include montserrat-font(0.825rem, 600); // Mismo tamaño visual que el resto
+                                @include montserrat-font(0.8rem, 600); // Mismo tamaño visual que el resto
                                 color: $label-text-color;
                                 line-height: 1;
                             }
