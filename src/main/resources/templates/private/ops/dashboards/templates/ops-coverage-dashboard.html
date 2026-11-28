@@ -1,0 +1,26 @@
+<div id="ops-coverage-dashboard-root" class="ops-coverage-dashboard-root">
+
+        <section class="dashboard-period" aria-labelledby="next-24-hours-title">
+
+                <div class="dashboard-section-header">
+                        <h2 id="next-24-hours-title" class="dashboard-section-title">
+                                Cobertura de Turnos próximas 24 horas
+                        </h2>
+                        <button type="button" class="btn btn-primary"
+                                data-path="/private/shift-assignments/list">
+                                Ver turnos →
+                        </button>
+                </div>
+
+                <div class="kpis-line">
+                        <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content('coverage')}"></div>
+                        <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('coverage')}"></div>
+                </div>
+
+                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('coverage', 'Cobertura por hora de ingreso')}"></div>
+
+        </section>
+
+</div>
+
+<script type="module" src="/assets/private/ops-coverage-dashboard.js"></script>
