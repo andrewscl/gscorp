@@ -266,6 +266,14 @@ p {
   background: #f8fafc;
   transform: none;
 }
+.private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .block-date {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+  margin-bottom: 0.25rem;
+}
 .private-layout .main-content .content .client-dashboard .dashboard-period .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
   width: 100%;
   display: flex;

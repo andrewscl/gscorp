@@ -43,6 +43,12 @@
                         transform: none;
                     }
 
+                    .block-date {
+                        @include montserrat-font(0.75rem, 600);
+                        color: $label-text-color;
+                        margin-bottom: 0.25rem;
+                    }
+
                     // Contenedor del canvas de ECharts
                     .donut-wrapper {
                         width: 100%;

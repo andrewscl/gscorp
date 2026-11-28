@@ -26,6 +26,14 @@ function formatHour(ts: string): string {
     : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function formatDay(ts: string): string {
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getDate()).padStart(2, '0')}/${MONTHS[d.getMonth()]}`;   // 09/oct
+}
+
 export function createHourlyDonutGrid(config: HourlyDonutConfig) {
   return async function init(
     selector: string,
@@ -56,7 +64,8 @@ export function createHourlyDonutGrid(config: HourlyDonutConfig) {
       }
 
       try {
-        dataList.forEach((item) => {
+        const ordered = [...dataList].sort((a, b) => Date.parse(a.startTs) - Date.parse(b.startTs));
+        ordered.forEach((item) => {
           const view = config.toView(item);
           const hasData = view.slices.some(s => s.value > 0);
 
@@ -67,9 +76,11 @@ export function createHourlyDonutGrid(config: HourlyDonutConfig) {
           const title = clone.querySelector('.block-title');
           const value = clone.querySelector('.total-value');
           const meta = clone.querySelector('.meta-value');
+          const dateNode = clone.querySelector('.block-date');
           if (title) title.textContent = `${formatHour(item.startTs)} hrs`;
           if (value) value.textContent = view.valueText;
           if (meta) meta.textContent = view.metaText;
+          if (dateNode) dateNode.textContent = formatDay(item.startTs);
 
           grid.appendChild(clone); // donutEl sigue siendo el mismo nodo, ya dentro del DOM
 
@@ -121,9 +132,10 @@ export function createHourlyDonutGrid(config: HourlyDonutConfig) {
           });
           try { chart.resize(); } catch (_) {}
         });
+
       } catch (error) {
         console.error('Error renderizando donuts por hora:', error);
-        grid.innerHTML = '';
+        clear();
         safeSetNoData(null, grid, 'Error al cargar el gráfico');
       }
     }
