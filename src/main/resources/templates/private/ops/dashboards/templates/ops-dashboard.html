@@ -1,18 +1,17 @@
 <div id="ops-dashboard-root" class="ops-dashboard-root">
+    <section class="dashboard-period" aria-labelledby="overview-title">
 
-        <section class="dashboard-period" aria-labelledby="last-24-hours-title">
+        <div class="dashboard-section-header">
+            <h2 id="overview-title" class="dashboard-section-title">Operaciones</h2>
+        </div>
 
-                <h2 class="dashboard-section-title">Cobertura de Turnos últimas 24 horas</h2>
+        <div class="overview-kpis">
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('planned', 'Planificación', 'Próximas 24 hrs.', 'turnos', '/private/operations/ops-plan-dashboard')}"></div>
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('coverage', 'Cobertura', 'Últimas 24 hrs.', 'turnos', '/private/operations/ops-dashboard')}"></div>
+            <!-- rondas y supervisión: se agregan cuando tengan datos -->
+        </div>
 
-                <div class="kpis-line">
-                        <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content('coverage')}"></div>
-                        <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('coverage')}"></div>
-                </div>
-
-                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('coverage', 'Cobertura por hora de ingreso')}"></div>
-
-        </section>
-
+    </section>
 </div>
 
 <script type="module" src="/assets/private/ops-dashboard.js"></script>

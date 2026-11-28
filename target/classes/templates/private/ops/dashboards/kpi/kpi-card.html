@@ -1,0 +1,8 @@
+<div th:fragment="card(kind, title, window, unit, path)" class="kpi-card" th:attr="data-path=${path}">
+    <div class="kpi-card-head">
+        <h3 class="kpi-card-title" th:text="${title}"></h3>
+        <span class="kpi-card-window" th:text="${window}"></span>
+    </div>
+    <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content(${kind}, ${unit})}"></div>
+    <button type="button" class="header-action" th:attr="data-path=${path}">Ver detalle →</button>
+</div>

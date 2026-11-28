@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.gscorp.dv1.attendance.application.AttendanceStatService;
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.dashboard.web.dto.OperationsDashboardResponse;
+import com.gscorp.dv1.operations.dashboard.web.dto.OpsOverviewDashboardResponse;
 import com.gscorp.dv1.operations.dashboard.web.dto.OpsPlanDashboardResponse;
 import com.gscorp.dv1.operations.shiftrequests.application.ShiftRequestStatService;
 import com.gscorp.dv1.operations.shifts.application.ShiftStatService;
@@ -31,7 +32,20 @@ public class OperationsRestController {
     private final ShiftStatService shiftStatService;
 
     @GetMapping("/ops-dashboard-metrics")
-    public OperationsDashboardResponse getOperationsDashboard (
+    public OpsOverviewDashboardResponse getOperationsDashboard (
+                    @AuthenticationPrincipal SecurityUser securityUser,
+                    @RequestParam(required = false) String zoneIdStr
+    ){
+        if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
+        UUID userExternalId = securityUser.getUser().getExternalId();
+        return new OpsOverviewDashboardResponse(
+                shiftStatService.getShiftsCountLast24Hours(userExternalId),
+                shiftStatService.getShiftsCountNext24Hours(userExternalId)
+            );
+    }
+
+    @GetMapping("/ops-coverage-dashboard-metrics")
+    public OperationsDashboardResponse getOperationsCoverageDashboard (
                     @AuthenticationPrincipal SecurityUser securityUser,
                     @RequestParam(required = false) String zoneIdStr
     ){
@@ -56,11 +70,10 @@ public class OperationsRestController {
     ){
         if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
         UUID userExternalId = securityUser.getUser().getExternalId();
-        OpsPlanDashboardResponse metrics = new OpsPlanDashboardResponse(
+        return new OpsPlanDashboardResponse(
                 shiftStatService.getNext24hoursProjectSiteShiftsSummary(userExternalId, zoneIdStr),
                 shiftStatService.getShiftsCountNext24Hours(userExternalId)
-            );
-        return metrics;
+        );
     }
 
 }

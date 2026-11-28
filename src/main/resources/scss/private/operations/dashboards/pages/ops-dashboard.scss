@@ -29,17 +29,15 @@
                         line-height: 1.2;
                         margin: 0 0 1rem;
                     }
-                    .kpis-line {
+                    .overview-kpis {
                         display: grid;
                         grid-template-columns: minmax(11rem, 1fr) minmax(0, 2fr);
                         gap: 1.5rem;
                         @media (max-width: 768px) {
                             grid-template-columns: 1fr;
                         }
-                        @include site-shifts-chart-style();
                         @include shifts-donut();
                     }
-                    @include shifts-ingress-donut();
                 }
             }
         }

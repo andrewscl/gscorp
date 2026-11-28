@@ -1,10 +1,9 @@
 import { fetchJson } from "../utils/api";
-import type { OperationsDashboardResponse,
-    OpsPlanDashboardResponse,
-    OpsCoverageDashboardResponse } from "../types/ops-dashboard-types";
+import type { OpsPlanDashboardResponse, OpsCoverageDashboardResponse } from "../types/ops-dashboard-types";
+import { OpsOverviewResponse } from "../types/operations/ops-overview-response";
 
 export class OpsDashboardService {
-    async getOpsDashboardMetrics(zoneIdStr?: string): Promise<OperationsDashboardResponse>{
+    async getOpsDashboardMetrics(zoneIdStr?: string): Promise<OpsOverviewResponse>{
         const params = new URLSearchParams();
         if(zoneIdStr){
             params.append('zoneIdStr', zoneIdStr);
@@ -13,7 +12,7 @@ export class OpsDashboardService {
         const url = queryString
             ? `/api/operations/ops-dashboard-metrics?${queryString}` 
             : '/api/operations/ops-dashboard-metrics';
-        return fetchJson<OperationsDashboardResponse>(url);
+        return fetchJson<OpsOverviewResponse>(url);
     }
 }
 
@@ -25,8 +24,8 @@ export class OpsCoverageDashboardService {
         }
         const queryString = params.toString();
         const url = queryString
-            ? `/api/operations/ops-dashboard-metrics?${queryString}` 
-            : '/api/operations/ops-dashboard-metrics';
+            ? `/api/operations/ops-coverage-dashboard-metrics?${queryString}` 
+            : '/api/operations/ops-coverage-dashboard-metrics';
         return fetchJson<OpsCoverageDashboardResponse>(url);
     }
 }

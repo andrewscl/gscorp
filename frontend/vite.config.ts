@@ -9,7 +9,7 @@ export default defineConfig({
       input: {
         'private/client-dashboard': 'src/ts/dashboards/client-dashboard.ts',
         'private/admin': 'src/ts/dashboards/admin-dashboard.ts',
-        'private/ops-dashboard': 'src/ts/dashboards/ops-dashboard.ts',
+        'private/ops-dashboard': 'src/ts/dashboards/operations/ops-dashboard.ts',
         'private/ops-supervision-dashboard': 'src/ts/dashboards/ops-supervision-dashboard.ts',
         'private/ops-planification-dashboard': 'src/ts/dashboards/operations/ops-planification-dashboard.ts',
         'private/ops-coverage-dashboard': 'src/ts/dashboards/operations/ops-coverage-dashboard.ts',

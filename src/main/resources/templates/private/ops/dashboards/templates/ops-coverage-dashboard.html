@@ -4,7 +4,7 @@
 
                 <div class="dashboard-section-header">
                         <h2 id="next-24-hours-title" class="dashboard-section-title">
-                                Cobertura de Turnos próximas 24 horas
+                                Cobertura de Turnos últimas 24 horas
                         </h2>
                         <button type="button" class="btn btn-primary"
                                 data-path="/private/shifts/list">
@@ -13,7 +13,7 @@
                 </div>
 
                 <div class="kpis-line">
-                        <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content('coverage')}"></div>
+                        <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content('coverage', 'turnos')}"></div>
                         <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('coverage')}"></div>
                 </div>
 
