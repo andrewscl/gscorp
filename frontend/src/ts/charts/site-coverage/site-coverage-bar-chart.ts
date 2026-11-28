@@ -11,15 +11,15 @@ export const initSiteCoverageBarChart = createSiteBarChart({
     return createSiteBarOption(
       data.map(s => {
         const name = s.siteName;
-        const done = s.plannedShifts ?? 0;
+        const done = (s.inProgressShifts ?? 0) + (s.completedShifts ?? 0) + (s.coveredShifts ?? 0);;
         const base = s.validShifts ?? 0;
-        const toPlan = Math.max(base - done, 0);
+        const toCover = Math.max(base - done, 0);
 
         const links = [];
         if (done > 0) links.push({ label: 'Ver cubiertos',
               url: shiftsListUrl({ from: now, to, siteExternalId: s.siteExternalId, status: 'PLANNED' })
         });
-        if (toPlan > 0) links.push({ label: 'Ver descubiertos',
+        if (toCover > 0) links.push({ label: 'Ver descubiertos',
               url: shiftsListUrl({ from: now, to, siteExternalId: s.siteExternalId, status: 'UNPLANNED' })
         });
         return { name, done, base, links };
