@@ -55,6 +55,18 @@ public interface ShiftService {
                         int size,
                         String zoneIdStr);
 
+    Page<ShiftDto> getShiftListByWindow(
+                        UUID userExternalId,
+                        OffsetDateTime startTs,
+                        OffsetDateTime endTs,
+                        UUID projectExternalId,
+                        UUID siteExternalId,
+                        UUID shiftRequestExternalId,
+                        ShiftStatus status,
+                        int page,
+                        int size,
+                        String zoneIdStr);
+
     Optional<ShiftDto> getNextUnplannedShift(
                             ZoneId zoneId,
                             UUID shiftRequestExternalId,

@@ -172,6 +172,63 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                 Pageable pageable
         );
 
+        @Query(
+                value = """
+                SELECT
+                sh.id               AS id,
+                sh.externalId       AS externalId,
+                sh.shiftDate        AS shiftDate,
+                sh.startTs          AS startTs,
+                sh.endTs            AS endTs,
+                sh.status           AS status,
+                s.name              AS siteName,
+                shr.code            AS shiftRequestCode,
+                e.name              AS employeeName,
+                e.fatherSurname     AS employeeFatherSurname,
+                sz.name             AS siteZoneName
+                FROM Shift sh
+                LEFT JOIN sh.site s
+                LEFT JOIN s.project p
+                LEFT JOIN sh.shiftRequest shr
+                LEFT JOIN shr.siteZone sz
+                LEFT JOIN sh.assignment sa
+                LEFT JOIN sa.employee e
+                WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     sh.startTs >= :startDate
+                AND     sh.startTs <= :endExclusiveDate
+                AND     (:siteExternalId IS NULL OR s.externalId = :siteExternalId)
+                AND     (:projectExternalId IS NULL OR p.externalId = :projectExternalId)
+                AND     (:shiftRequestExternalId IS NULL OR shr.externalId = :shiftRequestExternalId)
+                AND     (:shiftStatus IS NULL OR sh.status = :shiftStatus)
+                """,
+                countQuery = """
+                SELECT COUNT(sh.id)
+                FROM Shift sh
+                LEFT JOIN sh.site s
+                LEFT JOIN s.project p
+                LEFT JOIN sh.shiftRequest shr
+                WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     sh.startTs >= :startDate
+                AND     sh.startTs <= :endExclusiveDate
+                AND     (:siteExternalId IS NULL OR s.externalId = :siteExternalId)
+                AND     (:projectExternalId IS NULL OR p.externalId = :projectExternalId)
+                AND     (:shiftRequestExternalId IS NULL OR shr.externalId = :shiftRequestExternalId)
+                AND     (:shiftStatus IS NULL OR sh.status = :shiftStatus)
+                """
+        )
+        Page<ShiftProjection> findPageByProjectIdsAndWindow(
+                @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+                @Param("projectIds") List<Long> projectIds,
+                @Param("startDate") OffsetDateTime startTs,
+                @Param("endExclusiveDate") OffsetDateTime endTs,
+                @Param("siteExternalId") UUID siteExternalId,
+                @Param("projectExternalId") UUID projectExternalId,
+                @Param("shiftRequestExternalId") UUID shiftRequestExternalId,
+                @Param("shiftStatus") ShiftStatus status,
+                Pageable pageable
+        );
+
+
         List<Shift> findByAssignmentAndShiftDateGreaterThanEqual(
                                             ShiftAssignment assignment,
                                             LocalDate queryShiftDate);

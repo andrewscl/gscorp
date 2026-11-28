@@ -185,6 +185,7 @@ public class ShiftServiceImpl implements ShiftService {
                     .toList();
     }
 
+    @Override
     @Transactional(readOnly = true)
     public Page<ShiftDto> getShiftList(
                         UUID userExternalId,
@@ -224,6 +225,48 @@ public class ShiftServiceImpl implements ShiftService {
                                     pageable);
         return projections.map(sp -> ShiftDto.fromProjection(sp, zoneId));
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ShiftDto> getShiftListByWindow(
+                        UUID userExternalId,
+                        OffsetDateTime startTs,
+                        OffsetDateTime endTs,
+                        UUID projectExternalId,
+                        UUID siteExternalId,
+                        UUID shiftRequestExternalId,
+                        ShiftStatus status,
+                        int page,
+                        int size,
+                        String zoneIdStr){
+        if (userExternalId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
+        }
+        ProjectScope scope = userScopeService.getProjectScope();
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(5, size), 200);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.ASC, "startTs"));
+        if (scope.hasNoAccess()) return Page.empty(pageable);
+        ZoneResolutionResult zoneResult = zoneResolver.resolveZone(
+                                                userExternalId, zoneIdStr);
+        ZoneId zoneId = zoneResult.zoneId();
+        if (startTs == null || endTs == null || startTs.isAfter(endTs)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ventana de tiempo inválida");
+        }
+        Page<ShiftProjection> projections = shiftRepository
+            .findPageByProjectIdsAndWindow(scope.ignoreFilter(), 
+                                    scope.projectIds(), 
+                                    startTs, 
+                                    endTs, 
+                                    siteExternalId,
+                                    projectExternalId,
+                                    shiftRequestExternalId,
+                                    status,
+                                    pageable);
+        return projections.map(sp -> ShiftDto.fromProjection(sp, zoneId));
+    }
+
 
     @Transactional(readOnly = true)
     public Optional<ShiftDto> getNextUnplannedShift (
