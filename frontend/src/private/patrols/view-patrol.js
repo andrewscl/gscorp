@@ -17,7 +17,7 @@ const backToPatrolList = () => {
 
 const startViewMap = async () => {
   const apiKey = googleMapsConfig.apiKey;
-  const id = qs('#siteId').value;
+  const siteExternalId = qs('#siteExternalId').value;
 
   try {
     console.log('Loading Google Maps API...');
@@ -36,7 +36,7 @@ const startViewMap = async () => {
         if (currentInfoWindow) currentInfoWindow.close();
     });
 
-    const response = await fetchWithAuth(`/api/sites/${id}`, {
+    const response = await fetchWithAuth(`/api/sites/${siteExternalId}`, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });

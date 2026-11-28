@@ -139,16 +139,14 @@ public class PatrolController {
     public String getViewPatrolForm (
                     @PathVariable("id") String externalIdStr,
                     Model model,
-                    Authentication authentication) {
+                    @AuthenticationPrincipal Authentication authentication) {
 
         Long userId = userService
                             .getUserIdFromAuthentication(authentication);
         if(userId == null) {
             return "redirect:/login";
         }
-
         UUID externalId = UUID.fromString(externalIdStr);
-
         List<PatrolCheckpointDto> checkpoints =
             PatrolCheckpointService.getCheckpointsByPatrolExternalId(externalId);
         try {
@@ -157,11 +155,9 @@ public class PatrolController {
         } catch (JsonProcessingException e) {
             model.addAttribute("checkpoints", "[]");
         }
-
         //Buscar ragistro patrol por externalId
         PatrolDto patrol = patrolService
                             .getPatrolByExternalId(externalIdStr);
-
         model.addAttribute("patrol", patrol);
         model.addAttribute("DayOfWeek", DayOfWeek.values());
         System.out.println("Schedules encontrados: " + patrol.schedules().size());

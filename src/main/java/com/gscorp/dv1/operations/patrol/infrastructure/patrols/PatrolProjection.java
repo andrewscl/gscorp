@@ -9,6 +9,7 @@ public interface PatrolProjection {
     String getName();
     String getDescription();
     Long getSiteId();
+    UUID getSiteExternalId();
     String getSiteName();
     Integer getDayFrom();
     Integer getDayTo();

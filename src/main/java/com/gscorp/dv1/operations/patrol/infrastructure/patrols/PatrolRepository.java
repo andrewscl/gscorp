@@ -58,6 +58,7 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
             p.name          AS name,
             p.description   AS description,
             s.id            AS siteId,
+            s.externalId    AS siteExternalId,
             s.name          AS siteName,
             p.dayFrom       AS dayFrom,
             p.dayTo         AS dayTo,
