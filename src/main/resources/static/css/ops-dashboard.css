@@ -175,43 +175,43 @@ p {
     grid-template-columns: 1fr;
   }
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper {
   display: flex;
   flex-direction: column;
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .shifts-donut-container {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .ops-summary-donut-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .shifts-donut-container .shifts-donut-chart {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .ops-summary-donut-container .ops-summary-donut-chart {
   width: 100%;
   height: 12rem;
 }
 @media (max-width: 30rem) {
-  .private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .shifts-donut-container {
+  .private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .ops-summary-donut-container {
     gap: 0.75rem;
   }
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .card-info {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .card-info {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .card-info .card-totals {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .card-info .card-totals {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .card-info .card-totals .total-value,
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .card-info .card-totals .meta-value {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .card-info .card-totals .total-value,
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .card-info .card-totals .meta-value {
   font-family: "Montserrat", sans-serif;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .shifts-donut-wrapper .card-info .card-totals .total-unit {
+.private-layout .main-content .content .ops-dashboard-root .dashboard-period .overview-kpis .ops-summary-donut-wrapper .card-info .card-totals .total-unit {
   font-family: "Montserrat", sans-serif;
   font-size: 0.875rem;
   font-weight: 400;

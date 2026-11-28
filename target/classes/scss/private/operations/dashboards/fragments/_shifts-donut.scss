@@ -6,16 +6,16 @@
 
 @mixin shifts-donut(){
 
-    .shifts-donut-wrapper {
+    .ops-summary-donut-wrapper {
         display: flex;
         flex-direction: column;
 
-        .shifts-donut-container {
+        .ops-summary-donut-container {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 width: 100%;
-                .shifts-donut-chart {
+                .ops-summary-donut-chart {
                     width: 100%;
                     height: 12rem;
                 }
