@@ -9,11 +9,9 @@
                         <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('coverage')}"></div>
                 </div>
 
-                <div th:replace="~{private/ops/dashboards/kpi/shifts-coverage-ingress-donut-chart :: content}"></div>
+                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('coverage', 'Cobertura por hora de ingreso')}"></div>
 
         </section>
-
-
 
 </div>
 

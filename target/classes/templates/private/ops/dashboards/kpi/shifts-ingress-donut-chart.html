@@ -1,10 +1,10 @@
-<div th:fragment="content" class="shift-ingress-donut-wrapper">
+<div th:fragment="content(kind, title)" class="shift-ingress-donut-wrapper">
 
-    <h2 class="chart-section-title">Planificación por hora de ingreso</h2>
+    <h2 class="chart-section-title" th:text="${title}">Por hora de ingreso</h2>
 
-    <div class="charts shifts-ingress-donut" id="shifts-planned-ingress-donut">
+    <div class="charts shifts-ingress-donut" th:id="|shifts-${kind}-ingress-donut|">
 
-        <template id="shifts-planned-ingress-donut-card">
+        <template th:id="|shifts-${kind}-ingress-donut-card|">
             <!-- Tarjeta individual con disposición vertical -->
             <div class="card" data-card="hourly-shift-node">
                 <div class="block-date"></div>

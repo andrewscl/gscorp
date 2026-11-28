@@ -1,6 +1,6 @@
 <div id="ops-plan-dashboard-root" class="ops-plan-dashboard-root">
 
-        <section class="dashboard-period" aria-labelledby="last-24-hours-title">
+        <section class="dashboard-period" aria-labelledby="next-24-hours-title">
 
                 <div class="dashboard-section-header">
                         <h2 id="next-24-hours-title" class="dashboard-section-title">
@@ -17,7 +17,7 @@
                         <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('planned')}"></div>
                 </div>
 
-                <div th:replace="~{private/ops/dashboards/kpi/shifts-planned-ingress-donut-chart :: content}"></div>
+                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('planned', 'Planificación por hora de ingreso')}"></div>
 
         </section>
 
