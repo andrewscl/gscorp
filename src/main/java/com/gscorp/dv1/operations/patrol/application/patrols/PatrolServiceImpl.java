@@ -129,25 +129,16 @@ public class PatrolServiceImpl implements PatrolService {
 
     @Override
     @Transactional(readOnly = true)
-    public PatrolDto getPatrolByExternalId(String externalIdStr) {
-
-        UUID externalId = UUID.fromString(externalIdStr);
-
-        // Get projection
+    public PatrolDto getPatrolByExternalId(UUID externalId) {
         PatrolProjection patrolProjection = patrolRepository.findProjectionByExternalId(externalId)
                 .orElseThrow(() ->
                     new EntityNotFoundException(
                             "No patrol found with external ID: " + externalId)
                 );
-
-        // Get schedules
         List<PatrolScheduleProjection> schedules = patrolScheduleRepository
                 .findByPatrolId(patrolProjection.getId());
-
-        // Get checkpoints
         List<PatrolCheckpointProjection> checkpoints = patrolCheckpointRepository
                 .findByPatrolIdOrderByCheckpointOrderAsc(patrolProjection.getId());
-
         return PatrolDto.fromProjection(
                             patrolProjection, schedules, checkpoints);
     }

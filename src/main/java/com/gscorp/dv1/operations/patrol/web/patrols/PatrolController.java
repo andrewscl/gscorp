@@ -22,7 +22,6 @@ import com.gscorp.dv1.operations.patrol.web.checkpoints.dto.PatrolCheckpointDto;
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.PatrolDto;
 import com.gscorp.dv1.operations.sites.application.SiteService;
 import com.gscorp.dv1.operations.sites.web.dto.SiteDto;
-import com.gscorp.dv1.users.application.UserService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,7 +30,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PatrolController {
 
-    private final UserService userService;
     private final PatrolService patrolService;
     private final SiteService siteService;
     private final PatrolCheckpointService PatrolCheckpointService;
