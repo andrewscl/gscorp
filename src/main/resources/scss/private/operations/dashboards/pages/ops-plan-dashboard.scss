@@ -33,11 +33,10 @@
                         .dashboard-section-title {
                             @include montserrat-font(1rem, 600);
                             color: $heading-color;
-                            line-height: 1.2;
                             margin: 0 0 1rem;
                         }
                         .btn-primary{
-                        @include montserrat-font($size: 0.8rem, $weight: 500);
+                        @include montserrat-font($size: 0.7rem, $weight: 500);
                         @include btn-primary-variant (
                                     $bg-color: $btn-secondary-bg,
                                     $color: $white,

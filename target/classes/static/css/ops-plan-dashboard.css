@@ -137,12 +137,11 @@ p {
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #475569;
-  line-height: 1.2;
   margin: 0 0 1rem;
 }
 .private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .btn-primary {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   display: inline-flex;
