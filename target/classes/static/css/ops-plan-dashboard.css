@@ -129,7 +129,7 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 .private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .dashboard-section-title {
   font-family: "Montserrat", sans-serif;
@@ -142,13 +142,13 @@ p {
 }
 .private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .btn-primary {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.25rem;
+  padding: 0.4rem 1rem;
   border-radius: 0.5rem;
   border: none;
   cursor: pointer;
