@@ -17,12 +17,12 @@ export async function init({ container }: { container: HTMLElement }) {
         charts: [
             {
                 init: initShiftsPlannedDonut,
-                selector: '#shifts-planned-donut-chart',
+                selector: '#ops-summary-planned-donut-chart',
                 extract: (data) => data.shiftsCountNext24Hours,
             },
             {
                 init: initShiftsCoverageDonut,
-                selector: '#shifts-coverage-donut-chart',
+                selector: '#ops-summary-coverage-donut-chart',
                 extract: (data) => data.shiftsCountLast24Hours,
             },
         ],

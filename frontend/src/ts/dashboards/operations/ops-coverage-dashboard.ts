@@ -19,7 +19,7 @@ export async function init({ container }: { container: HTMLElement }) {
         charts: [
             {
                 init: initShiftsCoverageDonut,
-                selector: '#shifts-coverage-donut-chart',
+                selector: '#ops-summary-coverage-donut-chart',
                 extract: (data) => data.shiftsCountLast24Hours,
             },
             {

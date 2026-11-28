@@ -1,0 +1,26 @@
+<div id="ops-patrols-dashboard-root" class="ops-patrols-dashboard-root">
+
+        <section class="dashboard-period" aria-labelledby="next-24-hours-title">
+
+                <div class="dashboard-section-header">
+                        <h2 id="next-24-hours-title" class="dashboard-section-title">
+                                Planificación de Turnos próximas 24 horas
+                        </h2>
+                        <button type="button" class="btn btn-primary"
+                                data-path="/private/shift-assignments/list">
+                                Ver asignaciones →
+                        </button>
+                </div>
+
+                <div class="kpis-line">
+                        <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content('planned', 'turnos')}"></div>
+                        <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('planned')}"></div>
+                </div>
+
+                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('planned', 'Planificación por hora de ingreso')}"></div>
+
+        </section>
+
+</div>
+
+<script type="module" src="/assets/private/ops-planification-dashboard.js"></script>
