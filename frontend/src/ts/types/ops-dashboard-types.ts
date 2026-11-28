@@ -7,6 +7,13 @@ export interface OperationsDashboardResponse {
     shiftsCountLast24Hours: ShiftsCountDto[];
 }
 
+export interface OpsCoverageDashboardResponse {
+    projectSiteShiftRequestsSummary: ProjectSiteShiftRequestsSummaryDto[];
+    projectSiteAttendancesSummary: ProjectSiteAttendancesSummaryDto[];
+    projectSiteShiftsSummary: ProjectSiteShiftsSummaryDto[];
+    shiftsCountLast24Hours: ShiftsCountDto[];
+}
+
 export interface OpsPlanDashboardResponse {
     projectSiteShiftsNext24Hours: ProjectSiteShiftsSummaryDto[];
     shiftsCountNext24Hours: ShiftsCountDto[];

@@ -1,6 +1,6 @@
 import { createDashboard } from '../../lib/dashboard-runtime';
-import { OpsPlanDashboardService } from '../../services/ops-dashboard-service';
-import type { OpsPlanDashboardResponse } from '../../types/ops-dashboard-types';
+import { OpsCoverageDashboardService } from '../../services/ops-dashboard-service';
+import type { OpsCoverageDashboardResponse } from '../../types/ops-dashboard-types';
 import { initShiftCoverageIngressDonuts } from '../../charts/shifts/shifts-coverage-ingress-donut';
 import { initShiftsCoverageDonut } from '../../charts/shifts/shifts-coverage-donut';
 import { initSiteCoverageBarChart } from '../../charts/site-coverage/site-coverage-bar-chart';
@@ -9,28 +9,28 @@ import { initSiteCoverageBarChart } from '../../charts/site-coverage/site-covera
 const ROOT_SELECTOR = '#ops-coverage-dashboard-root';
 
 export async function init({ container }: { container: HTMLElement }) {
-    const service = new OpsPlanDashboardService();
+    const service = new OpsCoverageDashboardService();
     const zoneId = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    return createDashboard<OpsPlanDashboardResponse>(container, {
+    return createDashboard<OpsCoverageDashboardResponse>(container, {
         rootSelector: ROOT_SELECTOR,
         logPrefix: '[Ops Coverage Dashboard]',
-        fetchMetrics: () => service.getOpsPlanDashboardMetrics(zoneId),
+        fetchMetrics: () => service.getOpsCoverageDashboardMetrics(zoneId),
         charts: [
             {
                 init: initShiftsCoverageDonut,
                 selector: '#shifts-coverage-donut-chart',
-                extract: (data) => data.shiftsCountNext24Hours,
+                extract: (data) => data.shiftsCountLast24Hours,
             },
             {
                 init: initShiftCoverageIngressDonuts,
                 selector: '#shifts-coverage-ingress-donut',
-                extract: (data) => data.shiftsCountNext24Hours,
+                extract: (data) => data.shiftsCountLast24Hours,
             },
             {
                 init: initSiteCoverageBarChart,
                 selector: '#site-coverage-bar-chart',
-                extract: (data) => data.projectSiteShiftsNext24Hours,
+                extract: (data) => data.projectSiteShiftsSummary,
             }
         ],
     });
