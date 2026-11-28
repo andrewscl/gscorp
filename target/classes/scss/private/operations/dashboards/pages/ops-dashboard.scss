@@ -1,9 +1,11 @@
 @use '../../../../abstracts/variables' as *;
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/palette' as *;
+@use '../../../../abstracts/buttons/btn-mixins' as *;
 @use '../fragments/site-shift-chart' as * ;
 @use '../fragments/shifts-ingress-donut' as *;
 @use '../fragments/shifts-donut' as *;
+
 
 .private-layout {
     .main-content {
@@ -23,11 +25,25 @@
                     border-radius: 0.875rem;
                     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                    .dashboard-section-title {
-                        @include montserrat-font(1rem, 600);
-                        color: $heading-color;
-                        line-height: 1.2;
-                        margin: 0 0 1rem;
+                    .dashboard-section-header{
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 0.5rem;
+                        .dashboard-section-title {
+                            @include montserrat-font(1rem, 600);
+                            color: $heading-color;
+                            line-height: 1.2;
+                            margin: 0 0 1rem;
+                        }
+                        .card-action{
+                        @include montserrat-font($size: 0.7rem, $weight: 500);
+                        @include btn-primary-variant (
+                                    $bg-color: $btn-secondary-bg,
+                                    $color: $white,
+                                    $padding: 0.4rem 1rem,
+                                    $border-radius: 0.5rem);
+                        }
                     }
                     .overview-kpis {
                         display: grid;
@@ -37,6 +53,35 @@
                             grid-template-columns: 1fr;
                         }
                         @include shifts-donut();
+                        .kpi-card {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 0.75rem;
+                            .kpi-card-head {
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    gap: 0.125rem;
+                            }
+                            .kpi-card-title {
+                                    @include montserrat-font(0.9375rem, 600);
+                                    color: $heading-color;
+                                    margin: 0;
+                            }
+                            .kpi-card-window {
+                                    @include montserrat-font(0.75rem, 500);
+                                    color: $label-text-color;
+                            }
+                            .card-action {
+                                    align-self: center;
+                                    @include montserrat-font($size: 0.7rem, $weight: 500);
+                                    @include btn-primary-variant(
+                                        $bg-color: $btn-secondary-bg,
+                                        $color: $white,
+                                        $padding: 0.4rem 1rem,
+                                        $border-radius: 0.5rem);
+                            }
+                        }
                     }
                 }
             }
