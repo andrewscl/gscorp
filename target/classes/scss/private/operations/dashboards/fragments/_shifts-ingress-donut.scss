@@ -9,6 +9,9 @@
     .shift-ingress-donut-wrapper {
         display: flex;
         flex-direction: column;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid color.change($border-color, $alpha: 0.6);
 
         .chart-section-title {
             @include montserrat-font(0.875rem, 600);
@@ -32,7 +35,7 @@
                     background: transparent;
                     border: 1px solid transparent;
                     border-radius: 0.875rem;
-                    padding: 1rem;
+                    padding: 0.5rem;
                     text-align: center;
                     box-shadow: none;
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -65,7 +68,7 @@
 
                     // Bloque de textos
                     .card-info {
-                        margin-top: 0.5rem;
+                        margin-top: 0.25rem;
                         .block-title {
                             @include montserrat-font(0.825rem, 600);
                             color: $heading-color;
@@ -76,10 +79,8 @@
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                            gap: 0.25rem;       
-                            margin-top: 0.4rem;
+                            gap: 0.2rem;       
                             padding: 0.25rem 0;
-                            // El valor actual
                             .total-value {
                                 @include montserrat-font(0.825rem, 600);
                                 color: $heading-color;

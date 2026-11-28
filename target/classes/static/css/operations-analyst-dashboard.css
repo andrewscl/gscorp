@@ -112,6 +112,9 @@ p {
 .operations-analyst-dashboard .shift-ingress-donut-wrapper {
   display: flex;
   flex-direction: column;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
 .operations-analyst-dashboard .shift-ingress-donut-wrapper .chart-section-title {
   font-family: "Montserrat", sans-serif;
@@ -137,7 +140,7 @@ p {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 0.875rem;
-  padding: 1rem;
+  padding: 0.5rem;
   text-align: center;
   box-shadow: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -168,7 +171,7 @@ p {
   margin: 0 auto;
 }
 .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info {
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
 }
 .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
   font-family: "Montserrat", sans-serif;
@@ -183,8 +186,7 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  margin-top: 0.4rem;
+  gap: 0.2rem;
   padding: 0.25rem 0;
 }
 .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
