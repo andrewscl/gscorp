@@ -4,7 +4,6 @@ import type { ShiftsCountDto } from '../../types/ops-dashboard-types';
 import type { EChartsType } from 'echarts/core';
 
 export type SummaryDonutConfig = {
-  wrapperSelector: string;                      // contenedor con .total-value y .meta-value
   emptyMessage: string;
   noBaseMessage: string;
   doneSlice: { name: string; color: string };
@@ -14,8 +13,8 @@ export type SummaryDonutConfig = {
 
 export function createSummaryDonut(config: SummaryDonutConfig) {
   return async function init(
-    selector: string,
-    options: { mkChart: (el: HTMLElement) => EChartsType | null }
+                        selector: string,
+                        options: { mkChart: (el: HTMLElement) => EChartsType | null }
   ): Promise<ChartController<ShiftsCountDto[]> | null> {
     const element = document.querySelector<HTMLElement>(selector);
     if (!element) return null;
@@ -25,36 +24,37 @@ export function createSummaryDonut(config: SummaryDonutConfig) {
     const container: HTMLElement = element;
     const chart: EChartsType = instance;
 
-    function render(dataList?: ShiftsCountDto[]) {
-      chart.clear();
-      container.querySelector('.chart-placeholder')?.remove();
-
-      if (!dataList?.length) {
-        safeSetNoData(chart, container, config.emptyMessage);
-        return;
-      }
-
-      const { done, base } = config.totals(dataList);
-
-      if (!Number.isFinite(done) || !Number.isFinite(base)
-          || done < 0 || base < 0 || done > base) {
-        console.error('Datos inválidos', dataList);
-        safeSetNoData(chart, container, 'Error en los datos');
-        return;
-      }
-      if (base === 0) {
-        safeSetNoData(chart, container, config.noBaseMessage);
-        return;
-      }
-
-      const wrapper = container.closest(config.wrapperSelector);
+    function setTotals(done: number | string, base: number | string) {
+      const wrapper = container.closest('.ops-summary-donut-wrapper');
       const totalNode = wrapper?.querySelector('.total-value');
       const metaNode = wrapper?.querySelector('.meta-value');
       if (totalNode) totalNode.textContent = String(done);
       if (metaNode) metaNode.textContent = String(base);
+    }
 
+    function render(dataList?: ShiftsCountDto[]) {
+      chart.clear();
+      container.querySelector('.chart-placeholder')?.remove();
+      if (!dataList?.length) {
+        setTotals(0, '-');
+        safeSetNoData(chart, container, config.emptyMessage);
+        return;
+      }
+      const { done, base } = config.totals(dataList);
+      if (!Number.isFinite(done) || !Number.isFinite(base)
+          || done < 0 || base < 0 || done > base) {
+        console.error('Datos inválidos', dataList);
+        setTotals(0, '-');
+        safeSetNoData(chart, container, 'Error en los datos');
+        return;
+      }
+      if (base === 0) {
+        setTotals(0, 0);
+        safeSetNoData(chart, container, config.noBaseMessage);
+        return;
+      }
+      setTotals(done, base);
       const percentage = (done / base * 100).toFixed(1);
-
       chart.setOption({
         tooltip: {
           trigger: 'item',
@@ -86,3 +86,4 @@ export function createSummaryDonut(config: SummaryDonutConfig) {
     };
   };
 }
+
