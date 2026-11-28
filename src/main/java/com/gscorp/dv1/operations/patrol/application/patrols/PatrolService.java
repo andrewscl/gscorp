@@ -16,7 +16,7 @@ public interface PatrolService {
                     Long userId
     );
 
-    PatrolDto getPatrolByExternalId(String externalId);
+    PatrolDto getPatrolByExternalId(UUID externalId);
 
     PatrolDto updatePatrol (
                     String externalId,

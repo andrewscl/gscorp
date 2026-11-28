@@ -70,20 +70,13 @@ public class PatrolController {
         return "private/patrols/views/create-patrol-view";
     }
 
-    @GetMapping("/edit/{id}")
+    @GetMapping("/edit/{externalId}")
     public String getEditPatrolForm (
-                    @PathVariable("id") String externalIdStr,
+                    @PathVariable("externalId") UUID externalId,
                     Model model,
-                    Authentication authentication) {
-
-        Long userId = userService
-                            .getUserIdFromAuthentication(authentication);
-        if(userId == null) {
-            return "redirect:/login";
-        }
-
-        UUID externalId = UUID.fromString(externalIdStr);
-
+                    @AuthenticationPrincipal SecurityUser securityUser) {
+        UUID userExternalId = securityUser.getUser().getExternalId();
+        if(userExternalId == null) return "redirect:/login";
         List<PatrolCheckpointDto> checkpoints =
             PatrolCheckpointService.getCheckpointsByPatrolExternalId(externalId);
         try {
@@ -92,12 +85,10 @@ public class PatrolController {
         } catch (JsonProcessingException e) {
             model.addAttribute("checkpoints", "[]");
         }
-
         //Buscar ragistro patrol por externalId
         PatrolDto patrol = patrolService
-                            .getPatrolByExternalId(externalIdStr);
-
-        model.addAttribute("patrol", patrol);
+                            .getPatrolByExternalId(externalId);
+            model.addAttribute("patrol", patrol);
         model.addAttribute("DayOfWeek", DayOfWeek.values());
         System.out.println("Schedules encontrados: " + patrol.schedules().size());
         return "private/patrols/views/edit-patrol-view";
@@ -135,18 +126,16 @@ public class PatrolController {
 
     }
 
-    @GetMapping("/view/{id}")
-    public String getViewPatrolForm (
-                    @PathVariable("id") String externalIdStr,
-                    Model model,
-                    @AuthenticationPrincipal Authentication authentication) {
 
-        Long userId = userService
-                            .getUserIdFromAuthentication(authentication);
-        if(userId == null) {
+    @GetMapping("/view/{externalId}")
+    public String getViewPatrolForm (
+                    @PathVariable("externalId") UUID externalId,
+                    Model model,
+                    @AuthenticationPrincipal SecurityUser securityUser) {
+        UUID userExternalId = securityUser.getUser().getExternalId();
+        if(userExternalId == null) {
             return "redirect:/login";
         }
-        UUID externalId = UUID.fromString(externalIdStr);
         List<PatrolCheckpointDto> checkpoints =
             PatrolCheckpointService.getCheckpointsByPatrolExternalId(externalId);
         try {
@@ -157,7 +146,7 @@ public class PatrolController {
         }
         //Buscar ragistro patrol por externalId
         PatrolDto patrol = patrolService
-                            .getPatrolByExternalId(externalIdStr);
+                            .getPatrolByExternalId(externalId);
         model.addAttribute("patrol", patrol);
         model.addAttribute("DayOfWeek", DayOfWeek.values());
         System.out.println("Schedules encontrados: " + patrol.schedules().size());
