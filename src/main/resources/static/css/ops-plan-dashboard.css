@@ -125,7 +125,13 @@ p {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-title {
+.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .dashboard-section-title {
   font-family: "Montserrat", sans-serif;
   font-size: 1rem;
   font-weight: 600;
@@ -133,6 +139,31 @@ p {
   color: #475569;
   line-height: 1.2;
   margin: 0 0 1rem;
+}
+.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .btn-primary {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  background-color: #3498db;
+  color: #fff;
+}
+.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .btn-primary:hover {
+  background-color: rgb(36.7380753138, 138.7882845188, 207.1619246862);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+}
+.private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .dashboard-section-header .btn-primary:active {
+  transform: translateY(0);
 }
 .private-layout .main-content .content .ops-plan-dashboard-root .dashboard-period .kpis-line {
   display: grid;
