@@ -78,4 +78,12 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
     """)
     Optional<Patrol> findByExternalId (
                                     @Param("externalId") UUID externalId);
+
+    @Query ("""
+        SELECT p
+        FROM Patrol p
+        JOIN FETCH p.site s
+        WHERE p.active = :active
+    """)
+    List<Patrol> findAllByActive(@Param("active") Boolean active);
 }

@@ -14,7 +14,9 @@ import com.gscorp.dv1.attendance.application.AttendanceStatService;
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.dashboard.web.dto.OperationsDashboardResponse;
 import com.gscorp.dv1.operations.dashboard.web.dto.OpsOverviewDashboardResponse;
+import com.gscorp.dv1.operations.dashboard.web.dto.OpsPatrolsDashboardResponse;
 import com.gscorp.dv1.operations.dashboard.web.dto.OpsPlanDashboardResponse;
+import com.gscorp.dv1.operations.patrolplanned.application.PatrolPlannedStatService;
 import com.gscorp.dv1.operations.shiftrequests.application.ShiftRequestStatService;
 import com.gscorp.dv1.operations.shifts.application.ShiftStatService;
 
@@ -30,17 +32,18 @@ public class OperationsRestController {
     private final ShiftRequestStatService shiftRequestStatService;
     private final AttendanceStatService attendanceStatService;
     private final ShiftStatService shiftStatService;
+    private final PatrolPlannedStatService patrolPlannedStatService;
 
     @GetMapping("/ops-dashboard-metrics")
     public OpsOverviewDashboardResponse getOperationsDashboard (
-                    @AuthenticationPrincipal SecurityUser securityUser,
-                    @RequestParam(required = false) String zoneIdStr
+                    @AuthenticationPrincipal SecurityUser securityUser
     ){
         if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
         UUID userExternalId = securityUser.getUser().getExternalId();
         return new OpsOverviewDashboardResponse(
                 shiftStatService.getShiftsCountLast24Hours(userExternalId),
-                shiftStatService.getShiftsCountNext24Hours(userExternalId)
+                shiftStatService.getShiftsCountNext24Hours(userExternalId),
+                patrolPlannedStatService.getPatrolCountsLast24Hours()
             );
     }
 
@@ -73,6 +76,16 @@ public class OperationsRestController {
         return new OpsPlanDashboardResponse(
                 shiftStatService.getNext24hoursProjectSiteShiftsSummary(userExternalId, zoneIdStr),
                 shiftStatService.getShiftsCountNext24Hours(userExternalId)
+        );
+    }
+
+    @GetMapping("/ops-patrols-dashboard-metrics")
+    public OpsPatrolsDashboardResponse getOpsPatrolsDashboard (
+                    @AuthenticationPrincipal SecurityUser securityUser
+    ){
+        if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
+        return new OpsPatrolsDashboardResponse(
+                patrolPlannedStatService.getPatrolCountsLast24Hours()
         );
     }
 

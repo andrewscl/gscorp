@@ -14,6 +14,7 @@ import com.gscorp.dv1.enums.PatrolExecutionStatus;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -40,7 +41,8 @@ import lombok.Setter;
 @Table(name = "patrol_executions", indexes = {
     @Index(name = "ix_patrol_exec_external_id", columnList = "external_id"),
     @Index(name = "ix_patrol_exec_patrol_id", columnList = "patrol_id"),
-    @Index(name = "ix_patrol_exec_schedule_id", columnList = "patrol_schedule_id")
+    @Index(name = "ix_patrol_exec_schedule_id", columnList = "patrol_schedule_id"),
+    @Index(name = "ix_patrol_exec_planned_id", columnList = "patrol_planned_id")
 })
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
@@ -68,6 +70,10 @@ public class PatrolExecution {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patrol_id", nullable = false)
     private Patrol patrol;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patrol_planned_id", nullable = true)   // nula = ronda libre, fuera de agenda
+    private PatrolPlanned patrolPlanned;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patrol_schedule_id", nullable = true) // nullable = true por si en el futuro permites rondas "libres" fuera de agenda

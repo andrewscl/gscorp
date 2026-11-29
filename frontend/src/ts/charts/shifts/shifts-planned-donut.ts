@@ -1,8 +1,7 @@
-import { createSummaryDonut } from './summary-donut';
+import { createSummaryDonut } from '../options/summary-donut';
 import { planningCounts } from './planning-counts';
 
 export const initShiftsPlannedDonut = createSummaryDonut({
-  wrapperSelector: '.shifts-planned-donut-wrapper',
   emptyMessage: 'Sin turnos por comenzar',
   noBaseMessage: 'Sin turnos válidos',
   doneSlice: { name: 'Planificado', color: '#10B981' },

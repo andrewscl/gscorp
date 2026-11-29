@@ -21,6 +21,7 @@ public class PatrolScheduleServiceImpl implements PatrolScheduleService {
 
     private final PatrolScheduleRepository patrolScheduleRepo;
 
+    @Override 
     @Transactional(readOnly = true)
     public List<PatrolScheduleDto> getNext24hPatrolSchedulesBySiteExternalId (
                                         UUID siteExternalId) {
@@ -71,6 +72,7 @@ public class PatrolScheduleServiceImpl implements PatrolScheduleService {
     }
 
 
+    @Override
     @Transactional(readOnly = true)
     public PatrolScheduleDto getPatrolExternalIdByScheduleExternalId(UUID scheduleExternalId){
 

@@ -1,0 +1,98 @@
+package com.gscorp.dv1.operations.patrolplanned.application;
+
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.stereotype.Service;      
+import com.gscorp.dv1.components.SiteZoneResolver;
+import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
+import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
+import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleRepository;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Slf4j 
+@Service
+@RequiredArgsConstructor
+public class PatrolPlannedServiceImpl implements PatrolPlannedService {
+
+    private static final String SYSTEM_USER = "SYSTEM_PROCESS";
+
+    private final PatrolScheduleRepository patrolScheduleRepository;
+    private final PatrolPlannedRepository patrolPlannedRepository;
+    private final PatrolRepository patrolRepository;
+    private final PlatformTransactionManager txManager;
+    private final SiteZoneResolver siteZoneResolver;
+
+    @Override 
+    @Transactional
+    public void generatePlannedForNext30days(Patrol patrol, String username, ZoneId zone) {
+        if (!Boolean.TRUE.equals(patrol.getActive())) return;
+        LocalDate start = LocalDate.now(zone);
+        LocalDate end = start.plusDays(30);
+        List<PatrolSchedule> schedules =
+            patrolScheduleRepository.findByPatrolExternalIdAndActiveTrue(patrol.getExternalId());
+        if (schedules.isEmpty()) return;
+        // lo que ya existe en el rango, para no duplicar
+        Set<String> existing = patrolPlannedRepository
+            .findKeys(patrol.getId(),
+                    start.atStartOfDay(zone).toOffsetDateTime(),
+                    end.plusDays(1).atStartOfDay(zone).toOffsetDateTime())
+            .stream()
+            .map(k -> k.getScheduleId() + "|" + k.getStartTs().toInstant())
+            .collect(Collectors.toCollection(HashSet::new));
+        List<PatrolPlanned> toSave = new ArrayList<>();
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            if (!runsOn(patrol, date)) continue;
+            for (PatrolSchedule s : schedules) {
+                OffsetDateTime startTs = date.atTime(s.getStartTime()).atZone(zone).toOffsetDateTime();
+                if (!existing.add(s.getId() + "|" + startTs.toInstant())) continue;  // ya existía
+                toSave.add(PatrolPlanned.builder()
+                    .patrol(patrol).patrolSchedule(s)
+                    .shiftDate(date).startTs(startTs)
+                    .createdBy(username)
+                    .build());
+            }
+        }
+        if (!toSave.isEmpty()) patrolPlannedRepository.saveAll(toSave);
+    }
+
+    private boolean runsOn(Patrol p, LocalDate date) {
+        int day = date.getDayOfWeek().getValue();     // 1 = lunes … 7 = domingo
+        int a = p.getDayFrom(), b = p.getDayTo();
+        return a <= b ? (day >= a && day <= b) : (day >= a || day <= b);  // rango que cruza el fin de semana
+    }
+
+    @Override
+    public void processActivePatrols() {
+
+        TransactionTemplate tx = new TransactionTemplate(txManager);
+        int ok = 0, failed = 0;
+
+        for (Patrol patrol : patrolRepository.findAllByActive(true)) {
+            try {
+                tx.executeWithoutResult(s -> generatePlannedForNext30days(patrol, SYSTEM_USER, siteZoneResolver.zoneOf(patrol.getSite())));
+                ok++;
+            } catch (Exception e) {
+                failed++;
+                log.error("Error generando rondas planificadas de {}", patrol.getExternalId(), e);
+            }
+        }
+        log.info("Proyección de rondas: {} correctas, {} con error.", ok, failed);
+    }
+
+}

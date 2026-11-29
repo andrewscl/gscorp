@@ -21,6 +21,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,8 +29,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "checkpoint_executions", indexes = {
-    @Index(name = "ix_checkpoint_exec_execution_id", columnList = "patrol_execution_id")
+@Table(name = "checkpoint_executions",
+    uniqueConstraints = @UniqueConstraint( name = "ux_checkpoint_exec_once", 
+                                                columnNames = {"patrol_execution_id", "checkpoint_id"}),
+    indexes = {
+        @Index(name = "ix_checkpoint_exec_execution_id", columnList = "patrol_execution_id")
 })
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor

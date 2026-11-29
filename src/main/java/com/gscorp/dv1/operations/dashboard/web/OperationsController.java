@@ -49,6 +49,11 @@ public class OperationsController {
         return "private/ops/dashboards/templates/ops-planification-dashboard";
     }
 
+    @GetMapping("/ops-patrols-dashboard")
+    public String getOpsPatrolsDashboardView(Model model) {
+        return "private/ops/dashboards/templates/ops-patrols-dashboard";
+    }
+
     @GetMapping("/dashboards/security-operator")
     public String getPrivateDashboardView (
             Model model,

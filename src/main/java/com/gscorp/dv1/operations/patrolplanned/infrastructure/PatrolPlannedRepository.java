@@ -1,0 +1,53 @@
+package com.gscorp.dv1.operations.patrolplanned.infrastructure;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+
+public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Long> {
+
+    @Query("""
+        SELECT pp.patrolSchedule.id AS scheduleId,
+               pp.startTs           AS startTs
+        FROM PatrolPlanned pp
+        WHERE pp.patrol.id = :patrolId
+          AND pp.startTs >= :start
+          AND pp.startTs <  :end
+    """)
+    List<PlannedKey> findKeys(@Param("patrolId") Long patrolId  ,
+                              @Param("start") OffsetDateTime start,
+                              @Param("end") OffsetDateTime end);
+
+    interface PlannedKey {
+        Long getScheduleId();
+        OffsetDateTime getStartTs();
+    }
+
+
+    @Query("""
+        SELECT 
+            pp.id AS id,
+            pp.startTs AS startTs,
+            MAX(CASE WHEN e.status = 'COMPLETED'   THEN 1 ELSE 0 END) AS completed,
+            MAX(CASE WHEN e.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgress
+        FROM PatrolPlanned pp
+        JOIN pp.patrol pa
+        JOIN pa.site s
+        LEFT JOIN s.project pr
+        LEFT JOIN PatrolExecution e ON e.patrolPlanned = pp
+        WHERE (:ignoreProjectFilter = true OR pr.id IN :projectIds)
+        AND pp.cancelledAt IS NULL
+        AND pp.startTs >= :since AND pp.startTs <= :until
+        GROUP BY pp.id, pp.startTs
+        ORDER BY pp.startTs
+    """)
+    List<PatrolPlannedStateRow> findStateRows(@Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds,
+            @Param("since") OffsetDateTime since, @Param("until") OffsetDateTime until);
+
+}

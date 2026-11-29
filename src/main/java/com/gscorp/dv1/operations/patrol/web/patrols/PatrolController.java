@@ -39,7 +39,7 @@ public class PatrolController {
     private String googleCloudApiKey = System.getenv("GOOGLE_CLOUD_API_KEY");
     private String googleMapId = System.getenv("GOOGLE_MAP_ID");
 
-    @GetMapping("/table-view")
+    @GetMapping("/list")
     public String getPatrolsTableView(
                     Model model,
                     @AuthenticationPrincipal SecurityUser securityUser) {

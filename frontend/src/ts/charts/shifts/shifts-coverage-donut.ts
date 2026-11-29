@@ -1,7 +1,6 @@
-import { createSummaryDonut } from './summary-donut';
+import { createSummaryDonut } from '../options/summary-donut';
 
 export const initShiftsCoverageDonut = createSummaryDonut({
-  wrapperSelector: '.shifts-coverage-donut-wrapper',
   emptyMessage: 'Sin datos de cobertura',
   noBaseMessage: 'Sin turnos válidos',
   doneSlice: { name: 'Cubiertos', color: '#10B981' },
