@@ -3,6 +3,6 @@
         <h3 class="kpi-card-title" th:text="${title}"></h3>
         <span class="kpi-card-window" th:text="${window}"></span>
     </div>
-    <div th:replace="~{private/ops/dashboards/kpi/shifts-donut-chart :: content(${kind}, ${unit})}"></div>
+    <div th:replace="~{private/ops/dashboards/kpi/ops-summary-donut-chart :: content(${kind}, ${unit})}"></div>
     <button type="button" class="card-action" th:attr="data-path=${path}">Ver detalle →</button>
 </div>
