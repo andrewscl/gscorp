@@ -33,11 +33,13 @@ public class PatrolPlannedController {
                     @RequestParam(defaultValue = "0") int page,
                     @RequestParam(defaultValue = "20") int size
                 ) {
-        if(securityUser == null) {
-                return "redirect:/login";
-        }
+        if(securityUser == null) return "redirect:/login";
+
+        OffsetDateTime end = (to != null) ? to : OffsetDateTime.now();
+        OffsetDateTime start = (from != null) ? from : end.minusHours(24);
+
         Page<PatrolPlannedDto> patrols = patrolPlannedService.getPatrolsPlannedList(
-                                                                    from, to, page, size);
+                                                                    start, end, page, size);
         if(patrols == null || patrols.isEmpty()) {
             model.addAttribute("infoMessage", 
             "No se encontraron rondas de supervisión asociadas a su usuario.");

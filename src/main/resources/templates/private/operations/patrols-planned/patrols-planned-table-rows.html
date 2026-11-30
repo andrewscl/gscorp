@@ -1,10 +1,8 @@
 <tbody th:fragment="rows">
 
     <tr th:each="p : ${patrols}" th:data-id="${p.id}">
-        <td th:text="${p.id}"></td>
-        <td th:text="${p.name}"></td>
-        <td th:text="${p.siteName != null ? p.siteName : '—'}"></td>
-        <td th:text="${p.dayFrom != null ? p.dayFrom + ' - ' + p.dayTo : '—'}"></td>
+        <td th:text="${p.plannedDate}"></td>
+        <td th:text="${p.startTs}"></td>
         <td class="actions">
 
             <button type="button" class="btn btn-view"
