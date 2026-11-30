@@ -1,1 +1,0 @@
-import{c as s}from"./summary-donut-BO6K00wc.js";const a=s({emptyMessage:"Sin datos de cobertura",noBaseMessage:"Sin turnos válidos",doneSlice:{name:"Cubiertos",color:"#10B981"},restSlice:{name:"Sin cubrir",color:"#E5E7EB"},totals:r=>({done:r.reduce((e,o)=>e+(o.coveredShifts??0),0),base:r.reduce((e,o)=>e+(o.validShifts??0),0)})});export{a as i};
