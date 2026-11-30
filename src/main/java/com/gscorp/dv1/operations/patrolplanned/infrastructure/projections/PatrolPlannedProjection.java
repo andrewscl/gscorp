@@ -9,5 +9,5 @@ public interface PatrolPlannedProjection {
     UUID getExternalId();
     LocalDate getPlannedDate();
     OffsetDateTime getStartTs();
-
+    String getSiteName();
 }

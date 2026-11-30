@@ -58,7 +58,8 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 SELECT
                 pp.externalId       AS externalId,
                 pp.plannedDate      AS plannedDate,
-                pp.startTs          AS startTs
+                pp.startTs          AS startTs,
+                s.name              AS siteName
                 FROM PatrolPlanned pp
                 LEFT JOIN pp.patrol pa
                 LEFT JOIN pa.site s

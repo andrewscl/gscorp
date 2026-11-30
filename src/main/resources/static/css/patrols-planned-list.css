@@ -476,69 +476,53 @@ p {
   }
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(1) {
-  width: 10%;
+  width: 15%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(2) {
-  width: 25%;
+  width: 15%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(3) {
-  width: 15%;
+  width: 40%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(4) {
-  width: 15%;
-}
-.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(5) {
-  width: 15%;
-}
-.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(6) {
-  width: 20%;
+  width: 30%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(1) {
-  width: 10%;
+  width: 15%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(2) {
-  width: 25%;
+  width: 15%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(3) {
-  width: 15%;
+  width: 40%;
 }
 .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(4) {
-  width: 15%;
-}
-.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(5) {
-  width: 15%;
-}
-.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(6) {
-  width: 20%;
+  width: 30%;
 }
 @media (max-width: 768px) {
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(3),
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(4),
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(5) {
-    display: none;
-  }
   .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(1) {
     width: 15%;
   }
   .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(2) {
-    width: 45%;
+    width: 15%;
   }
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(6) {
+  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(3) {
     width: 40%;
   }
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(3),
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(4),
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(5) {
-    display: none;
+  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(4) {
+    width: 30%;
   }
   .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(1) {
     width: 15%;
   }
   .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(2) {
-    width: 45%;
+    width: 15%;
   }
-  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(6) {
+  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(3) {
     width: 40%;
+  }
+  .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr td:nth-child(4) {
+    width: 30%;
   }
 }
 .private-layout .main-content .content .alert-container {

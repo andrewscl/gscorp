@@ -2,7 +2,8 @@
 
     <tr th:each="p : ${patrols}" th:data-id="${p.externalId}">
         <td th:text="${p.plannedDate}"></td>
-        <td th:text="${p.startTs}"></td>
+        <td th:text="${p.startTime}"></td>
+        <td th:text="${p.siteName}"></td>
         <td class="actions">
 
             <button type="button" class="btn btn-view"
