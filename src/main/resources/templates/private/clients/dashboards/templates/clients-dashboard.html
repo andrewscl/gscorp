@@ -16,3 +16,21 @@
 </div>
 
 <script type="module" src="/assets/private/client-dashboard.js"></script>
+
+<div id="client-dashboard-root" class="client-dashboard-root">
+    <section class="dashboard-period" aria-labelledby="overview-title">
+
+        <div class="dashboard-section-header">
+            <h2 id="overview-title" class="dashboard-section-title">Operaciones</h2>
+        </div>
+
+        <div class="overview-kpis">
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('planned', 'Planificación', 'Próximas 24 hrs.', 'turnos', '/private/operations/ops-plan-dashboard')}"></div>
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('coverage', 'Cobertura', 'Últimas 24 hrs.', 'turnos', '/private/operations/ops-coverage-dashboard')}"></div>
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('patrols', 'Rondas', 'Últimas 24 hrs.', 'rondas', '/private/operations/ops-patrols-dashboard')}"></div>
+        </div>
+
+    </section>
+</div>
+
+<script type="module" src="/assets/private/client-dashboard.js"></script>
