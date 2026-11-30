@@ -1,36 +1,18 @@
-(function () {
-  const elSelector = '.patrols-header';
-  const root = document.documentElement;
-  let rafId = null;
-  let timeoutId = null;
+import { navigateTo } from "../../navigation-handler";
 
-  function setHeaderVar() {
-    const el = document.querySelector(elSelector);
-    if (!el) return;
-    // offsetHeight incluye padding y border; ajusta si necesitas margen extra
-    const h = el.offsetHeight;
-    root.style.setProperty('--patrols-header-height', `${h}px`);
+const qs = (s) => document.querySelector(s);
+
+function createPatrol () {
+  navigateTo('/private/patrols/create', true);
+}
+
+function bindEvents() {
+  const createPatrolBtn = qs('#addPatrolBtn');
+  if (createPatrolBtn) {
+        createPatrolBtn.addEventListener('click', createPatrol);
   }
+}
 
-  // debounce resize using requestAnimationFrame + timeout
-  function onResize() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => {
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        setHeaderVar();
-      }, 80);
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      setHeaderVar();
-      window.addEventListener('resize', onResize);
-    });
-  } else {
-    setHeaderVar();
-    window.addEventListener('resize', onResize);
-  }
-
+(function init () {
+  bindEvents();
 })();

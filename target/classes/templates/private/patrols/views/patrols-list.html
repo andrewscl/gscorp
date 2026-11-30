@@ -29,7 +29,7 @@
     </th:block>
 
     <th:block id="patrolsActions">
-        <button class="btn btn-primary" id="addUserBtn"
+        <button class="btn btn-primary" id="addPatrolBtn"
             th:if="${#authorization.expression('hasRole(''ANALYST'') or hasRole(''ADMINISTRATOR'')')}">
         Crear Patrullaje
         </button>
