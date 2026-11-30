@@ -203,10 +203,6 @@ function bindViewPatrol() {
     const apiKey = googleMapsConfig.apiKey;
 
     bindViewPatrol();
-
     await startViewMap();
     console.log('View patrol page initialized.');
-
-
-
 })();

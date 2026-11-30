@@ -19,7 +19,7 @@ const alertWarning = qs('.alert-warning');
 const startViewMap = async () => {
   const apiKey = googleMapsConfig.apiKey;
 
-  const id = qs('#siteId').value;
+  const siteExternalId = qs('#siteExternalId').value;
 
   try {
     console.log('Loading Google Maps API...');
@@ -32,7 +32,7 @@ const startViewMap = async () => {
     window.mapInstance = map;
     mapInstance = map;
 
-    const response = await fetchWithAuth(`/api/sites/${id}`, {
+    const response = await fetchWithAuth(`/api/sites/${siteExternalId}`, {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
     });
@@ -394,7 +394,7 @@ function initCheckpoints() {
 }
 
 function onClickCancel() {
-    displayAlert(alertSuccess, "La edición de ronda ha sido concelada.", 2000);
+    displayAlert(alertSuccess, "La edición de ronda ha sido concelada.", 1500);
     setTimeout(() => navigateTo('/private/patrols/list', true), 1500);
 }
 
