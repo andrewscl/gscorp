@@ -61,7 +61,7 @@ async function onClickCreate(e) {
         displayAlert(alertSuccess, '¡Formulario enviado correctamente!'); // Mostrar alerta de éxito
 
         setTimeout(() => {
-            navigateTo('/private/patrols/table-view'); // recarga el listado
+            navigateTo('/private/patrols/list'); // recarga el listado
         }, 3000);
 
     } catch (error) {
@@ -82,7 +82,7 @@ export async function onClickCancel(e, message = 'La operación ha sido cancelad
     displayAlert(alertCancel, message);
 
     setTimeout(() => {
-        navigateTo('/private/patrols/table-view');
+        navigateTo('/private/patrols/list');
     }, 2000); // Bajé a 2s para que no sea tan lenta la espera
 }
 
