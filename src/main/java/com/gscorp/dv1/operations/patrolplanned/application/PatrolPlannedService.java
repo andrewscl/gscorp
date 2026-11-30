@@ -2,7 +2,12 @@ package com.gscorp.dv1.operations.patrolplanned.application;
 
 import java.time.ZoneId;
 
+import org.springframework.data.domain.Page;
+
+import java.time.OffsetDateTime;
+
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
+import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
 
 public interface PatrolPlannedService {
     
@@ -12,5 +17,12 @@ public interface PatrolPlannedService {
             ZoneId zone);
 
     void processActivePatrols();
+
+    Page<PatrolPlannedDto> getPatrolsPlannedList(
+                                        OffsetDateTime from,
+                                        OffsetDateTime to,
+                                        int page,
+                                        int size
+                                    );
 
 }

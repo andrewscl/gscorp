@@ -59,8 +59,8 @@ public class PatrolPlanned {
     @JoinColumn(name = "patrol_schedule_id", nullable = false)
     private PatrolSchedule patrolSchedule;
 
-    @Column(name="shift_date", nullable=false)
-    private LocalDate shiftDate;
+    @Column(name="planned_date", nullable=false)
+    private LocalDate plannedDate;
 
     @Column(name="start_ts", nullable=false)
     private OffsetDateTime startTs;

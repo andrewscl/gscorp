@@ -1,9 +1,12 @@
 package com.gscorp.dv1.operations.patrolplanned.infrastructure;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
 
 import java.time.OffsetDateTime;
@@ -49,5 +52,38 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
     List<PatrolPlannedStateRow> findStateRows(@Param("ignoreProjectFilter") boolean ignoreProjectFilter,
             @Param("projectIds") List<Long> projectIds,
             @Param("since") OffsetDateTime since, @Param("until") OffsetDateTime until);
+
+        @Query(
+                value = """
+                SELECT
+                pp.externalId       AS externalId,
+                pp.plannedDate      AS plannedDate,
+                pp.startTs          AS startTs
+                FROM PatrolPlanned pp
+                LEFT JOIN pp.patrol pa
+                LEFT JOIN pa.site s
+                LEFT JOIN s.project p
+                WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     pp.startTs >= :startDate
+                AND     pp.startTs <= :endExclusiveDate
+                """,
+                countQuery = """
+                SELECT COUNT(pp.id)
+                FROM PatrolPlanned pp
+                LEFT JOIN pp.patrol pa
+                LEFT JOIN pa.site s
+                LEFT JOIN s.project p
+                WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     pp.startTs >= :startDate
+                AND     pp.startTs <= :endExclusiveDate
+                """
+        )
+        Page<PatrolPlannedProjection> findPageByProjectIds(
+                @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+                @Param("projectIds") List<Long> projectIds,
+                @Param("startDate") OffsetDateTime startDate,
+                @Param("endExclusiveDate") OffsetDateTime endExclusiveDate,
+                Pageable pageable
+        );
 
 }
