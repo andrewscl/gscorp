@@ -16,7 +16,7 @@ export async function init({ container }: { container: HTMLElement }) {
         charts: [
             {
                 init: initPatrolsComplianceDonut,
-                selector: '#ops-patrols-compliance-donut-chart',
+                selector: '#ops-summary-patrols-donut-chart',
                 extract: (data) => data.patrolPlannedCounts,
             }
         ],
