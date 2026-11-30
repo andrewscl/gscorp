@@ -1,6 +1,6 @@
 <tbody th:fragment="rows">
 
-    <tr th:each="p : ${patrols}" th:data-id="${p.id}">
+    <tr th:each="p : ${patrols}" th:data-id="${p.externalId}">
         <td th:text="${p.plannedDate}"></td>
         <td th:text="${p.startTs}"></td>
         <td class="actions">
