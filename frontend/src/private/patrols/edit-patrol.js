@@ -395,7 +395,7 @@ function initCheckpoints() {
 
 function onClickCancel() {
     displayAlert(alertSuccess, "La edición de ronda ha sido concelada.", 2000);
-    setTimeout(() => navigateTo('/private/patrols/table-view', true), 1500);
+    setTimeout(() => navigateTo('/private/patrols/list', true), 1500);
 }
 
 function bindEvents() {

@@ -12,7 +12,7 @@ let currentInfoWindow = null;
 const qs  = (s) => document.querySelector(s);
 
 const backToPatrolList = () => {
-    setTimeout(() => navigateTo('/private/patrols/table-view', true), 1000);
+    setTimeout(() => navigateTo('/private/patrols/list', true), 1000);
 }
 
 const startViewMap = async () => {

@@ -1,1 +1,0 @@
-import{a as s}from"./summary-donut-aqC-DRQU.js";const r=s({emptyMessage:"Sin datos de rondas",noBaseMessage:"Sin datos de rondas",doneSlice:{name:"Realizados",color:"#10B981"},restSlice:{name:"Por realizar",color:"#E5E7EB"},totals:a=>({done:a.reduce((e,o)=>e+(o.completedRounds??0),0),base:a.reduce((e,o)=>e+(o.dueRounds??0),0)})});export{r as i};
