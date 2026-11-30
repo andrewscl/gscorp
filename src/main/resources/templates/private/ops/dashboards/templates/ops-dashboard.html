@@ -7,7 +7,8 @@
 
         <div class="overview-kpis">
             <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('planned', 'Planificación', 'Próximas 24 hrs.', 'turnos', '/private/operations/ops-plan-dashboard')}"></div>
-            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('coverage', 'Cobertura', 'Últimas 24 hrs.', 'turnos', '/private/operations/ops-dashboard')}"></div>
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('coverage', 'Cobertura', 'Últimas 24 hrs.', 'turnos', '/private/operations/ops-coverage-dashboard')}"></div>
+            <div th:replace="~{private/ops/dashboards/kpi/kpi-card :: card('patrols', 'Rondas', 'Últimas 24 hrs.', 'rondas', '/private/operations/ops-patrols-dashboard')}"></div>
             <!-- rondas y supervisión: se agregan cuando tengan datos -->
         </div>
 
