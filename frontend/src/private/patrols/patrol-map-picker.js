@@ -497,6 +497,7 @@ function saveCheckpointsState() {
 
 
 async function handleConfirmAndExit() {
+    const patrolExternalId = qs('#target-patrol-externalId').value;
     if (!hasActive(checkpoints)) {
         alert("Define al menos un punto activo en la ruta antes de confirmar.");
         return;
