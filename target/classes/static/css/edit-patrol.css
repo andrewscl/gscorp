@@ -368,8 +368,8 @@ p {
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  height: 15rem;
-  max-height: 15rem;
+  height: 14rem;
+  max-height: 14rem;
   min-height: 0;
 }
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel-header,
