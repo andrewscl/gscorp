@@ -1,1 +1,0 @@
-import{n}from"../../navigation-handler.js";import"../../auth.js";const e=t=>document.querySelector(t);function o(){n("/private/patrols/create",!0)}function r(){const t=e("#addPatrolBtn");t&&t.addEventListener("click",o)}(function(){r()})();

@@ -269,6 +269,7 @@
                                                     $border-radius: 0.5rem);
                                                 @include montserrat-font(0.7rem, 500);
                                             }
+                                            &.is-inactive .schedule-input { opacity: 0.5; }
                                         }
                                     }
                                     .time-schedules-help {

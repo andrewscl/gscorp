@@ -1,5 +1,8 @@
 import { fetchWithAuth } from '../../auth.js';
 import { navigateTo } from '../../navigation-handler.js';
+import { toInt, writePending, cleanForStorage, hasActive, markReturning } from './checkpoints-store.js';
+
+const getPatrolUuid = () => document.getElementById('target-patrol-externalId').value;
 
 let checkpoints = [] //Lista de objetos {lat, lng, order}
 let checkpointMarkers = [] //referencia a los marcadores
@@ -474,61 +477,49 @@ function clearAllCheckpoints() {
 }
 
 function saveCheckpointsState() {
-    // 1. Si hay un InfoWindow abierto en este instante, rescatamos sus inputs primero
     const container = document.querySelector('.custom-infowindow');
     if (container) {
-        const index = parseInt(container.getAttribute('data-current-index'));
-        if (!isNaN(index) && checkpoints[index]) {
+        const index = parseInt(container.getAttribute('data-current-index'), 10);
+        if (!Number.isNaN(index) && checkpoints[index]) {
             const nameInput = document.getElementById(`infowindow-name-${index}`);
             const descInput = document.getElementById(`infowindow-description-${index}`);
             const inputsNum = container.querySelectorAll('input[type="number"]');
-
             if (nameInput) checkpoints[index].name = nameInput.value;
             if (descInput) checkpoints[index].description = descInput.value;
             if (inputsNum.length >= 2) {
-                checkpoints[index].stayTime = parseInt(inputsNum[0].value) || 5;
-                checkpoints[index].transitTime = parseInt(inputsNum[1].value) || 3;
+                checkpoints[index].stayTime = toInt(inputsNum[0].value, 5);
+                checkpoints[index].transitTime = toInt(inputsNum[1].value, 3);
             }
         }
     }
-
-    // 2. 🟢 Tu idea brillante: Sanitizamos y guardamos DIRECTO en el localStorage
-    const cleanCheckpoints = checkpoints.map(cp => ({
-        externalId: cp.externalId || null,
-        name: cp.name,
-        description: cp.description || '',
-        latitude: cp.latitude,
-        longitude: cp.longitude,
-        checkpointOrder: cp.checkpointOrder,
-        stayTime: parseInt(cp.stayTime) || 5,
-        transitTime: parseInt(cp.transitTime) || 3
-    }));
-
-    localStorage.setItem('pending_checkpoints', JSON.stringify(cleanCheckpoints));
-    console.log("[Storage] Estado de los checkpoints sincronizado y guardado.");
+    writePending(getPatrolUuid(), cleanForStorage(checkpoints));
 }
 
+
 async function handleConfirmAndExit() {
-if (checkpoints.length === 0) {
-        alert("Define al menos un punto en la ruta antes de confirmar.");
+    if (!hasActive(checkpoints)) {
+        alert("Define al menos un punto activo en la ruta antes de confirmar.");
         return;
     }
 
-    // 1. 🟢 CAMBIADO: Invocamos al guardián para que limpie y persista el array actual
-    if (typeof saveCheckpointsState === 'function') {
-        saveCheckpointsState();
-    } else {
-        // Fallback por si acaso:
-        localStorage.setItem('pending_checkpoints', JSON.stringify(checkpoints));
+    if (checkpoints.some(cp => cp.active !== false && !String(cp.name ?? '').trim())) {
+        alert("Todos los puntos activos necesitan un nombre.");
+        return;
     }
 
-    // 2. Obtenemos el ID para la ruta
-    const patrolExternalId = document.getElementById('target-patrol-externalId').value;
-    const path = `/private/patrols/edit/${patrolExternalId}`;
+    saveCheckpointsState();
 
-    // 3. Navegación controlada (maneja el token y el fragmento automáticamente)
-    console.log(`[MapPicker] Finalizando edición. Navegando a ${path}`);
-    await navigateTo(path);
+    const uuid = getPatrolUuid();
+    markReturning(uuid)
+
+    const btn = qs('#btn-confirm-map');
+    if (btn) btn.disabled = true;
+
+    try {
+            await navigateTo(`/private/patrols/edit/${patrolExternalId}`);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
 }
 
 const loadExistingCheckpoints = async () => {

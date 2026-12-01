@@ -666,6 +666,16 @@ p {
   font-weight: 500;
   letter-spacing: 0.02em;
 }
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .schedule.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .checkpoint-item.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .schedule.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .checkpoint-item.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .schedule.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .checkpoint-item.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .schedule.is-inactive .schedule-input,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .checkpoint-item.is-inactive .schedule-input {
+  opacity: 0.5;
+}
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .time-schedules-help,
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .time-schedules-help {
   padding: 5px 15px;
