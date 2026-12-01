@@ -86,7 +86,7 @@
                           th:attr="data-external-id=${sch.externalId}, data-active=${sch.active}">
                         <input type="time" class="schedule-input"
                               th:value="${#temporals.format(sch.startTime, 'HH:mm')}" readonly />
-                        <button type="button" class="btn btn-secondary btn-toggle-schedule"
+                        <button type="button" class="btn-toggle-schedule" data-action="toggle"
                                 th:if="${#authorization.expression('hasRole(''ADMINISTRATOR'') OR hasRole(''ANALYST'')')}"
                                 th:text="${sch.active} ? 'Desactivar' : 'Reactivar'">Desactivar</button>
                       </div>

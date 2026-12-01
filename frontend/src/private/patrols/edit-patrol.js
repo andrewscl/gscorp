@@ -1,4 +1,4 @@
-import { fetchWithAuth } from '../../auth.js';
+    import { fetchWithAuth } from '../../auth.js';
 import { navigateTo } from '../../navigation-handler.js';
 import { displayAlert } from '../../shared/display-alert.js';
 import loadGoogleMapsAPI from '../../shared/maps/googlemaps-loader.js';
