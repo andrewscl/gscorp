@@ -1,6 +1,6 @@
 <tbody th:fragment="rows">
 
-    <tr th:each="p : ${patrolPlanned}" th:data-id="${p.externalId}">
+    <tr th:each="p : ${patrolsPlanned}" th:data-id="${p.externalId}">
         <td th:text="${p.plannedDate}"></td>
         <td th:text="${p.startTime}"></td>
         <td th:text="${p.siteName}"></td>
@@ -14,7 +14,7 @@
         </td>
     </tr>
 
-    <tr th:if="${#lists.isEmpty(patrolPlanned)}">
+    <tr th:if="${#lists.isEmpty(patrolsPlanned)}">
           <td colspan="7" class="empty">No se encontraron registros para el rango seleccionado.</td>
     </tr>
 
