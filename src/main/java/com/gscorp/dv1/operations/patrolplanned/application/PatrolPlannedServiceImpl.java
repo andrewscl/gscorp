@@ -23,6 +23,8 @@ import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
 
+import jakarta.persistence.EntityNotFoundException;
+
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -30,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j 
@@ -136,6 +139,16 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                                     );
 
         return projections.map(pp -> PatrolPlannedDto.fromProjection(pp));
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public PatrolPlannedDto getPatrolPlannedByExternalId(UUID externalId) {
+
+        return patrolPlannedRepository.findProjectionByExternalId(externalId)
+                        .map(PatrolPlannedDto::fromProjection)
+                        .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned not found for externalId: " + externalId));
     }
 
 }

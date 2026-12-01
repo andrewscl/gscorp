@@ -44,20 +44,6 @@ export async function init ({ container }: { container: HTMLElement }){
         }
     }
 
-    // =========================================================================
-    // MONTAJE DE GRÁFICOS (Consumiendo sus propios Services internamente)
-    // =========================================================================
-
-    // Gráfico de Barras de Cobertura por Sitio
-    await registerChart(initSiteCoverageBarChart, '#site-coverage-bar-chart');
-
-    // Gráfico Donut de Ingresos/Turnos
-    // await registerChart(initShiftCoverageDonuts, '#shifts-coverage-ingress-donut', { days: 1 });
-
-    // =========================================================================
-    // REFRESCO PERIÓDICO Y CICLO DE VIDA (CLEANUP)
-    // =========================================================================
-
     // Polling automático cada 5 minutos
     const refreshIntervalMs = 5 * 60 * 1000;
     const refreshTimer = window.setInterval(() => {

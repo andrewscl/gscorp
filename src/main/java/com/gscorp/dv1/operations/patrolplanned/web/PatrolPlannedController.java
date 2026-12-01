@@ -3,6 +3,8 @@ package com.gscorp.dv1.operations.patrolplanned.web;
 import lombok.RequiredArgsConstructor;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
+
 import org.springframework.data.domain.Page;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -10,6 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -48,4 +51,17 @@ public class PatrolPlannedController {
         }
         return "private/operations/patrols-planned/patrols-planned-list";
     }
+
+
+    @GetMapping("/view/{externalId}")
+    public String getPatrolPlannedView(
+                    @PathVariable("externalId") UUID externalId,
+                    Model model,
+                    @AuthenticationPrincipal SecurityUser securityUser
+    ){
+        PatrolPlannedDto patrolPlanned = patrolPlannedService.getPatrolPlannedByExternalId(externalId);
+        model.addAttribute("patrolPlanned", patrolPlanned);
+        return "private/operations/patrols-planned/view-patrol-planned";
+    }
+
 }

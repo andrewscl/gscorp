@@ -12,6 +12,8 @@ import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.Patrol
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Long> {
 
@@ -99,5 +101,21 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
     """)
     int deleteFutureWithoutExecutions(@Param("patrolId") Long patrolId,
                                     @Param("now") OffsetDateTime now);
+
+
+        @Query ("""
+        SELECT
+            pp.externalId    AS externalId,
+            pp.plannedDate   AS plannedDate,
+            pp.startTs       AS startTs,
+            s.timeZone       AS siteTimeZone,
+            s.name           AS siteName
+        FROM PatrolPlanned pp
+        JOIN pp.patrol pa
+        JOIN pa.site s
+        WHERE pp.externalId = :externalId
+    """)
+    Optional<PatrolPlannedProjection> findProjectionByExternalId (
+                                    @Param("externalId") UUID externalId);
 
 }

@@ -130,10 +130,6 @@ public class PatrolController {
                     @PathVariable("externalId") UUID externalId,
                     Model model,
                     @AuthenticationPrincipal SecurityUser securityUser) {
-        UUID userExternalId = securityUser.getUser().getExternalId();
-        if(userExternalId == null) {
-            return "redirect:/login";
-        }
         List<PatrolCheckpointDto> checkpoints =
             PatrolCheckpointService.getCheckpointsByPatrolExternalId(externalId);
         try {

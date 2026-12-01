@@ -1,0 +1,21 @@
+@use '../../../abstracts/panel-cards';
+@use '../../../abstracts/alerts';
+@use '../../../abstracts/buttons/footer-buttons';
+
+.private-layout {
+    .main-content {
+        .content {
+
+            .view-patrol-planned {
+                @include dual-panel-card( $ratio-left: 4, $ratio-right: 6);
+                .alert-container {
+                    @include alert-container();
+                }
+                .footer-actions {
+                    @include footer();
+                }
+            }
+
+        }
+    }
+}

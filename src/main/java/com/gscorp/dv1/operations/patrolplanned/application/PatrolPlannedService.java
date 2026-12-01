@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
+import java.util.UUID;
 
 public interface PatrolPlannedService {
     
@@ -25,6 +26,6 @@ public interface PatrolPlannedService {
                                         int size
                                     );
 
-    
+    PatrolPlannedDto getPatrolPlannedByExternalId(UUID externalId);
 
 }

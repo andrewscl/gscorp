@@ -133,6 +133,8 @@ export default defineConfig({
         'private/patrols/view-patrol': path.resolve(__dirname, './src/private/patrols/view-patrol.js'),
         'private/patrols/patrol-map-picker': path.resolve(__dirname, './src/private/patrols/patrol-map-picker.js'),
 
+        'private/operations/patrols-planned/view-patrol-planned': path.resolve(__dirname, './src/private/operations/patrols-planned/view-patrol-planned.js'),
+
         'private/mobile/dashboard/patrol-dashboard': path.resolve(__dirname, './src/private/mobile/dashboard/patrol-dashboard.js'),
         'private/mobile/dashboard/attendance-card': path.resolve(__dirname, './src/private/mobile/dashboard/attendance-card.js'),
         'private/mobile/dashboard/operational-card': path.resolve(__dirname, './src/private/mobile/dashboard/operational-card.js'),
