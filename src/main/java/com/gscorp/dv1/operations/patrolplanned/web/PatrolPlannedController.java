@@ -61,7 +61,7 @@ public class PatrolPlannedController {
     ){
         PatrolPlannedDto patrolPlanned = patrolPlannedService.getPatrolPlannedByExternalId(externalId);
         model.addAttribute("patrolPlanned", patrolPlanned);
-        return "private/operations/patrols-planned/view-patrol-planned-view";
+        return "private/operations/patrols-planned/view-patrol-planned";
     }
 
 }
