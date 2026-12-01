@@ -1,9 +1,21 @@
-    import { fetchWithAuth } from '../../auth.js';
+import { fetchWithAuth } from '../../auth.js';
 import { navigateTo } from '../../navigation-handler.js';
 import { displayAlert } from '../../shared/display-alert.js';
 import loadGoogleMapsAPI from '../../shared/maps/googlemaps-loader.js';
 import { initMap } from '../../shared/maps/init-map.js';
 import { addAdvancedMarker } from '../../shared/maps/advanced-marker.js';
+import { readPending, normalizeFromServer, toPayload } from '../patrols/checkpoints-store.js';
+
+function getInitialCheckpoints() {
+    const input = document.getElementById('checkpoints-initial-data')
+               || document.getElementById('checkpoints-data');
+    try { return JSON.parse(input?.value || '[]'); } catch { return []; }
+}
+
+function getCurrentCheckpoints() {
+    const uuid = document.getElementById('patrolExternalId')?.value;
+    return readPending(uuid) ?? getInitialCheckpoints().map(normalizeFromServer);
+}
 
 let patrolEditPathLine = null;
 let checkpointsToDraw = [];
@@ -55,6 +67,8 @@ const startViewMap = async () => {
                                                                     , error);
   }
 }
+
+
 
 let drawnMarkers = [];
 
@@ -125,82 +139,78 @@ function updatePathLine(checkpointsToDraw) {
 async function handleUpdate() {
     const updateBtn = qs('#updatePatrolBtn');
     if (updateBtn?.disabled) return;
-
     const externalId = qs('#patrolExternalId')?.value;
     const activeEl = qs('#patrolActive'); 
-
     const alertSuccess = qs('.alert-success');
     const alertError = qs('.alert-error');
-
-    try {
-        const schedules = Array.from(qsa('.schedule')).map(row => {
-            const startTime = row.querySelector('.schedule-input, input[name="scheduleTime[]"]')?.value;
-            if (!startTime) return null;
-            return {
-                externalId: row.dataset.externalId || null,
-                startTime,
-                active: row.dataset.active !== 'false',
-            };
-        }).filter(Boolean);
-
-        const activeTimes = schedules.filter(s => s.active).map(s => s.startTime);
-        if (new Set(activeTimes).size !== activeTimes.length) {
-            displayAlert(alertError, "No puede haber horarios activos duplicados.");
-            return;
-        }
-
-        const name = qs('#patrolName')?.value.trim();
-        if (!name) {
-            displayAlert(alertError, "El nombre de la ronda es obligatorio.");
-            return;
-        }
-
-        const consolidatedCheckpoints = syncCheckpoints();
-        console.log("Checkpoints a enviar:", JSON.stringify(consolidatedCheckpoints, null, 2));
-
-        if (activeEl && activeEl.defaultChecked && !activeEl.checked) {
-            const ok = confirm(
-                'Al desactivar la ronda se eliminarán las rondas futuras que aún no se han iniciado. ¿Continuar?');
-            if (!ok) return;
-        }
-
-        if(updateBtn) updateBtn.disabled = true;
-
-        const payload = {
-            siteId: parseInt(qs('#siteId').value),
-            name: qs('#patrolName').value.trim(),
-            description: qs('#patrolDescription').value.trim(),
-            dayFrom: parseInt(qs('#dayFrom').value),
-            dayTo: parseInt(qs('#dayTo').value),
-            active: activeEl ? activeEl.checked : undefined,
-            schedules: schedules,
-            checkpoints: consolidatedCheckpoints
+    const schedules = Array.from(qsa('.schedule')).map(row => {
+        const startTime = row.querySelector('.schedule-input, input[name="scheduleTime[]"]')?.value;
+        if (!startTime) return null;
+        return {
+            externalId: row.dataset.externalId || null,
+            startTime,
+            active: row.dataset.active !== 'false',
         };
-
+    }).filter(Boolean);
+    const activeTimes = schedules.filter(s => s.active).map(s => s.startTime);
+    if (new Set(activeTimes).size !== activeTimes.length) {
+        displayAlert(alertError, "No puede haber horarios activos duplicados.");
+        return;
+    }
+    const name = qs('#patrolName')?.value.trim();
+    if (!name) {
+        displayAlert(alertError, "El nombre de la ronda es obligatorio.");
+        return;
+    }
+    const dayFrom = parseInt(qs('#dayFrom').value, 10);
+    const dayTo = parseInt(qs('#dayTo').value, 10);
+    if (Number.isNaN(dayFrom) || Number.isNaN(dayTo)) {
+        displayAlert(alertError, "Seleccione los días de la ronda.");
+        return;
+    }
+    const current = getCurrentCheckpoints();
+    if (!hasActive(current)) {
+        displayAlert(alertError, "La ronda necesita al menos un punto de control activo.");
+        return;
+    }
+    if (activeEl && activeEl.defaultChecked && !activeEl.checked) {
+        const ok = confirm(
+            'Al desactivar la ronda se eliminarán las rondas futuras que aún no se han iniciado. ¿Continuar?');
+        if (!ok) return;
+    }
+    const payload = {
+        siteId: parseInt(qs('#siteId').value),
+        name: qs('#patrolName').value.trim(),
+        description: qs('#patrolDescription').value.trim(),
+        dayFrom: parseInt(qs('#dayFrom').value),
+        dayTo: parseInt(qs('#dayTo').value),
+        active: activeEl ? activeEl.checked : undefined,
+        schedules: schedules,
+        checkpoints: toPayload(current)
+    };
+    let saved = false;
+    if (updateBtn) updateBtn.disabled = true;
+    try {
         const response = await fetchWithAuth(`/api/patrols/update/${externalId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-
         if (response.ok) {
+            saved = true;
+            clearPending(externalId);
             displayAlert(alertSuccess, "Ronda actualizada correctamente.", 2000);
-            setTimeout(() => {
-                navigateTo('/private/patrols/list'); // Redirigir a la tabla
-            }, 1500);
-            localStorage.removeItem('pending_checkpoints');
+            setTimeout(() => navigateTo('/private/patrols/list'), 1500);
         } else {
-            const errorData = await response.json();
-            displayAlert(alertError
-                    , errorData.message || "Error al actualizar la ronda.");
-            if(updateBtn) updateBtn.disabled = false;
+            const errorData = await response.json().catch(() => ({}));
+            displayAlert(alertError, errorData.message || "Error al actualizar la ronda.");
         } 
     } catch (error) {
         console.error("Error:", error);
         displayAlert(alertError, "Error de conexión con el servidor.");
+    } finally {
         if(updateBtn) updateBtn.disabled = false;
     }
-
 }
 
 function toggleCheckpoint(button) {
