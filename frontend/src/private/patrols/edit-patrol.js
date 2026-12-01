@@ -1,7 +1,5 @@
 import { fetchWithAuth } from '../../auth.js';
 import { navigateTo } from '../../navigation-handler.js';
-import { onClickAddTimeSchedule,
-        onClickRemoveItem} from './create-patrol.js';
 import { displayAlert } from '../../shared/display-alert.js';
 import loadGoogleMapsAPI from '../../shared/maps/googlemaps-loader.js';
 import { initMap } from '../../shared/maps/init-map.js';
@@ -148,56 +146,61 @@ function updatePathLine(checkpointsToDraw) {
 }
 
 
-async function handleUpdate(e) {
-    e.preventDefault();
+async function handleUpdate() {
+    const updateBtn = qs('#updatePatrolBtn');
+    if (updateBtn?.disabled) return;
 
-    // Recolectar schedules con su estado activo/inactivo
-        const schedules = Array.from(qsa('.schedule')).map(container => {
-        const timeInput = container.querySelector('input[name="scheduleTime[]"]');
-        const statusSpan = container.querySelector('.status-text');
+    const externalId = qs('#patrolExternalId')?.value;
+    const activeEl = qs('#patrolActive'); 
 
-        if(timeInput) {
-            return {
-                startTime: timeInput.value,
-                // LÓGICA DE PROTECCIÓN:
-                // Si 'statusSpan' existe (registro viejo), leemos su texto.
-                // Si 'statusSpan' es null (registro nuevo), asignamos true automáticamente.
-                active: statusSpan ? (statusSpan.innerText.trim() === "Activo") : true
-            };
-        }
-        return null;
-
-        }).filter(container => container !== null && container.startTime !== "");
-
-    // Ejecutar sincronización y guardar el resultado
-    const consolidatedCheckpoints = syncCheckpoints();
-    console.log("Checkpoints a enviar:", JSON.stringify(consolidatedCheckpoints, null, 2));
-
-    const externalId = qs('#patrolExternalId')?.value; // ID de la ronda a actualizar
     const alertSuccess = qs('.alert-success');
     const alertError = qs('.alert-error');
 
-    // 1. Recolección de datos (Payload)
-    const payload = {
-        siteId: parseInt(qs('#siteId').value),
-        name: qs('#patrolName').value.trim(),
-        description: qs('#patrolDescription').value.trim(),
-        dayFrom: parseInt(qs('#dayFrom').value),
-        dayTo: parseInt(qs('#dayTo').value),
-        active: true,
-        schedules: schedules,
-        checkpoints: consolidatedCheckpoints
-    };
-
-    // 2. Validación básica
-    if (!payload.name) {
-        displayAlert(alertError,
-                        "El nombre del punto de control es obligatorio.");
-        return;
-    }
-
-    // 3. Envío al Servidor
     try {
+        const schedules = Array.from(qsa('.schedule')).map(row => {
+            const startTime = row.querySelector('.schedule-input, input[name="scheduleTime[]"]')?.value;
+            if (!startTime) return null;
+            return {
+                externalId: row.dataset.externalId || null,
+                startTime,
+                active: row.dataset.active !== 'false',
+            };
+        }).filter(Boolean);
+
+        const activeTimes = schedules.filter(s => s.active).map(s => s.startTime);
+        if (new Set(activeTimes).size !== activeTimes.length) {
+            displayAlert(alertError, "No puede haber horarios activos duplicados.");
+            return;
+        }
+
+        const name = qs('#patrolName')?.value.trim();
+        if (!name) {
+            displayAlert(alertError, "El nombre de la ronda es obligatorio.");
+            return;
+        }
+
+        const consolidatedCheckpoints = syncCheckpoints();
+        console.log("Checkpoints a enviar:", JSON.stringify(consolidatedCheckpoints, null, 2));
+
+        if (activeEl && activeEl.defaultChecked && !activeEl.checked) {
+            const ok = confirm(
+                'Al desactivar la ronda se eliminarán las rondas futuras que aún no se han iniciado. ¿Continuar?');
+            if (!ok) return;
+        }
+
+        if(updateBtn) updateBtn.disabled = true;
+
+        const payload = {
+            siteId: parseInt(qs('#siteId').value),
+            name: qs('#patrolName').value.trim(),
+            description: qs('#patrolDescription').value.trim(),
+            dayFrom: parseInt(qs('#dayFrom').value),
+            dayTo: parseInt(qs('#dayTo').value),
+            active: activeEl ? activeEl.checked : undefined,
+            schedules: schedules,
+            checkpoints: consolidatedCheckpoints
+        };
+
         const response = await fetchWithAuth(`/api/patrols/update/${externalId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -207,18 +210,21 @@ async function handleUpdate(e) {
         if (response.ok) {
             displayAlert(alertSuccess, "Ronda actualizada correctamente.", 2000);
             setTimeout(() => {
-                navigateTo('/private/patrols/table-view'); // Redirigir a la tabla
+                navigateTo('/private/patrols/list'); // Redirigir a la tabla
             }, 1500);
             localStorage.removeItem('pending_checkpoints');
         } else {
             const errorData = await response.json();
             displayAlert(alertError
                     , errorData.message || "Error al actualizar la ronda.");
-        }
+            if(updateBtn) updateBtn.disabled = false;
+        } 
     } catch (error) {
         console.error("Error:", error);
         displayAlert(alertError, "Error de conexión con el servidor.");
+        if(updateBtn) updateBtn.disabled = false;
     }
+
 }
 
 function toggleCheckpoint(button) {
@@ -393,25 +399,73 @@ function initCheckpoints() {
     }
 }
 
+function onClickAddSchedule() {
+    const list = qs('#patrolSchedulesList');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'schedule';
+    row.dataset.active = 'true';
+    row.innerHTML = `
+        <input type="time" class="schedule-input" required />
+        <span class="schedule-state">Nuevo</span>
+        <button type="button" class="btn btn-secondary" data-action="remove-new">Quitar</button>`;
+    list.appendChild(row);
+    row.querySelector('.schedule-input').focus();
+}
+
+function onClickScheduleAction(e) {
+    const btn = e.target.closest('button[data-action]');
+    const row = btn?.closest('.schedule');
+    if (!btn || !row) return;
+
+    if (btn.dataset.action === 'remove-new' && !row.dataset.externalId) {
+        row.remove();                       // solo filas que aún no existen en el servidor
+        return;
+    }
+    if (btn.dataset.action === 'toggle') {
+        const wasActive = row.dataset.active !== 'false';
+        row.dataset.active = String(!wasActive);
+        row.classList.toggle('is-inactive', wasActive);
+        row.querySelector('.schedule-state').textContent = wasActive ? 'Inactivo' : 'Activo';
+        btn.textContent = wasActive ? 'Reactivar' : 'Desactivar';
+    }
+}
+
+export function onClickRemoveItem(e) {
+    // Verificamos si el clic fue en un botón de eliminar
+    const isRemoveButton = e.target.classList.contains('btn-remove') || 
+                           e.target.classList.contains('btn-remove-schedule');
+
+    if (isRemoveButton) {
+        // Usamos .closest() para encontrar el contenedor del ítem 
+        // y asegurarnos de borrar el div correcto (checkpoint-item o schedule)
+        const itemToRemove = e.target.closest('.checkpoint-item, .schedule');
+        if (itemToRemove) {
+            itemToRemove.remove();
+        }
+    }
+}
+
 function onClickCancel() {
     displayAlert(alertSuccess, "La edición de ronda ha sido concelada.", 1500);
     setTimeout(() => navigateTo('/private/patrols/list', true), 1500);
 }
+
 
 function bindEvents() {
     const updateBtn = qs('#updatePatrolBtn');
     if (updateBtn) {
         updateBtn.addEventListener('click', handleUpdate);
     }
-
     const cancelBtn = qs('#cancelEditPatrolBtn');
     if (cancelBtn) {
         cancelBtn.addEventListener('click', onClickCancel);
     }
 
-    qs('#addTimeScheduleBtn').addEventListener('click', onClickAddTimeSchedule);
+    qs('#addTimeScheduleBtn').addEventListener('click', onClickAddSchedule);
+    qs('#patrolSchedulesList')?.addEventListener('click', onClickScheduleAction);
+
     qs('#checkpointsList')?.addEventListener('click', onClickRemoveItem);
-    qs('#patrolSchedulesList')?.addEventListener('click', onClickRemoveItem);
     qs('#toggleCheckpoint')?.addEventListener('click', toggleCheckpoint);
     qs('#addMapCheckpointBtn')?.addEventListener('click', openMapPicker);
 
@@ -421,6 +475,7 @@ function bindEvents() {
     }, { once: true });
 
 }
+
 
 (async function init() {
     const apiKey = googleMapsConfig.apiKey;

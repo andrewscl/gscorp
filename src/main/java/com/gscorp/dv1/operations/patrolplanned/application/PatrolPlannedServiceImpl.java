@@ -85,6 +85,16 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         return a <= b ? (day >= a && day <= b) : (day >= a || day <= b);  // rango que cruza el fin de semana
     }
 
+
+    @Override
+    @Transactional 
+    public void resyncFuture(Patrol patrol, String username) {
+        ZoneId zone = siteZoneResolver.zoneOf(patrol.getSite());
+        patrolPlannedRepository.deleteFutureWithoutExecutions(patrol.getId(), OffsetDateTime.now());
+        generatePlannedForNext30days(patrol, username, zone);
+    }
+
+
     @Override
     public void processActivePatrols() {
 

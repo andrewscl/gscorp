@@ -3,6 +3,7 @@ package com.gscorp.dv1.operations.patrolplanned.infrastructure;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -87,5 +88,16 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 @Param("endExclusiveDate") OffsetDateTime endExclusiveDate,
                 Pageable pageable
         );
+
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        DELETE FROM PatrolPlanned pp
+        WHERE pp.patrol.id = :patrolId AND pp.startTs > :now
+        AND pp.cancelledAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM PatrolExecution e WHERE e.patrolPlanned = pp)
+    """)
+    int deleteFutureWithoutExecutions(@Param("patrolId") Long patrolId,
+                                    @Param("now") OffsetDateTime now);
 
 }

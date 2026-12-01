@@ -1,8 +1,12 @@
 package com.gscorp.dv1.operations.patrol.web.patrols;
 
+import java.util.UUID;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -11,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrol.application.patrols.PatrolService;
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.CreatePatrolRequest;
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.PatrolDto;
@@ -51,26 +56,14 @@ public class PatrolRestController {
 
 
     @PutMapping("/update/{externalId}")
+    @PreAuthorize("hasAnyRole('ADMINISTRATOR', 'ANALIYST')")
     public ResponseEntity<PatrolDto> updatePatrol(
-        @PathVariable String externalId,
+        @PathVariable UUID externalId,
         @Valid @RequestBody UpdatePatrolRequest req,
-        Authentication authentication
+        @AuthenticationPrincipal SecurityUser securityUser
     ) {
-
-        //Resolver usuario
-        Long userId = userService.getUserIdFromAuthentication(authentication);
-        if (userId == null) {
-            throw new
-            AuthenticationCredentialsNotFoundException("Usuario no autenticado");
-        }
-
-        // 🟢 Agrega esto temporalmente para mirar tu consola de Java:
-        req.checkpoints().forEach(cp -> {
-            System.out.println("Checkpoint recibido en Java: " + cp.name() + " -> Desc: " + cp.description());
-        });
-
-        PatrolDto updated = patrolService.updatePatrol(externalId, req, userId);
-
+        PatrolDto updated = patrolService.updatePatrol(
+                                externalId, req, securityUser.getUsername());
         return ResponseEntity.ok(updated);
     }
 

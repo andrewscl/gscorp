@@ -38,4 +38,7 @@ public interface PatrolCheckpointRepository
     @Query("DELETE FROM PatrolCheckpoint p WHERE p.externalId = :externalId")
     void deleteByExternalId(UUID externalId);
 
+    Optional<PatrolCheckpoint> findByExternalIdAndPatrolId(UUID externalId, Long patrolId);
+    List<PatrolCheckpointProjection> findByPatrolIdAndActiveTrueOrderByCheckpointOrderAsc(Long patrolId);
+
 }

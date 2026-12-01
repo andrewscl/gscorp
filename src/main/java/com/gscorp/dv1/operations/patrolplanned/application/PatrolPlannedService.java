@@ -12,9 +12,9 @@ import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
 public interface PatrolPlannedService {
     
     void generatePlannedForNext30days(
-            Patrol patrol,
-            String username,
-            ZoneId zone);
+            Patrol patrol, String username, ZoneId zone);
+
+    void resyncFuture(Patrol patrol, String username);
 
     void processActivePatrols();
 
@@ -24,5 +24,7 @@ public interface PatrolPlannedService {
                                         int page,
                                         int size
                                     );
+
+    
 
 }

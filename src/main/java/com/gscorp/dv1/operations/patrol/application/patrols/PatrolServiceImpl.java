@@ -2,7 +2,10 @@ package com.gscorp.dv1.operations.patrol.application.patrols;
 
 import java.time.LocalTime;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +27,8 @@ import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleR
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.CreatePatrolRequest;
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.PatrolDto;
 import com.gscorp.dv1.operations.patrol.web.patrols.dto.UpdatePatrolRequest;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecutionRepository;
+import com.gscorp.dv1.operations.patrolplanned.application.PatrolPlannedService;
 import com.gscorp.dv1.operations.sites.infrastructure.Site;
 import com.gscorp.dv1.operations.sites.infrastructure.SiteRepository;
 
@@ -39,6 +44,8 @@ public class PatrolServiceImpl implements PatrolService {
     private final PatrolRepository patrolRepository;
     private final PatrolScheduleRepository patrolScheduleRepository;
     private final PatrolCheckpointRepository patrolCheckpointRepository;
+    private final PatrolPlannedService patrolPlannedService;
+    private final CheckpointExecutionRepository checkpointExecutionRepository;
     private final ClientService clientService;
     private final SiteRepository siteRepository;
 
@@ -147,124 +154,112 @@ public class PatrolServiceImpl implements PatrolService {
     @Override
     @Transactional
     public PatrolDto updatePatrol(
-        String externalIdStr,
-        UpdatePatrolRequest request,
-        Long userId
+        UUID externalId, UpdatePatrolRequest request, String username
     ) {
 
-        UUID externalId = UUID.fromString(externalIdStr);
-
         Patrol patrol = patrolRepository.findByExternalId(externalId)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                            "No patrol found with external ID: " + externalId)
-                );
+                .orElseThrow(() -> new EntityNotFoundException(
+                            "No patrol found with external ID: " + externalId));
 
-        //Actualizamos campos básicos
+        boolean changed = false;
+        if (request.active() != null && !request.active().equals(patrol.getActive())) {
+            changed = true;
+        }
+
         patrol.setName(request.name());
         patrol.setDescription(request.description());
         patrol.setDayFrom(request.dayFrom());
         patrol.setDayTo(request.dayTo());
-        patrol.setActive(request.active());
-        patrol.setUpdatedBy(userId.toString());
+        if (request.active() != null) patrol.setActive(request.active());
+        patrol.setUpdatedBy(username);
 
-        //Sincronizar schedules
-        if(request.schedules() != null) {
-            request.schedules().forEach(dto->{
-                //Buscar si existe el horario
-                patrolScheduleRepository
-                            .findByPatrolIdAndStartTime(patrol.getId(), dto.startTime())
-                    .ifPresentOrElse(
-                        existing -> existing.setActive(dto.active()),
-                        () -> {
-                            //Si no existe lo creamos
-                            if(Boolean.TRUE.equals(dto.active())){
-                                patrolScheduleRepository.save(PatrolSchedule.builder()
-                                    .startTime(dto.startTime())
-                                    .active(true)
-                                    .patrol(patrol)
-                                    .build());
-                            }
-                            
-                        }
-                    );
-            });
+        // 3) HORARIOS: nunca se borran; se desactivan o se crean
+        if (request.schedules() != null) {
+            Map<LocalTime, Boolean> desired = new LinkedHashMap<>();
+            for (var dto : request.schedules()) {
+                if (dto.startTime() == null) continue;
+                boolean want = !Boolean.FALSE.equals(dto.active());
+                desired.put(dto.startTime(), want || Boolean.TRUE.equals(desired.get(dto.startTime())));
+            }
+            for (var entry : desired.entrySet()) {
+                Optional<PatrolSchedule> existing =
+                        patrolScheduleRepository.findByPatrolIdAndStartTime(patrol.getId(), entry.getKey());
+                if (existing.isPresent()) {
+                    PatrolSchedule s = existing.get();
+                    if (!Objects.equals(s.getActive(), entry.getValue())) {
+                        s.setActive(entry.getValue());
+                        s.setUpdatedBy(username);
+                        changed = true;
+                    }
+                } else if (entry.getValue()) {
+                    patrolScheduleRepository.save(PatrolSchedule.builder()
+                            .startTime(entry.getKey()).active(true)
+                            .patrol(patrol).createdBy(username).build());
+                    changed = true;
+                }
+            }
         }
 
-        //Sincronizar checkpoints
-        if(request.checkpoints() != null) {
-            request.checkpoints().forEach(dto->{
 
-                // Eliminar checkpoint
-                if(Boolean.TRUE.equals(dto.deleted())) {
-                    if(StringUtils.hasText(dto.externalId())) {
-                        UUID deleteId = UUID.fromString(dto.externalId());
-                        patrolCheckpointRepository.deleteByExternalId(deleteId);
-                    }
-                    return;
+        if (request.checkpoints() != null) {
+            for (var dto : request.checkpoints()) {
+                PatrolCheckpoint cp = null;
+                if (StringUtils.hasText(dto.externalId())) {
+                    try {
+                        cp = patrolCheckpointRepository
+                                .findByExternalIdAndPatrolId(UUID.fromString(dto.externalId()), patrol.getId())
+                                .orElse(null);
+                    } catch (IllegalArgumentException ignored) { }
                 }
 
-                //Comenzar con la caja vacia por defecto
-                Optional<PatrolCheckpoint> existingOpt = Optional.empty();
-
-                // Actualizar checkpoint
-                if (StringUtils.hasText(dto.externalId())){
-                    try{
-                        UUID externalCheckpointId = UUID.fromString(dto.externalId());
-                        existingOpt = patrolCheckpointRepository
-                                            .findByExternalId(externalCheckpointId);
-                    } catch (IllegalArgumentException e) {
-                        existingOpt = Optional.empty();
-                    }
-                }
-                existingOpt.ifPresentOrElse(
-                        existing -> {
-                            // Actualizar datos existentes
-                            existing.setName(dto.name());
-                            existing.setDescription(dto.description());
-                            existing.setLatitude(dto.latitude());
-                            existing.setLongitude(dto.longitude());
-                            existing.setCheckpointOrder(dto.checkpointOrder());
-                            existing.setStayTime(dto.stayTime());
-                            existing.setMinutesToReach(dto.minutesToReach());
-                            existing.setActive(dto.active());
-                        },
-                        () -> {
-                            // Crear nuevo solo sino esta marcado para borrar y no existe
-                            if(dto.name()!= null && !dto.name().isBlank()){
-                                patrolCheckpointRepository.save(PatrolCheckpoint.builder()
-                                    .externalId(UUID.randomUUID())
-                                    .name(dto.name())
-                                    .description(dto.description())
-                                    .latitude(dto.latitude())
-                                    .longitude(dto.longitude())
-                                    .checkpointOrder(dto.checkpointOrder())
-                                    .stayTime(dto.stayTime())
-                                    .minutesToReach(dto.minutesToReach())
-                                    .active(dto.active() != null ? dto.active() : true)
-                                    .patrol(patrol)
-                                    .build());
-                            }
+                if (Boolean.TRUE.equals(dto.deleted())) {
+                    if (cp != null) {
+                        if (checkpointExecutionRepository.existsByCheckpointId(cp.getId())) {
+                            cp.setActive(false);                 // tiene historial: se conserva
+                        } else {
+                            patrolCheckpointRepository.delete(cp);
                         }
-                    );
-            });
+                    }
+                    continue;
+                }
+
+                if (cp != null) {
+                    cp.setName(dto.name());
+                    cp.setDescription(dto.description());
+                    cp.setLatitude(dto.latitude());
+                    cp.setLongitude(dto.longitude());
+                    cp.setCheckpointOrder(dto.checkpointOrder());
+                    cp.setStayTime(dto.stayTime());
+                    cp.setMinutesToReach(dto.minutesToReach());
+                    if (dto.active() != null) cp.setActive(dto.active());
+                } else if (dto.name() != null && !dto.name().isBlank()) {
+                    patrolCheckpointRepository.save(PatrolCheckpoint.builder()
+                            .externalId(UUID.randomUUID())
+                            .name(dto.name()).description(dto.description())
+                            .latitude(dto.latitude()).longitude(dto.longitude())
+                            .checkpointOrder(dto.checkpointOrder())
+                            .stayTime(dto.stayTime()).minutesToReach(dto.minutesToReach())
+                            .active(dto.active() != null ? dto.active() : true)
+                            .patrol(patrol).build());
+                }
+            }
         }
 
-        //Guardar
         patrolRepository.save(patrol);
 
-        // Get projection
+        if (changed) {
+            patrolPlannedService.resyncFuture(patrol, username);
+        }
+
         PatrolProjection patrolProjection = patrolRepository.findProjectionByExternalId(externalId)
                 .orElseThrow(() ->
                     new EntityNotFoundException(
                             "No patrol found with external ID: " + externalId)
                 );
 
-        // Get schedules
         List<PatrolScheduleProjection> schedules = patrolScheduleRepository
                 .findByPatrolId(patrol.getId());
 
-        // Get checkpoints
         List<PatrolCheckpointProjection> checkpoints = patrolCheckpointRepository
                 .findByPatrolIdOrderByCheckpointOrderAsc(patrol.getId());
 
