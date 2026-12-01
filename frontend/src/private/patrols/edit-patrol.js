@@ -56,72 +56,48 @@ const startViewMap = async () => {
   }
 }
 
+let drawnMarkers = [];
+
+function clearMarkers() {
+    drawnMarkers.forEach(m => { m.map = null; });
+    drawnMarkers = [];
+}
+
 const loadExistingCheckpoints = async () => {
-
-    let checkpointsToDraw = [];
-
-    // Verificación A: ¿El picker dinámico ya dejó datos modificados en memoria?
-    if (window.currentCheckpoints && window.currentCheckpoints.length > 0) {
-        console.log("🔄 [Edit] Cargando puntos modificados en caliente desde el picker:", window.currentCheckpoints.length);
-        checkpointsToDraw = window.currentCheckpoints;
-    } 
-    // Verificación B: Carga inicial. Buscamos el input del DOM que inyecta Thymeleaf
-    else {
-        const dataInput = document.getElementById('checkpoints-initial-data') || document.getElementById('checkpoints-data');
-        if (dataInput && dataInput.value) {
-            try {
-                console.log("📁 [Edit] Cargando puntos iniciales desde el Backend.");
-                checkpointsToDraw = JSON.parse(dataInput.value);
-            } catch (e) {
-                console.error("Error al parsear el JSON del input oculto:", e);
-            }
-        }
-    }
-
-    // Si ambos lados están vacíos, no hay nada que dibujar
-    if (!checkpointsToDraw || checkpointsToDraw.length === 0) {
-        console.warn("⚠️ No se encontraron puntos en el DOM ni en memoria.");
+    let checkpointsToDraw = getCurrentCheckpoints()
+            .filter(cp => cp.active !== false)
+            .sort((a, b) => a.checkpointOrder - b.checkpointOrder);
+    clearMarkers();
+    if (checkpointsToDraw.length === 0) {
+        updatePathLine([]);
         return;
     }
-
     try {
         const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker");
-
-        // Crear el objeto bounds
         const bounds = new google.maps.LatLngBounds();
-
         for (const cp of checkpointsToDraw) {
             const position = {
                 lat: parseFloat(cp.latitude),
                 lng: parseFloat(cp.longitude) 
             };
-
-            // Extender los limites para incluir la posicion
+            if (!Number.isFinite(position.lat) || !Number.isFinite(position.lng)) continue;
             bounds.extend(position);
-
-            // Dibujar marcador (tu lógica existente)
             const pin = new PinElement({
                 glyph: cp.checkpointOrder.toString(),
                 background: "#FBBC04",
                 borderColor: "#137333",
                 glyphColor: "white",
             });
-
-            const marker = new AdvancedMarkerElement({
+            drawnMarkers.push(new AdvancedMarkerElement({
                 map: window.mapInstance,
                 position: position,
                 content: pin.element,
                 title: cp.name,
                 gmpDraggable: false,
-            });
+            }));
         }
-
-        // 3. Actualizar visuales
         updatePathLine(checkpointsToDraw);
-
-        // Centrar mapa en el primer punto si existe
-        window.mapInstance.fitBounds(bounds);
-
+        if (!bounds.isEmpty()) window.mapInstance.fitBounds(bounds);
     } catch (e) {
         console.error("Error al parsear los puntos ocultos:", e);
     }
