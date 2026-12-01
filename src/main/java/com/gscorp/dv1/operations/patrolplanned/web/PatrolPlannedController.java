@@ -47,7 +47,7 @@ public class PatrolPlannedController {
             model.addAttribute("infoMessage", 
             "No se encontraron rondas de supervisión asociadas a su usuario.");
         } else {
-            model.addAttribute("patrols", patrols);
+            model.addAttribute("patrols-planned", patrols);
         }
         return "private/operations/patrols-planned/patrols-planned-list";
     }
@@ -60,8 +60,8 @@ public class PatrolPlannedController {
                     @AuthenticationPrincipal SecurityUser securityUser
     ){
         PatrolPlannedDto patrolPlanned = patrolPlannedService.getPatrolPlannedByExternalId(externalId);
-        model.addAttribute("patrolPlanned", patrolPlanned);
-        return "private/operations/patrols-planned/view-patrol-planned";
+        model.addAttribute("patrol-planned", patrolPlanned);
+        return "private/operations/patrols-planned/view-patrol-planned-view";
     }
 
 }

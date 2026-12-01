@@ -1,6 +1,6 @@
-@use '../../../abstracts/panel-cards';
-@use '../../../abstracts/alerts';
-@use '../../../abstracts/buttons/footer-buttons';
+@use '../../../abstracts/panel-cards' as * ;
+@use '../../../abstracts/alerts' as * ;
+@use '../../../abstracts/buttons/footer-buttons' as * ;
 
 .private-layout {
     .main-content {
@@ -11,6 +11,7 @@
                 .alert-container {
                     @include alert-container();
                 }
+
                 .footer-actions {
                     @include footer();
                 }

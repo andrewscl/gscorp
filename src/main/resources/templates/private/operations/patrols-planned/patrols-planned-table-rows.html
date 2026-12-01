@@ -1,26 +1,20 @@
 <tbody th:fragment="rows">
 
-    <tr th:each="p : ${patrols}" th:data-id="${p.externalId}">
+    <tr th:each="p : ${patrols-planned}" th:data-id="${p.externalId}">
         <td th:text="${p.plannedDate}"></td>
         <td th:text="${p.startTime}"></td>
         <td th:text="${p.siteName}"></td>
         <td class="actions">
 
             <button type="button" class="btn btn-view"
-                th:attr="data-path=@{/private/patrols/view/{externalId}(externalId=${p.externalId})}">
+                th:attr="data-path=@{/private/patrols-planned/view/{externalId}(externalId=${p.externalId})}">
             Ver
-            </button>
-
-            <button type="button" class="btn btn-edit"
-                th:attr="data-path=@{/private/patrols/edit/{externalId}(externalId=${p.externalId})}"
-                th:if="${#authorization.expression('hasRole(''ADMINISTRATOR'') or hasRole(''ANALYST'')')}">
-            Editar
             </button>
 
         </td>
     </tr>
 
-    <tr th:if="${#lists.isEmpty(patrols)}">
+    <tr th:if="${#lists.isEmpty(patrols-planned)}">
           <td colspan="7" class="empty">No se encontraron registros para el rango seleccionado.</td>
     </tr>
 
