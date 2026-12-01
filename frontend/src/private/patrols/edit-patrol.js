@@ -462,7 +462,7 @@ function bindEvents() {
         cancelBtn.addEventListener('click', onClickCancel);
     }
 
-    qs('#addTimeScheduleBtn').addEventListener('click', onClickAddSchedule);
+    qs('#addTimeScheduleBtn')?.addEventListener('click', onClickAddSchedule);
     qs('#patrolSchedulesList')?.addEventListener('click', onClickScheduleAction);
 
     qs('#checkpointsList')?.addEventListener('click', onClickRemoveItem);
