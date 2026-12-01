@@ -426,7 +426,6 @@ function onClickScheduleAction(e) {
         const wasActive = row.dataset.active !== 'false';
         row.dataset.active = String(!wasActive);
         row.classList.toggle('is-inactive', wasActive);
-        row.querySelector('.schedule-state').textContent = wasActive ? 'Inactivo' : 'Activo';
         btn.textContent = wasActive ? 'Reactivar' : 'Desactivar';
     }
 }

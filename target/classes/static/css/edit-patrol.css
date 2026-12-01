@@ -556,10 +556,10 @@ p {
   border: none;
   width: 10rem;
 }
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-secondary {
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-toggle-schedule {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -572,24 +572,24 @@ p {
   background-color: #64748b;
   color: #ffffff;
 }
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary:hover,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary:hover,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-secondary:hover,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-secondary:hover {
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-toggle-schedule:hover,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-toggle-schedule:hover,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-toggle-schedule:hover,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-toggle-schedule:hover {
   background-color: rgb(90, 104.4, 125.1);
   transform: translateY(-3px);
   box-shadow: 0 8px 20px rgba(100, 116, 139, 0.4);
 }
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary:active,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary:active,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-secondary:active,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-secondary:active {
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-toggle-schedule:active,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-toggle-schedule:active,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-toggle-schedule:active,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-toggle-schedule:active {
   transform: translateY(0);
 }
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-secondary,
-.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-secondary {
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-toggle-schedule,
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-toggle-schedule {
   font-family: "Montserrat", sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
