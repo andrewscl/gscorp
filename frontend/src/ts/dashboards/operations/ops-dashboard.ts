@@ -28,7 +28,7 @@ export async function init({ container }: { container: HTMLElement }) {
             },
             {
                 init: initPatrolsComplianceDonut,
-                selector: '#ops-summary-patrols-compliance-donut-chart',
+                selector: '#ops-summary-patrols-donut-chart',
                 extract: (data) => data.patrolsCountLast24Hours,
             },
         ],
