@@ -257,7 +257,7 @@
                                         }
                                         .btn-secondary{
                                             @include btn-primary-variant (
-                                                $bg-color: $accent-red,
+                                                $bg-color: $btn-secondary-bg,
                                                 $color: $white,
                                                 $padding: 0.3rem 0.8rem,
                                                 $border-radius: 0.5rem);

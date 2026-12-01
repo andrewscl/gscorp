@@ -56,7 +56,7 @@ public class PatrolRestController {
 
 
     @PutMapping("/update/{externalId}")
-    @PreAuthorize("hasAnyRole('ADMINISTRATOR', 'ANALIYST')")
+    @PreAuthorize("hasAnyRole('ADMINISTRATOR', 'ANALYST')")
     public ResponseEntity<PatrolDto> updatePatrol(
         @PathVariable UUID externalId,
         @Valid @RequestBody UpdatePatrolRequest req,

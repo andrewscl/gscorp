@@ -569,16 +569,16 @@ p {
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;
-  background-color: #ef4444;
+  background-color: #64748b;
   color: #ffffff;
 }
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary:hover,
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary:hover,
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .schedules-list .btn-secondary:hover,
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .checkpoints-container .panel .checkpoints-list .btn-secondary:hover {
-  background-color: rgb(236.5802955665, 39.7197044335, 39.7197044335);
+  background-color: rgb(90, 104.4, 125.1);
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 8px 20px rgba(100, 116, 139, 0.4);
 }
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .schedules-list .btn-secondary:active,
 .edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-row .time-patrol-schedules .panel .checkpoints-list .btn-secondary:active,

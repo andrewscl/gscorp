@@ -80,19 +80,14 @@
                       <button type="button" id="addTimeScheduleBtn"
                                                       class="btn-primary">Añadir horario</button>
                     </div>
-
                     <div id="patrolSchedulesList" class="schedules-list">
                       <div th:each="sch : ${patrol.schedules}"
                           class="schedule" th:classappend="${!sch.active} ? 'is-inactive'"
                           th:attr="data-external-id=${sch.externalId}, data-active=${sch.active}">
-
                         <input type="time" class="schedule-input"
                               th:value="${#temporals.format(sch.startTime, 'HH:mm')}" readonly />
-
-                        <span class="schedule-state" th:text="${sch.active} ? 'Activo' : 'Inactivo'">Activo</span>
-
                         <button type="button" class="btn btn-secondary btn-toggle-schedule"
-                                th:if="${#authorization.expression('hasRole(''ADMINISTRATOR'')')}"
+                                th:if="${#authorization.expression('hasRole(''ADMINISTRATOR'') OR hasRole(''ANALYST'')')}"
                                 th:text="${sch.active} ? 'Desactivar' : 'Reactivar'">Desactivar</button>
                       </div>
                     </div>
