@@ -4,7 +4,7 @@ import { displayAlert } from '../../shared/display-alert.js';
 import loadGoogleMapsAPI from '../../shared/maps/googlemaps-loader.js';
 import { initMap } from '../../shared/maps/init-map.js';
 import { addAdvancedMarker } from '../../shared/maps/advanced-marker.js';
-import { readPending, normalizeFromServer, toPayload, clearPending } from '../patrols/checkpoints-store.js';
+import { readPending, clearPending, consumeReturning, normalizeFromServer, toPayload, hasActive } from '../patrols/checkpoints-store.js';
 
 function getInitialCheckpoints() {
     const input = document.getElementById('checkpoints-initial-data')
