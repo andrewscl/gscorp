@@ -1,8 +1,8 @@
 import { createHourlyDonutGrid } from '../factories/hourly-donut-grid';
 import { PatrolPlannedCountDto } from '../../types/operations/patrols/patrol-planned-count-dto';
 
-export const initPatrolsIngressDonut = createHourlyDonutGrid<PatrolPlannedCountDto>({
-    templateId: 'shifts-patrols-ingress-donut-card',
+export const initPatrolsHourlyDonut = createHourlyDonutGrid<PatrolPlannedCountDto>({
+    templateId: 'shifts-patrols-hourly-donut-card',
     emptyMessage: 'Sin rondas programadas',
     emptyTooltip: 'No hay rondas programadas',
     toView: (item) => {

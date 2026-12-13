@@ -2,14 +2,13 @@ import { createDashboard } from '../../lib/dashboard-runtime';
 import { OpsPatrolsDashboardService } from '../../services/ops-dashboard-service';
 import type { OpsPatrolsDashboardResponse } from '../../types/operations/patrols/ops-patrols-dashboard-response';
 import { initPatrolsComplianceDonut } from '../../charts/patrols/patrols-compliance-donut';
-import { initPatrolsIngressDonut } from '../../charts/patrols/patrols-ingress_donut';
+import { initPatrolsHourlyDonut } from '../../charts/patrols/patrols-hourly-donut';
 import { initPatrolsBySiteBarChart } from '../../charts/patrols/patrols-site-bar-chart';
 
 const ROOT_SELECTOR = '#ops-patrols-dashboard-root';
 
 export async function init({ container }: { container: HTMLElement }) {
     const service = new OpsPatrolsDashboardService();
-    const zoneId = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     return createDashboard<OpsPatrolsDashboardResponse>(container, {
         rootSelector: ROOT_SELECTOR,
@@ -22,14 +21,14 @@ export async function init({ container }: { container: HTMLElement }) {
                 extract: (data) => data.patrolPlannedCounts,
             },
             {
-                init: initPatrolsIngressDonut,
+                init: initPatrolsHourlyDonut,
                 selector: '#hourly-patrols-donut-grid',
                 extract: (data) => data.patrolPlannedCounts,
             },
             {
                 init: initPatrolsBySiteBarChart,
                 selector: '#ops-site-patrols-bar-chart',
-                extract: (data) => data.patrolPlannedCounts,
+                extract: (data) => data.patrolSiteCounts,
             }
         ],
     });
