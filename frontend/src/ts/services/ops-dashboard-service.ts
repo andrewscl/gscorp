@@ -48,15 +48,7 @@ export class OpsPlanDashboardService {
 
 
 export class OpsPatrolsDashboardService {
-    async getOpsPatrolsDashboardMetrics(zoneIdStr?: string): Promise<OpsPatrolsDashboardResponse>{
-        const params = new URLSearchParams();
-        if(zoneIdStr){
-            params.append('zoneIdStr', zoneIdStr);
-        }
-        const queryString = params.toString();
-        const url = queryString
-            ? `/api/operations/ops-patrols-dashboard-metrics?${queryString}` 
-            : '/api/operations/ops-patrols-dashboard-metrics';
-        return fetchJson<OpsPatrolsDashboardResponse>(url);
+    async getOpsPatrolsDashboardMetrics(): Promise<OpsPatrolsDashboardResponse> {
+        return fetchJson<OpsPatrolsDashboardResponse> ('/api/operations/ops-patrols-dashboard-metrics');
     }
 }

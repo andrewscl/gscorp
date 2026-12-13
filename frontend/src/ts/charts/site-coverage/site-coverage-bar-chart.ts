@@ -1,4 +1,4 @@
-import { createSiteBarChart } from './site-bar-chart';
+import { createSiteBarChart } from './../factories/site-bar-chart';
 import { createSiteBarOption, trafficLight } from '../options/site-bar-options';
 import type { SiteBarLink } from '../options/site-bar-options';
 import { shiftsListUrl } from '../../lib/shift-links';

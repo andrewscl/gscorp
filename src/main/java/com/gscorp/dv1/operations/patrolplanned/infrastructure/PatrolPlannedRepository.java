@@ -1,4 +1,4 @@
-package com.gscorp.dv1.operations.patrolplanned.infrastructure;
+    package com.gscorp.dv1.operations.patrolplanned.infrastructure;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +39,8 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
         SELECT 
             pp.id AS id,
             pp.startTs AS startTs,
+            s.id AS siteExternalId,
+            s.name AS siteName,
             MAX(CASE WHEN e.status = 'COMPLETED'   THEN 1 ELSE 0 END) AS completed,
             MAX(CASE WHEN e.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgress
         FROM PatrolPlanned pp
@@ -49,7 +51,7 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
         WHERE (:ignoreProjectFilter = true OR pr.id IN :projectIds)
         AND pp.cancelledAt IS NULL
         AND pp.startTs >= :since AND pp.startTs <= :until
-        GROUP BY pp.id, pp.startTs
+        GROUP BY pp.id, pp.startTs, s.externalId, s.name
         ORDER BY pp.startTs
     """)
     List<PatrolPlannedStateRow> findStateRows(@Param("ignoreProjectFilter") boolean ignoreProjectFilter,

@@ -1,4 +1,4 @@
-import { createSummaryDonut } from '../options/summary-donut';
+import { createSummaryDonut } from '../factories/summary-donut';
 import type { PatrolPlannedCountDto } from '../../types/operations/patrols/patrol-planned-count-dto';
 
 export const initPatrolsComplianceDonut = createSummaryDonut<PatrolPlannedCountDto[]>({

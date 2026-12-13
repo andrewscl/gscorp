@@ -36,7 +36,6 @@ public class PatrolPlannedController {
                     @RequestParam(defaultValue = "0") int page,
                     @RequestParam(defaultValue = "20") int size
                 ) {
-        if(securityUser == null) return "redirect:/login";
 
         OffsetDateTime end = (to != null) ? to : OffsetDateTime.now();
         OffsetDateTime start = (from != null) ? from : end.minusHours(24);

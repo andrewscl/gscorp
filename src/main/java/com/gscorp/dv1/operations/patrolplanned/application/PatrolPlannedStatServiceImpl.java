@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 
+import com.gscorp.dv1.operations.dashboard.web.dto.OpsPatrolsDashboardResponse;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedCountDto;
@@ -40,6 +41,22 @@ public class PatrolPlannedStatServiceImpl implements PatrolPlannedStatService {
                 scope.ignoreFilter(), scope.projectIds(), now.minusHours(24), now);
 
         return PatrolCountCalculator.classify(rows, now, Duration.ofMinutes(toleranceMinutes));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OpsPatrolsDashboardResponse getPatrolsDashboardLast24Hours() {
+        ProjectScope scope = userScopeService.getProjectScope();
+        if (scope.hasNoAccess()) return new OpsPatrolsDashboardResponse(List.of(), List.of());
+        OffsetDateTime now = OffsetDateTime.now();
+        List<PatrolPlannedStateRow> rows = patrolPlannedRepository.findStateRows(
+                scope.ignoreFilter(), scope.projectIds(), now.minusHours(24), now);
+        Duration tol = Duration.ofMinutes(toleranceMinutes);
+
+        return new OpsPatrolsDashboardResponse(
+            PatrolCountCalculator.classify(rows, now, tol),
+            PatrolCountCalculator.classifyBySite(rows, now, tol)
+        );
     }
 
 }

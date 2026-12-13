@@ -80,13 +80,8 @@ public class OperationsRestController {
     }
 
     @GetMapping("/ops-patrols-dashboard-metrics")
-    public OpsPatrolsDashboardResponse getOpsPatrolsDashboard (
-                    @AuthenticationPrincipal SecurityUser securityUser
-    ){
-        if (securityUser == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado.");
-        return new OpsPatrolsDashboardResponse(
-                patrolPlannedStatService.getPatrolCountsLast24Hours()
-        );
+    public OpsPatrolsDashboardResponse getOpsPatrolsDashboard (){
+        return patrolPlannedStatService.getPatrolsDashboardLast24Hours();
     }
 
 }

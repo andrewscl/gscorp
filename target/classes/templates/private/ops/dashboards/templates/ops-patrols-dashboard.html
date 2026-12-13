@@ -1,10 +1,10 @@
 <div id="ops-patrols-dashboard-root" class="ops-patrols-dashboard-root">
 
-        <section class="dashboard-period" aria-labelledby="next-24-hours-title">
+        <section class="dashboard-period" aria-labelledby="patrols-title">
 
                 <div class="dashboard-section-header">
-                        <h2 id="next-24-hours-title" class="dashboard-section-title">
-                                Planificación de Rondas próximas 24 horas
+                        <h2 id="patrols-title" class="dashboard-section-title">
+                                Cumplimiento de rondas últimas 24 horas
                         </h2>
                         <button type="button" class="btn btn-primary"
                                 data-path="/private/patrols-planned/list">
@@ -14,10 +14,10 @@
 
                 <div class="kpis-line">
                         <div th:replace="~{private/ops/dashboards/kpi/ops-summary-donut-chart :: content('patrols', 'rondas')}"></div>
-                        <div th:replace="~{private/ops/dashboards/kpi/site-shifts-chart :: content('patrols')}"></div>
+                        <div th:replace="~{private/ops/dashboards/kpi/ops-site-bar-chart :: content('patrols')}"></div>
                 </div>
 
-                <div th:replace="~{private/ops/dashboards/kpi/shifts-ingress-donut-chart :: content('patrols', 'Planificación por hora de ejecuciones')}"></div>
+                <div th:replace="~{private/ops/dashboards/kpi/hourly-donut-chart :: content('patrols', 'Cumplimiento por hora de rondas', 'rondas')}"></div>
 
         </section>
 

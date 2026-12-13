@@ -1,4 +1,4 @@
-import { createSummaryDonut } from '../options/summary-donut';
+import { createSummaryDonut } from '../factories/summary-donut';
 
 export const initShiftsCoverageDonut = createSummaryDonut({
   emptyMessage: 'Sin datos de cobertura',

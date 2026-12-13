@@ -1,4 +1,4 @@
-import { createSummaryDonut } from '../options/summary-donut';
+import { createSummaryDonut } from '../factories/summary-donut';
 import { planningCounts } from './planning-counts';
 
 export const initShiftsPlannedDonut = createSummaryDonut({

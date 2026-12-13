@@ -4,7 +4,7 @@
 @use '../../../../abstracts/buttons/btn-mixins' as *;
 @use '../fragments/site-shift-chart' as * ;
 @use '../fragments/shifts-donut' as *;  
-@use '../fragments/shifts-ingress-donut' as *;
+@use '../fragments/hourly-donut' as *;
 
 
 .private-layout {

@@ -109,14 +109,14 @@ p {
   margin-bottom: 1.5rem;
 }
 
-.operations-analyst-dashboard .shift-ingress-donut-wrapper {
+.operations-analyst-dashboard .hourly-donut-wrapper {
   display: flex;
   flex-direction: column;
   margin-top: 0.5rem;
   padding-top: 1rem;
   border-top: 1px solid rgba(226, 232, 240, 0.6);
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .chart-section-title {
+.operations-analyst-dashboard .hourly-donut-wrapper .chart-section-title {
   font-family: "Montserrat", sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
@@ -125,14 +125,14 @@ p {
   line-height: 1.2;
   margin: 0 0 1rem;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
   width: 100%;
   margin-bottom: 1rem;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] {
   flex: 1;
   min-width: 9.375rem;
   min-height: 10rem;
@@ -147,32 +147,32 @@ p {
   position: relative;
   overflow: hidden;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node]:hover {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node]:hover {
   background: #f8fafc;
   transform: none;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .block-date {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .block-date {
   font-family: "Montserrat", sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #94a3b8;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .donut-wrapper {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .donut-wrapper .hourly-donut {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .donut-wrapper .hourly-donut {
   width: 8.75rem;
   height: 8.75rem;
   margin: 0 auto;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info {
   margin-top: 0.2rem;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .block-title {
   font-family: "Montserrat", sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
@@ -181,14 +181,14 @@ p {
   letter-spacing: 0.3px;
   margin: 0 0 0.25rem 0;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
   padding: 0.15rem 0;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
   font-family: "Montserrat", sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
@@ -196,8 +196,8 @@ p {
   color: #475569;
   line-height: 1;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-slash,
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .meta-value {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals .total-slash,
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals .meta-value {
   font-family: "Montserrat", sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
@@ -205,7 +205,7 @@ p {
   color: #94a3b8;
   line-height: 1;
 }
-.operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-unit {
+.operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals .total-unit {
   font-family: "Montserrat", sans-serif;
   font-size: 0.8rem;
   font-weight: 600;
@@ -214,17 +214,17 @@ p {
   line-height: 1;
 }
 @media (max-width: 480px) {
-  .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut {
+  .operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid {
     gap: 0.75rem;
   }
-  .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] {
+  .operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] {
     min-width: 7.5rem;
     padding: 0.75rem;
   }
-  .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .block-title {
+  .operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .block-title {
     font-size: 0.75rem;
   }
-  .operations-analyst-dashboard .shift-ingress-donut-wrapper .shifts-ingress-donut .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
+  .operations-analyst-dashboard .hourly-donut-wrapper .hourly-donut-grid .card[data-card=hourly-shift-node] .card-info .card-totals .total-value {
     font-size: 1.1rem;
   }
 }
