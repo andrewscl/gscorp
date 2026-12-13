@@ -39,7 +39,7 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
         SELECT 
             pp.id AS id,
             pp.startTs AS startTs,
-            s.id AS siteExternalId,
+            s.externalId AS siteExternalId,
             s.name AS siteName,
             MAX(CASE WHEN e.status = 'COMPLETED'   THEN 1 ELSE 0 END) AS completed,
             MAX(CASE WHEN e.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS inProgress
