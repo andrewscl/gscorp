@@ -2,7 +2,7 @@
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/palette' as *;
 @use '../../../../abstracts/buttons/btn-mixins' as *;
-@use '../fragments/site-shift-chart' as * ;
+@use '../fragments/site-bar-chart' as * ;
 @use '../fragments/shifts-donut' as *;  
 @use '../fragments/hourly-donut' as *;
 
@@ -52,10 +52,10 @@
                         @media (max-width: 768px) {
                             grid-template-columns: 1fr;
                         }
-                        @include site-shifts-chart-style();
+                        @include site-bar-chart();
                         @include shifts-donut();
                     }
-                    @include shifts-ingress-donut();
+                    @include hourly-donut();
                 }
             }
         }

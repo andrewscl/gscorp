@@ -4,9 +4,9 @@
 @use '../../../../abstracts/mixins' as *;
 @use '../../../../abstracts/typography' as *;
 
-@mixin site-shifts-chart-style() {
+@mixin site-bar-chart() {
 
-        .site-shifts-chart {
+        .ops-site-bar-wrapper {
             width: 100%;
             padding: 0;
             position: relative;
@@ -27,25 +27,23 @@
                     margin: 0;
                 }
             }
-            // Contenedor wrapper
-            .site-shifts-chart-container {
+            .ops-site-bar-container {
                 width: 100%;
                 position: relative;
 
-                // Lienzo donde ECharts renderiza las barras
-                .site-bar-chart {
+                .ops-site-bar-chart {
                     width: 100%;
                     height: 14rem;
                     min-height: 13rem;
                 }
             }
         }
-        // Ajustes responsivos
+
         @media (max-width: 480px) {
-            .site-shifts-chart {
+            .ops-site-bar-wrapper {
                 padding: 0.875rem;
                 border-radius: 0.75rem;
-                .site-shifts-chart-container #site-bar-chart {
+                .ops-site-bar-container #site-bar-chart {
                     height: 14rem;
                 }
             }
