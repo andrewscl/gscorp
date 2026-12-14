@@ -24,7 +24,7 @@ export async function init({ container }: { container: HTMLElement }) {
             },
             {
                 init: initShiftsPlannedIngressDonut,
-                selector: '#shifts-planned-ingress-donut',
+                selector: '#hourly-planned-donut-grid',
                 extract: (data) => data.shiftsCountNext24Hours,
             },
             {
