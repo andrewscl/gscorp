@@ -1,7 +1,7 @@
 import { createHourlyDonutGrid } from '../factories/hourly-donut-grid';
 
 export const initShiftsPlannedIngressDonut = createHourlyDonutGrid({
-    templateId: 'shifts-planned-ingress-donut-card',
+    templateId: 'hourly-planned-donut-card',
     emptyMessage: 'Sin turnos por comenzar disponibles',
     emptyTooltip: 'Sin turnos válidos',
     toView: (item) => {

@@ -1,7 +1,7 @@
 import { createHourlyDonutGrid } from '../factories/hourly-donut-grid';
 
 export const initShiftCoverageIngressDonuts = createHourlyDonutGrid({
-    templateId: 'shifts-coverage-ingress-donut-card',
+    templateId: 'hourly-coverage-donut-card',
     emptyMessage: 'Sin turnos disponibles',
     emptyTooltip: 'Sin turnos válidos',
     toView: (item) => {
