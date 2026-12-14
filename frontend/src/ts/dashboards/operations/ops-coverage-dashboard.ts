@@ -24,7 +24,7 @@ export async function init({ container }: { container: HTMLElement }) {
             },
             {
                 init: initShiftCoverageIngressDonuts,
-                selector: '#shifts-coverage-ingress-donut',
+                selector: '#hourly-patrols-donut-grid',
                 extract: (data) => data.shiftsCountLast24Hours,
             },
             {

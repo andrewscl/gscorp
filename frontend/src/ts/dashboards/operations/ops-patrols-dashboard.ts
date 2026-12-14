@@ -27,7 +27,7 @@ export async function init({ container }: { container: HTMLElement }) {
             },
             {
                 init: initPatrolsBySiteBarChart,
-                selector: '#ops-site-patrols-bar-chart',
+                selector: '#site-patrols-bar-chart',
                 extract: (data) => data.patrolSiteCounts,
             }
         ],
