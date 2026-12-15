@@ -3,7 +3,6 @@ package com.gscorp.dv1.operations.patrol.web.patrols;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -149,20 +148,8 @@ public class PatrolController {
 
 
     @GetMapping("/patrol-dashboard")
-    public String getPatrolsTableView (
-                    Authentication authentication,
-                    Model model
-    ){
-
-            if(authentication == null || !authentication.isAuthenticated()) {
-                return "redirect:/login";
-            }
-            Object principal = authentication.getPrincipal();
-            if(!(principal instanceof SecurityUser)) {
-                return "redirect:/login";
-            }
-
-        return "private/patrols/views/patrol-dashboard-view";
+    public String getPatrolsTableView (){
+        return "private/patrols/mobile/patrol-dashboard";
     }    
 
 }
