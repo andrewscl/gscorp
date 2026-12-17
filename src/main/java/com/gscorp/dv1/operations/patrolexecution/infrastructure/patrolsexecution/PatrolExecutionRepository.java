@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -52,5 +53,27 @@ public interface PatrolExecutionRepository
     /** Para el abortado automático de rondas olvidadas. */
     List<PatrolExecution> findByStatusAndStartTimeBefore(PatrolExecutionStatus status,
                                                          OffsetDateTime limit);
+
+    @Query("""
+        SELECT 
+            e.externalId AS executionExternalId,
+            p.name       AS patrolName,
+            e.startTime  AS startedAt,
+            e.endTime    AS endedAt,
+            e.status     AS status,
+            (SELECT COUNT(c) FROM CheckpointExecution c
+                WHERE c.patrolExecution = e AND c.arrivalTime IS NOT NULL) AS marked,
+            (SELECT COUNT(c2) FROM CheckpointExecution c2
+                WHERE c2.patrolExecution = e) AS total,
+            CASE WHEN pp.id IS NULL THEN true ELSE false END AS free,
+            CONCAT(emp.name, ' ', emp.fatherSurname) AS executedBy
+        FROM PatrolExecution e
+        JOIN e.patrol p
+        JOIN e.employee emp
+        LEFT JOIN e.patrolPlanned pp
+        WHERE p.site.id = :siteId
+        ORDER BY e.startTime DESC
+        """)
+    List<HistoryRow> findHistory(@Param("siteId") Long siteId, Pageable pageable);
 
 }

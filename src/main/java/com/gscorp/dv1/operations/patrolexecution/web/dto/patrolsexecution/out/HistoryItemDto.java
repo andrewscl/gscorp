@@ -13,7 +13,8 @@ public record HistoryItemDto (
     PatrolExecutionStatus status,
     int marked,
     int total,
-    boolean free
+    boolean free,
+    String executedBy
 ){
     
 }
