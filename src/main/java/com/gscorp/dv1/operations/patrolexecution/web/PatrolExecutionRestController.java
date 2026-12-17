@@ -1,8 +1,14 @@
 package com.gscorp.dv1.operations.patrolexecution.web;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.gscorp.dv1.config.security.SecurityUser;
+import com.gscorp.dv1.operations.patrolexecution.application.patrolsexecution.PatrolExecutionService;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.PatrolPanelDto;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +19,14 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class PatrolExecutionRestController {
 
-    @Value("${geofence.meters:35}")
-    private double geofenceMeters;
+    private final PatrolExecutionService patrolExecutionService;
+
+    @GetMapping("/panel")
+    public PatrolPanelDto panel(
+                            @AuthenticationPrincipal SecurityUser securityUser,
+                            @RequestParam(required = false) Double lat,
+                            @RequestParam(required = false) Double lon) {
+        return patrolExecutionService.getPatrolPanel(securityUser.getUser().getExternalId(), lat, lon);
+    }
 
 }
