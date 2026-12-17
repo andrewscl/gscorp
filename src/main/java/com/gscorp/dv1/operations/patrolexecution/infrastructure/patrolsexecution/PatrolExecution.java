@@ -14,7 +14,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
 import com.gscorp.dv1.hr.employees.infrastructure.Employee;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
-import com.gscorp.dv1.operations.patrolexecution.application.patrolsexecution.CheckpointExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 
 import jakarta.persistence.CascadeType;
