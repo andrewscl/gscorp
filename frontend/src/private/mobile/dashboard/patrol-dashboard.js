@@ -10,6 +10,9 @@ import { el, fmtTime, fmtDateTime, api } from '../ops/patrol-exe/patrol-common.j
 let googleMapInstance = null;
 let userMarkerInstance = null;
 
+const LOCATE_MAX_ACCURACY = 5000;
+const LOCATE_TARGET_ACCURACY = 50;
+
 const HOME_PATH = '/private/employees/dashboard';
 const RUN_PATH = '/private/patrol-executions/run';
 
@@ -69,12 +72,11 @@ async function showSiteOnMap(panel) {
 
 // ── obtener la ubicación del dispositivo ───────────
 async function locate() {
-    const geofence = state.panel?.geofenceMeters ?? 5000;
     try {
         const pos = await getAccuratePosition({
-            targetAccuracy: Math.min(25, geofence),
-            maxAccuracy: geofence,
-            waitMs: 8000,
+            targetAccuracy: LOCATE_TARGET_ACCURACY,
+            maxAccuracy: LOCATE_MAX_ACCURACY,
+            waitMs: 6000,
         });
         return { lat: pos.coords.latitude, lon: pos.coords.longitude };
     } catch (e) {
