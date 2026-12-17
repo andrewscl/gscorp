@@ -69,7 +69,7 @@ async function showSiteOnMap(panel) {
 
 // ── obtener la ubicación del dispositivo ───────────
 async function locate() {
-    const geofence = state.panel?.geofenceMeters ?? 35;
+    const geofence = state.panel?.geofenceMeters ?? 5000;
     try {
         const pos = await getAccuratePosition({
             targetAccuracy: Math.min(25, geofence),
