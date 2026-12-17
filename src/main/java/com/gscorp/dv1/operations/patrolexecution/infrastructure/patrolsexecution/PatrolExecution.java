@@ -1,7 +1,7 @@
 package com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -9,16 +9,18 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
+import com.gscorp.dv1.hr.employees.infrastructure.Employee;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
-import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
-import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
+import com.gscorp.dv1.operations.patrolexecution.application.patrolsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -29,6 +31,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -38,11 +41,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "patrol_executions", indexes = {
-    @Index(name = "ix_patrol_exec_external_id", columnList = "external_id"),
     @Index(name = "ix_patrol_exec_patrol_id", columnList = "patrol_id"),
-    @Index(name = "ix_patrol_exec_schedule_id", columnList = "patrol_schedule_id"),
-    @Index(name = "ix_patrol_exec_planned_id", columnList = "patrol_planned_id")
+    @Index(name = "ix_patrol_exec_planned_id", columnList = "patrol_planned_id"),
+    @Index(name = "ix_patrol_exec_employee", columnList = "employee_id, start_time")
 })
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
@@ -58,48 +61,45 @@ public class PatrolExecution {
     private UUID externalId;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private Instant startTime;
+    @Column(name="start_time", nullable = false, updatable = false)
+    private OffsetDateTime startTime;
 
-    private Instant endTime;
+    @Column(name = "client_start_time")
+    private OffsetDateTime clientStartTime;
 
+    @Column(name="end_time")
+    private OffsetDateTime endTime;
+
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private PatrolExecutionStatus status ;
+    private PatrolExecutionStatus status = PatrolExecutionStatus.IN_PROGRESS;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patrol_id", nullable = false)
     private Patrol patrol;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "patrol_planned_id", nullable = true)   // nula = ronda libre, fuera de agenda
+    @JoinColumn(name = "patrol_planned_id")
     private PatrolPlanned patrolPlanned;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "patrol_schedule_id", nullable = true) // nullable = true por si en el futuro permites rondas "libres" fuera de agenda
-    private PatrolSchedule patrolSchedule;
-
-    // Vinculación al guardia (asumiendo que manejas Username o ID de usuario)
-    @Column(nullable = false)
-    private Long userId;
-
-    // Vinculación al guardia (asumiendo que manejas Username o ID de usuario)
-    @Column(nullable = false)
-    private Long employeeId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "employee_id", nullable = false)
+    private Employee employee;
 
     @Column(name = "description", length=255)
     private String description;
 
-    @Column(length=255)
+    @Column(name="photo_path", length=255)
     private String photoPath;
 
-    @Column(length=255)
+    @Column(name="video_path", length=255)
     private String videoPath;
 
-    @Column(name="latitude")
+    @Column(name="latitude", precision = 10, scale = 8)
     private BigDecimal latitude;
 
-    @Column(name="longitude")
+    @Column(name="longitude", precision = 11, scale = 8)
     private BigDecimal longitude;
 
     @CreatedBy
@@ -120,6 +120,7 @@ public class PatrolExecution {
 
     @OneToMany(mappedBy = "patrolExecution", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @OrderBy("checkpointOrder ASC")
     private List<CheckpointExecution> checkpointExecutions = new ArrayList<>();
 
     @PrePersist

@@ -26,7 +26,11 @@ export async function api(path, { headers, ...options } = {}) {
     });
     if (res.status === 401) throw Object.assign(new Error('Tu sesión expiró.'), { status: 401 });
     if (res.status === 204) return null;                       // "sin contenido": no hay nada que leer
-    const data = await res.json().catch(() => ({}));
+    const raw = await res.text();
+    let data = {};
+    if (raw) {
+        try { data = JSON.parse(raw); } catch { data = { message: raw}; }
+    }
     if (!res.ok) {
         const err = new Error(data.message || data.error || `No se pudo completar la acción (${res.status}).`);
         err.status = res.status;

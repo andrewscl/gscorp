@@ -22,7 +22,7 @@ const BADGE = {
     ABORTED:     { label: 'Incompleta',   cls: 'is-aborted' },
 };
 
-const state = { panel: null, nearby: null, shownSite: null, busy: false, ac: null, refreshId: null };
+const state = { panel: null, pos: null, nearby: null, shownSite: null, busy: false, ac: null, refreshId: null };
 
 const say = (kind, message, ms = 4000) => {
   const a = qs(`.alert-${kind}`);
@@ -66,23 +66,31 @@ async function showSiteOnMap(panel) {
     if (result?.initialMarker) state.shownSite = panel.siteExternalId;
 }
 
-// ── geocerca: solo condiciona INICIAR rondas, no ver el panel ───────────
-async function checkNearby(panel) {
-    if (!panel.hasActiveShift) return null;
-    if (!panel.geofenceMeters || panel.siteLatitude == null) return { ok: true, distance: null };
+
+// ── obtener la ubicación del dispositivo ───────────
+async function locate() {
+    const geofence = state.panel?.geofenceMeters ?? 35;
     try {
         const pos = await getAccuratePosition({
-            targetAccuracy: Math.min(25, panel.geofenceMeters),
-            maxAccuracy: panel.geofenceMeters,
+            targetAccuracy: Math.min(25, geofence),
+            maxAccuracy: geofence,
             waitMs: 8000,
         });
-        const d = getDistanceMeters(pos.coords.latitude, pos.coords.longitude,
-                                    Number(panel.siteLatitude), Number(panel.siteLongitude));
-        return { ok: d <= panel.geofenceMeters, distance: d };
+        return { lat: pos.coords.latitude, lon: pos.coords.longitude };
     } catch (e) {
-        return { ok: false, distance: null, reason: e.message };
+        return { error: e.message };
     }
 }
+
+// Distancia al sitio que devolvió el servidor
+function distanceInfo(panel) {
+    if (!state.pos || state.pos.error) return { ok: false, distance: null, reason: state.pos?.error };
+    if (panel.siteLatitude == null) return null;
+    const d = getDistanceMeters(state.pos.lat, state.pos.lon,
+                                Number(panel.siteLatitude), Number(panel.siteLongitude));
+    return { ok: d <= panel.geofenceMeters, distance: d };
+}
+
 
 const canStartHere = () => state.nearby?.ok === true;
 
@@ -138,12 +146,14 @@ function renderAgenda(panel) {
     if (!box) return;
     box.replaceChildren();
 
-    if (!panel.hasActiveShift) {
-        box.appendChild(el('p', 'patrol-empty', 'Necesitas un turno activo para ver las rondas de tu agenda.'));
+    if (!panel.siteExternalId) {
+        box.appendChild(el('p', 'patrol-empty', state.pos?.error
+            ? 'No pudimos obtener tu ubicación para buscar la agenda.'
+            : 'Buscando la instalación más cercana…'));
         return;
     }
     if (panel.agenda.length === 0) {
-        box.appendChild(el('p', 'patrol-empty', 'No hay rondas programadas durante tu turno.'));
+        box.appendChild(el('p', 'patrol-empty', 'No hay rondas programadas por ahora.'));
         return;
     }
     for (const a of panel.agenda) {
@@ -171,9 +181,14 @@ function renderContingency(panel) {
     if (!box) return;
     box.replaceChildren();
 
-    if (!panel.hasActiveShift || panel.contingency.length === 0) {
-        box.appendChild(el('p', 'patrol-empty',
-            panel.current ? 'Termina tu ronda en curso para iniciar otra.' : 'No hay rutas de contingencia disponibles.'));
+    if (!panel.siteExternalId) {
+        box.appendChild(el('p', 'patrol-empty', state.pos?.error
+            ? 'No pudimos obtener tu ubicación para buscar rutas de contingencia.'
+            : 'Buscando la instalación más cercana…'));
+        return;
+    }
+    if (panel.contingency.length === 0) {
+        box.appendChild(el('p', 'patrol-empty', 'No hay rutas de contingencia disponibles...'));
         return;
     }
     for (const r of panel.contingency) {
@@ -214,7 +229,9 @@ function renderHistory(panel) {
 
 function render(panel) {
     const title = qs('#lblSiteName');
-    if (title) title.textContent = panel.siteName ? `🏢 ${panel.siteName}` : '🏢 Sin turno activo';
+    if (title) title.textContent = panel.siteName
+            ? `🏢 ${panel.siteName}`
+            : (state.pos?.error ? '🏢 Ubicación no disponible' : '🏢 Detectando instalación...');
     renderBanner(panel.current);
     renderNearby();
     renderAgenda(panel);
@@ -223,24 +240,32 @@ function render(panel) {
 }
 
 // ── carga y acciones ────────────────────────────────────────────────────
-async function load({ recheck = false } = {}) {
+async function load({ relocate = false } = {}) {
     try {
-        const panel = await api('/panel');
-        state.panel = panel;
-
-        const needsCheck = panel.hasActiveShift && (recheck || state.nearby === null);
-        if (!panel.hasActiveShift) state.nearby = null;
-        if (needsCheck) state.nearby = { ok: false, pending: true };
-
-        render(panel);                       // se dibuja ya, sin esperar al GPS
-        void showSiteOnMap(panel);           // el mapa no bloquea la agenda
-
-        if (needsCheck) {
-            state.nearby = await checkNearby(panel);
-            render(panel);                   // ahora con el resultado de la geocerca
+        // 1) sin posición: ronda en curso e historial aparecen de inmadiato
+        if (!state.panel){
+            state.panel = await api('/panel');
+            render(state.panel);
         }
+        // 2) con posición: sitio mas cercano, agenda y rutas libres
+        if (relocate || !state.pos || state.pos.error) {
+            state.nearby = { ok: false, pending: true };
+            renderNearby();
+            state.pos = await locate();
+        }
+        if (state.pos.error) {
+            state.nearby = distanceInfo(state.panel);
+            render(state.panel);
+            return;
+        }
+        const q = new URLSearchParams({ lat: state.pos.lat, lon: state.pos.lon });
+        const panel = await api(`/panel?${q}`);
+        state.panel = panel;
+        state.nearby = distanceInfo(state.panel);
+        render(panel);
+        void showSiteOnMap(panel);
     } catch (err) {
-        if (err.status === 401) return;      // ya se está redirigiendo al inicio de sesión
+        if (err.status === 401) return;
         say('error', err.message, 5000);
     }
 }
@@ -251,7 +276,7 @@ async function onClick(e) {
     const action = btn.dataset.action;
 
     if (action === 'continue') { navigateTo(RUN_PATH); return; }
-    if (action === 'recheck') { await load({ recheck: true }); return; }
+    if (action === 'recheck') { await load({ relocate: true }); return; }
     if (action !== 'start-planned' && action !== 'start-free') return;
 
     state.busy = true;
@@ -271,14 +296,13 @@ async function onClick(e) {
                 clientTs: new Date().toISOString(),
                 latitude: pos?.coords.latitude ?? null,
                 longitude: pos?.coords.longitude ?? null,
-                clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                timezoneSource: 'CLIENT_BROWSER',
+                clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone
             }),
         });
         navigateTo(RUN_PATH);
     } catch (err) {
         if (err.status !== 401) say('error', err.message, 5000);
-        await load({ recheck: true });
+        await load({ relocate: true });
     } finally {
         state.busy = false;
     }
@@ -301,7 +325,7 @@ function cleanup() {
     root.addEventListener('click', onClick, { signal });
     qs('#backToEmployeeDashboard')?.addEventListener('click', () => navigateTo(HOME_PATH, true), { signal });
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') load({ recheck: true });
+        if (document.visibilityState === 'visible') load({ relocate: true });
     }, { signal });
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
 

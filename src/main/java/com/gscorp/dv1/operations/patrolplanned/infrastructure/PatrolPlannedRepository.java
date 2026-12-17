@@ -1,4 +1,4 @@
-    package com.gscorp.dv1.operations.patrolplanned.infrastructure;
+package com.gscorp.dv1.operations.patrolplanned.infrastructure;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
