@@ -41,29 +41,32 @@
             }
         }
 
-        // Estructura de Secciones
-        .patrol-section {
-            margin-bottom: 1.5rem;
-
-            &__header {
-                margin-bottom: 0.8rem;
-                padding: 0 0.25rem;
-                display: flex;
-                flex-direction: column;
-                gap: 0.25rem;
-            }
-            &__subtitle {
-                font-size: 0.7rem;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                color: #6b7280;
-                font-weight: 600;
-                display: block;
-            }
-            &__title {
-                @include montserrat-font(1rem, 700);
-                color: #1f2937;
-                margin: 0;
+        .patrol-dashboard-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 0 0.25rem;
+            .patrol-section {
+                &__header {
+                    margin-bottom: 0.8rem;
+                    padding: 0 0.25rem;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.25rem;
+                }
+                &__subtitle {
+                    font-size: 0.7rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                    color: #6b7280;
+                    font-weight: 600;
+                    display: block;
+                }
+                &__title {
+                    @include montserrat-font(1rem, 700);
+                    color: #1f2937;
+                    margin: 0;
+                }
             }
         }
 
