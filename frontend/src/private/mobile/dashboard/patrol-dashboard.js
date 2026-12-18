@@ -41,11 +41,13 @@ const startViewMap = async (nearestSite) => {
   try {
     if (!googleMapInstance) {
       await loadGoogleMapsAPI(apiKey);
+      if (state.ac?.signal.aborted || !qs('#map')) return;
       googleMapInstance = await initMap('map', {
         mapTypeId: 'hybrid',
         zoom: 10,
         center: { lat: -33.4489, lng: -70.6693 }
       });
+      if (!googleMapInstance) return;
     }
 
     if (!nearestSite) return { map: googleMapInstance };
@@ -53,6 +55,7 @@ const startViewMap = async (nearestSite) => {
     if (userMarkerInstance) userMarkerInstance.setMap(null);
 
     userMarkerInstance = await addAdvancedMarker(googleMapInstance, nearestSite.name, nearestSite.lat, nearestSite.lon);
+    if (state.ac?.signal.aborted || !qs('#map')) return;
     googleMapInstance.setCenter({ lat: parseFloat(nearestSite.lat), lng: parseFloat(nearestSite.lon) });
     googleMapInstance.setZoom(17);
 
