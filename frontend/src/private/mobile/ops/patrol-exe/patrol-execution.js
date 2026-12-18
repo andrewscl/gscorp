@@ -114,8 +114,11 @@ async function onMark(btn) {
 
 function updateEndButton(view) {
     const btn = qs('#btnEnd');
+    if (!btn) return;
+    const complete = view.marked === view.total;
     btn.disabled = false;
-    btn.textContent = view.marked === view.total ? 'Finalizar ronda' : 'Cerrar sin completar';
+    btn.textContent = complete ? 'Finalizar ronda' : 'Cerrar sin completar';
+    btn.classList.toggle('is-partial', !complete);
 }
 
 function askFinish() {

@@ -282,6 +282,12 @@
   color: #9ca3af;
   cursor: not-allowed;
 }
+.patrol-execution .action-footer-patrol .btn-end.is-partial {
+  background-color: #f59e0b;
+}
+.patrol-execution .action-footer-patrol .btn-end.is-partial:active {
+  background-color: #d97706;
+}
 .patrol-execution .finish-dialog {
   width: min(90vw, 420px);
   padding: 1.25rem;

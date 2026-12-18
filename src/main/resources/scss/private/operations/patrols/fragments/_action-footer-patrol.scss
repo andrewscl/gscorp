@@ -50,6 +50,10 @@
                 color: #9ca3af;
                 cursor: not-allowed;
             }
+            &.is-partial {
+                background-color: #f59e0b;      // ámbar: advertencia, no éxito
+                &:active { background-color: #d97706; }
+            }
         }
     }
 
