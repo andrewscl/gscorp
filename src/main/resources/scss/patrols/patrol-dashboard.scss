@@ -162,6 +162,60 @@
             }
         }
 
+
+        .patrol-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: $radius;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+
+            &__info {
+                display: flex;
+                flex-direction: column;
+                gap: 0.2rem;
+                flex: 1;
+                min-width: 0;
+
+                strong {
+                    @include montserrat-font(0.95rem, 600);
+                    color: #1f2937;
+                }
+                small {
+                    font-size: 0.75rem;
+                    color: #6b7280;
+                }
+            }
+
+            &__side {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.4rem;
+                flex-shrink: 0;
+            }
+
+            .btn-start {
+                min-height: 44px;
+                padding: 0.6rem 1.1rem;
+                border: 0;
+                border-radius: $radius;
+                background: #2563eb;
+                color: #fff;
+                @include montserrat-font(0.85rem, 700);
+                cursor: pointer;
+
+                &.is-contingency { background: #7c3aed; }
+                &:active   { transform: scale(0.97); }
+                &:disabled { opacity: 0.5; }
+            }
+        }
+
+
         // Placeholder de carga
         .patrol-loader-placeholder {
             text-align: center;
