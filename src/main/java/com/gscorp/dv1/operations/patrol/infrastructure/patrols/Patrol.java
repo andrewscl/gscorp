@@ -67,7 +67,7 @@ public class Patrol {
     private Boolean active = true;
 
     @Builder.Default
-    @Column(nullable = true)
+    @Column(nullable = false)
     private Boolean contingency = false;
 
     @CreationTimestamp

@@ -1,4 +1,4 @@
-package com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.in;
+package com.gscorp.dv1.operations.patrolexecution.web.dto.in;
 
 import jakarta.validation.constraints.Size;
 

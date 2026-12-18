@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.projections.ContingencyRow;
+
 @Repository
 public interface PatrolRepository extends JpaRepository<Patrol, Long>{
 
@@ -86,4 +88,23 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
         WHERE p.active = :active
     """)
     List<Patrol> findAllByActive(@Param("active") Boolean active);
+
+
+    @Query("""
+        SELECT
+            p.externalId    AS patrolExternalId,
+            p.name          AS name,
+            p.description   AS description,
+            (SELECT COUNT(cp) FROM PatrolCheckpoint cp
+                WHERE cp.patrol = p AND cp.active = true) AS checkpointCount
+        FROM Patrol p
+        WHERE p.site.id = :siteId
+        AND p.contingency = true
+        AND p.active = true
+        AND EXISTS (SELECT 1 FROM PatrolCheckpoint cp2
+                    WHERE cp2.patrol = p AND cp2.active = true)
+        ORDER BY p.name
+        """)
+    List<ContingencyRow> findContingency(@Param("siteId") Long siteId);
+
 }

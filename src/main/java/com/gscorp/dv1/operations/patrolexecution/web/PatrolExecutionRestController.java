@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrolexecution.application.PatrolExecutionService;
-import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

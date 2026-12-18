@@ -2,7 +2,7 @@ package com.gscorp.dv1.operations.patrolexecution.application;
 
 import java.util.UUID;
 
-import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
 
 public interface PatrolExecutionService {
 

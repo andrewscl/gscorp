@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.projections.HistoryRow;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

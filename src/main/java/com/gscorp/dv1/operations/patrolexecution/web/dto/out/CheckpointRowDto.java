@@ -1,4 +1,4 @@
-package com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out;
+package com.gscorp.dv1.operations.patrolexecution.web.dto.out;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
