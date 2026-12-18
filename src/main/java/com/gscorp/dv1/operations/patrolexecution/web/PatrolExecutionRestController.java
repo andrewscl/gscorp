@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrolexecution.application.PatrolExecutionService;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.in.FinishPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
@@ -63,5 +64,16 @@ public class PatrolExecutionRestController {
         return patrolExecutionService.mark(
                 securityUser.getUser().getExternalId(), executionId, checkpointId, request);
     }
+
+
+    @PostMapping("/{executionId}/finish")
+    public PatrolExecutionViewDto finish(
+            @AuthenticationPrincipal SecurityUser securityUser,
+            @PathVariable UUID executionId,
+            @Valid @RequestBody(required = false) FinishPatrolRequest request) {
+        return patrolExecutionService.finish(
+                securityUser.getUser().getExternalId(), executionId, request);
+    }
+
 
 }

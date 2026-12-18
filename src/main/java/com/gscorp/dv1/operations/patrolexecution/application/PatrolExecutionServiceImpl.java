@@ -33,6 +33,7 @@ import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRu
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.in.FinishPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
@@ -181,6 +182,35 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         requested.setDistanceM(distance);
         requested.setLocationOk(true);
         requested.setNotes(req.notes());
+        return view(exec);
+    }
+
+    @Override
+    @Transactional
+    public PatrolExecutionViewDto finish(UUID userExternalId, UUID executionExternalId,
+                                        FinishPatrolRequest req) {
+        EmployeeSelectDto employee = getEmployee(userExternalId);
+        PatrolExecution exec = loadOwned(executionExternalId, employee.id());
+
+        if (exec.getStatus() != PatrolExecutionStatus.IN_PROGRESS) {
+            throw conflict("La ronda ya fue cerrada.");
+        }
+
+        boolean allMarked = exec.getCheckpointExecutions().stream()
+                .allMatch(c -> c.getArrivalTime() != null);
+
+        if (allMarked) {
+            exec.setStatus(PatrolExecutionStatus.COMPLETED);
+        } else {
+            String reason = (req == null || req.reason() == null) ? "" : req.reason().trim();
+            if (reason.isEmpty()) {
+                throw badRequest("Faltan puntos por marcar. Indica el motivo para cerrar la ronda.");
+            }
+            exec.setStatus(PatrolExecutionStatus.ABORTED);
+            exec.setDescription(reason);
+        }
+
+        exec.setEndTime(OffsetDateTime.now());
         return view(exec);
     }
 
@@ -338,6 +368,10 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
             throw notFound("Ronda no encontrada.");
         }
         return exec;
+    }
+
+    private static ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 
 }
