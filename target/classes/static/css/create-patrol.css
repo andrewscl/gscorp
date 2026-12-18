@@ -375,6 +375,7 @@ p {
   width: 100%;
   height: 100%;
   padding: 2rem 1rem;
+  gap: 1rem;
 }
 .private-layout .main-content .content .create-patrol .panel-container .panel-aside .day-range {
   display: grid;

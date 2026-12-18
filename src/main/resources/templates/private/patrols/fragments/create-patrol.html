@@ -32,7 +32,17 @@
 
     <div class="panel-aside">
 
-        <div class="day-range">
+      <div class="form-check">
+          <label>
+              <input type="checkbox" id="contingency">
+              Ruta de contingencia
+          </label>
+          <small class="text-muted">
+              Se puede iniciar en cualquier momento desde el panel, sin esperar un horario.
+          </small>
+      </div>
+
+      <div class="day-range">
           <div class="form-group">
             <label>Dia desde</label>
             <select id="dayFrom" name="dayFrom" required>
@@ -52,9 +62,9 @@
                       th:text="${day.getDisplayNameInSpanish}">Día</option> 
             </select>
           </div>
-        </div>
+      </div>
 
-        <div class="time-patrol-schedules">
+      <div class="time-patrol-schedules">
           <div class="panel schedules-panel">
             <div class="panel-header">
               <label>Horarios por día</label>
@@ -71,7 +81,7 @@
               Ej: 08:00, 10:00, 14:00, etc.
             </small>
           </div>
-        </div>
+      </div>
 
     </div>
 
