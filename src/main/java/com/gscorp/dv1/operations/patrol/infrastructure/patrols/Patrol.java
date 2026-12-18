@@ -66,6 +66,10 @@ public class Patrol {
     @Column(nullable=false)
     private Boolean active = true;
 
+    @Builder.Default
+    @Column(nullable = true)
+    private Boolean contingency = false;
+
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
