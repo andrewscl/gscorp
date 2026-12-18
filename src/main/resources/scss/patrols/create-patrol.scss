@@ -229,6 +229,32 @@
                                 }
                             }
                         }
+                        .form-check-card {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 0.25rem;
+                            padding: 0.75rem 1rem;
+                            margin-bottom: 1rem;
+                            border: 1px solid #dbe2ea;
+                            border-radius: 8px;
+                            background: #f8fafc;
+
+                            &__label {
+                                display: flex;
+                                align-items: center;
+                                gap: 0.5rem;
+                                font-weight: 600;
+                                cursor: pointer;
+
+                                input { width: 1.1rem; height: 1.1rem; }
+                            }
+
+                            &__help {
+                                margin-left: 1.6rem;   // alinea con el texto, no con el checkbox
+                                color: #64748b;
+                                font-size: 0.8rem;
+                            }
+                        }
                     }
                 }
                 .alert-container {
