@@ -7,6 +7,8 @@
 @use '../abstracts/card-forms' as *;
 @use '../abstracts/panels/panel-main' as *;
 @use '../abstracts/panel-cards' as *;
+@use '../abstracts/buttons/footer-buttons' as *;
+@use '../abstracts/alerts' as *;
 
 .private-layout {
     .main-content {
@@ -15,6 +17,13 @@
                 @include dual-panel-card();
                 .panel-container {
                     @include panel-main();
+
+                }
+                .alert-container {
+                    @include alert-container();
+                }
+                .footer-actions {
+                    @include footer();
                 }
             }
 
