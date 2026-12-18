@@ -28,8 +28,24 @@
 
     <footer class="action-footer-patrol">
         <button class="btn-incident" id="btnIncident" type="button">⚠️ Incidente</button>
-        <button class="btn-end" id="btnEnd" type="button" disabled>Finalizar ronda</button>
     </footer>
+
+    <dialog class="finish-dialog" id="finishDialog">
+        <h4 class="finish-dialog__title">Finalizar ronda</h4>
+        <p id="finishText"></p>
+
+        <label id="finishReasonBox" hidden>
+            <span>Motivo</span>
+            <textarea id="finishReason" rows="3" maxlength="255"></textarea>
+        </label>
+
+        <p class="finish-dialog__error" id="finishError"></p>
+
+        <div class="finish-dialog__actions">
+            <button type="button" id="finishCancel">Volver</button>
+            <button type="button" id="finishConfirm">Confirmar</button>
+        </div>
+    </dialog>
 
     <script type="module" src="/js/private/mobile/ops/patrol-exe/patrol-execution.js"></script>
 </div>

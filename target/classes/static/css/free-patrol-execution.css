@@ -281,4 +281,56 @@
   background-color: #f3f4f6;
   color: #9ca3af;
   cursor: not-allowed;
+}
+.patrol-execution .finish-dialog {
+  width: min(90vw, 420px);
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 0.7rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+.patrol-execution .finish-dialog::backdrop {
+  background: rgba(17, 24, 39, 0.5);
+}
+.patrol-execution .finish-dialog__title {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.5rem;
+}
+.patrol-execution .finish-dialog__error {
+  min-height: 1.2rem;
+  margin: 0.4rem 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+.patrol-execution .finish-dialog textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.7rem;
+}
+.patrol-execution .finish-dialog__actions {
+  display: flex;
+  gap: 0.75rem;
+}
+.patrol-execution .finish-dialog__actions button {
+  flex: 1;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.7rem;
+  cursor: pointer;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.patrol-execution .finish-dialog__actions #finishCancel {
+  background: #f3f4f6;
+  color: #374151;
+}
+.patrol-execution .finish-dialog__actions #finishConfirm {
+  background: #10b981;
+  color: #fff;
 }/*# sourceMappingURL=free-patrol-execution.css.map */

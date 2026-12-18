@@ -1,0 +1,42 @@
+@use '../../../../abstracts/palette' as * ;
+@use '../../../../abstracts/variables' as * ;
+@use '../../../../abstracts/mixins' as * ;
+
+@mixin finish-dialog() {
+
+    .finish-dialog {
+        width: min(90vw, 420px);
+        padding: 1.25rem;
+        border: 0;
+        border-radius: $radius;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+        &::backdrop { background: rgba(17, 24, 39, 0.5); }
+
+        &__title { @include montserrat-font(1.05rem, 700); margin: 0 0 0.5rem; }
+        &__error { min-height: 1.2rem; margin: 0.4rem 0; color: #b91c1c; font-size: 0.85rem; }
+
+        textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: $radius;
+        }
+
+        &__actions {
+            display: flex;
+            gap: 0.75rem;
+
+            button {
+                flex: 1;
+                padding: 0.75rem;
+                border: 0;
+                border-radius: $radius;
+                cursor: pointer;
+                @include montserrat-font(0.9rem, 700);
+            }
+            #finishCancel  { background: #f3f4f6; color: #374151; }
+            #finishConfirm { background: #10b981; color: #fff; }
+        }
+    }
+}

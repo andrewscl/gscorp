@@ -35,6 +35,9 @@ function renderHeader(view) {
     qs('#patrol-progress-bar').style.width =
         `${view.total ? Math.round((view.marked / view.total) * 100) : 0}%`;
     startTimer(view.startedAt, qs('#patrol-timer'));
+    qs('#btnEnd')?.addEventListener('click', askFinish, { signal });
+    qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
+    qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
 }
 
 function renderCheckpoints(view) {
@@ -110,6 +113,53 @@ async function onMark(btn) {
     }
 }
 
+
+function updateEndButton(view) {
+    const btn = qs('#btnEnd');
+    btn.disabled = false;
+    btn.textContent = view.marked === view.total ? 'Finalizar ronda' : 'Cerrar sin completar';
+}
+
+function askFinish() {
+    const view = state.view;
+    const complete = view.marked === view.total;
+    qs('#finishText').textContent = complete
+        ? `Marcaste los ${view.total} puntos. La ronda quedará completada.`
+        : `Marcaste ${view.marked} de ${view.total} puntos. La ronda quedará abortada.`;
+    qs('#finishReasonBox').hidden = complete;
+    qs('#finishReason').value = '';
+    qs('#finishError').textContent = '';
+    qs('#finishDialog').showModal();
+}
+
+async function onFinish() {
+    const view = state.view;
+    const complete = view.marked === view.total;
+    const reason = qs('#finishReason').value.trim();
+    const errorBox = qs('#finishError');
+
+    if (!complete && !reason) {
+        errorBox.textContent = 'Indica el motivo para cerrar la ronda.';
+        return;
+    }
+
+    state.busy = true;
+    qs('#finishConfirm').disabled = true;
+    try {
+        await api(`/${view.externalId}/finish`, {
+            method: 'POST',
+            body: JSON.stringify(complete ? {} : { reason }),
+        });
+        qs('#finishDialog').close();
+        say('success', complete ? 'Ronda finalizada.' : 'Ronda cerrada.', 2000);
+        setTimeout(() => navigateTo(PANEL_PATH), 1500);
+    } catch (err) {
+        if (err.status !== 401) errorBox.textContent = err.message;
+    } finally {
+        state.busy = false;
+        qs('#finishConfirm').disabled = false;
+    }
+}
 
 
 (async function init() {
