@@ -7,6 +7,9 @@ import { getAccuratePosition, getDistanceMeters } from '../../../shared/maps/map
 import { qs } from '../../../shared/dom-utils.js';
 import { el, fmtTime, fmtDateTime, api } from '../ops/patrol-exe/patrol-common.js';
 
+// Solo para pruebas en PC: se activa a mano en la consola del navegador. No es un ajuste de producción.
+const DEV_RELAX = localStorage.getItem('patrolDevRelax') === '1';
+
 let googleMapInstance = null;
 let userMarkerInstance = null;
 
@@ -288,8 +291,12 @@ async function onClick(e) {
     try {
         const geofence = state.panel?.geofenceMeters ?? 0;
         const pos = geofence > 0
+            ? await getAccuratePosition({ targetAccuracy: 1000, maxAccuracy: 5000, waitMs: 10000 })
+            : await getAccuratePosition({ targetAccuracy: 100, maxAccuracy: 500, waitMs: 4000 }).catch(() => null);
+            /**
             ? await getAccuratePosition({ targetAccuracy: Math.min(25, geofence), maxAccuracy: geofence, waitMs: 10000 })
             : await getAccuratePosition({ targetAccuracy: 100, maxAccuracy: 500, waitMs: 4000 }).catch(() => null);
+            **/
 
         await api('/start', {
             method: 'POST',
