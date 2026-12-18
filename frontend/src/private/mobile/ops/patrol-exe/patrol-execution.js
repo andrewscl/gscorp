@@ -35,9 +35,7 @@ function renderHeader(view) {
     qs('#patrol-progress-bar').style.width =
         `${view.total ? Math.round((view.marked / view.total) * 100) : 0}%`;
     startTimer(view.startedAt, qs('#patrol-timer'));
-    qs('#btnEnd')?.addEventListener('click', askFinish, { signal });
-    qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
-    qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
+    updateEndButton(view);
 }
 
 function renderCheckpoints(view) {
@@ -176,7 +174,10 @@ async function onFinish() {
 
     qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
-
+    qs('#btnEnd')?.addEventListener('click', askFinish, { signal });
+    qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
+    qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
+    document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
     try {
         const view = await api('/current');                 // 204 -> null
         if (signal.aborted) return;
