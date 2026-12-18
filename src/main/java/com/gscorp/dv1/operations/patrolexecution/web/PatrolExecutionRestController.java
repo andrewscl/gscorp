@@ -1,5 +1,6 @@
 package com.gscorp.dv1.operations.patrolexecution.web;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,6 +40,14 @@ public class PatrolExecutionRestController {
             @AuthenticationPrincipal SecurityUser securityUser,
             @Valid @RequestBody StartPatrolRequest request) {
         return patrolExecutionService.start(securityUser.getUser().getExternalId(), request);
+    }
+
+    @GetMapping("/current")
+    public ResponseEntity<PatrolExecutionViewDto> current(
+            @AuthenticationPrincipal SecurityUser securityUser) {
+        PatrolExecutionViewDto dto =
+                patrolExecutionService.current(securityUser.getUser().getExternalId());
+        return dto == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(dto);
     }
 
 }

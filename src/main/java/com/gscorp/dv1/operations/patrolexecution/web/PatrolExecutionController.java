@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PatrolExecutionController {
 
-
     @GetMapping("/schedule-execute/{patrolScheduleExternalId}")
     public String getSchedulePatrolExecution (
             @PathVariable UUID patrolScheduleExternalId,
@@ -24,6 +23,18 @@ public class PatrolExecutionController {
         model.addAttribute("patrolScheduleExternalId", patrolScheduleExternalId);
         return "private/patrol-executions/views/patrol-execution-view";
     }
+
+    @Controller
+    @RequestMapping("/private/patrol-executions")
+    public class PatrolExecutionViewController {
+
+        @GetMapping("/run")
+        public String run() {
+            return "private/patrols/mobile/patrol-run";   // el nombre de tu plantilla
+        }
+    }
+
+
 
 
 

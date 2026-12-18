@@ -1,0 +1,17 @@
+<div th:fragment="content" class="patrol-run-card">
+
+    <header class="patrol-run-card__header">
+        <h3 id="runTitle">Ronda en curso</h3>
+        <small id="runProgress"></small>
+    </header>
+
+    <div th:replace="~{shared/fragments/form-alerts :: form-alerts}"></div>
+
+    <div id="runCheckpoints" class="patrol-grid"></div>
+
+    <div class="patrol-run-card__actions">
+        <button class="btn-back" id="backToPanel" type="button">↩️ Volver al panel</button>
+    </div>
+
+    <script type="module" src="/js/private/mobile/dashboard/patrol-execution.js"></script>
+</div>

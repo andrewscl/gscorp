@@ -216,6 +216,36 @@
         }
 
 
+        .patrol-current-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-radius: $radius;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+
+            &[hidden] { display: none; }
+
+            strong { @include montserrat-font(0.95rem, 700); display: block; }
+            small  { font-size: 0.78rem; color: #3b82f6; }
+
+            .btn-continue {
+                flex-shrink: 0;
+                min-height: 44px;
+                padding: 0.6rem 1.1rem;
+                border: 0;
+                border-radius: $radius;
+                background: #2563eb;
+                color: #fff;
+                @include montserrat-font(0.85rem, 700);
+                cursor: pointer;
+            }
+        }
+
+
         // Placeholder de carga
         .patrol-loader-placeholder {
             text-align: center;

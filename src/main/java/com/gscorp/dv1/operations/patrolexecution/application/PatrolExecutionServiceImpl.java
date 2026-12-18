@@ -130,6 +130,13 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PatrolExecutionViewDto current(UUID userExternalId) {
+        EmployeeSelectDto employee = getEmployee(userExternalId);
+        return getCurrent(employee.id()).map(this::view).orElse(null);
+    }
+
     private PatrolPanelDto emptyPanel(PatrolExecutionViewDto current) {
         return new PatrolPanelDto(null, null, null, null,
                                     geofenceMeters, OffsetDateTime.now(), current,

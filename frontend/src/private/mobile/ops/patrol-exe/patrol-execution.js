@@ -15,260 +15,63 @@ const alertError = qs('.alert-error');
 const alertWarning = qs('.alert-warning');
 const alertInfo = qs('.alert-info');
 
-const scanBtnExecute = async () => {
-    try {
-        displayAlert(alertSuccess, 'Escáner activado correctamente', 2000);
-    } catch (error) {
-        console.error('Error al escanear checkpoint:', error);
-    }
-};
+const state = { view: null, timer: null, ac: null };
 
-
-const incidentBtnExecute = async () => {
-        setTimeout(() => navigateTo('/private/incidents/dashboard'), 1500);
-};
-
-
-let patrolInfo = null;
-const endBtnExecute = async () => {
-    const scanBtn = qs('.btn-scan');
-    if(scanBtn) scanBtn.disabled = true;
-
-    try {
-        const response = 
-            await fetchWithAuth(`/api/patrols/executions/${siteExternalId}/finish`, {
-                    method: 'POST',
-                    credentials: 'same-origin'
-                });
-
-        if (!response.ok) {
-            throw new Error(`No fue posible cerrar la ronda: ${response.status}`);
-        }
-
-        displayAlert(alertSuccess, 'Ronda finalizada con exito.', 3000);
-        setTimeout(() => navigateTo('/private/patrol/dashboard'), 3000);
-
-    } catch (e) {
-        console.error('Error al finalizar la patrulla:', error);
-        displayAlert('error', 'No se pudo cerrar la patrulla actual.', 4000);
-    }
-
-};
-
-
-function startTimer(startedAt, timerElement) {
-    if (!timerElement) return;
-    if (timerInterval) clearInterval(timerInterval);
-
-    const startTime = new Date(startedAt).getTime();
-
-    timerInterval = setInterval(() => {
-        const difference = new Date().getTime() - startTime;
-        if (difference < 0) return;
-
-        const hours = String(Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-        const minutes = String(Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-        const seconds = String(Math.floor((difference % (1000 * 60)) / 1000)).padStart(2, '0');
-
-        timerElement.textContent = `⏱️ ${hours}:${minutes}:${seconds}`;
+function startTimer(startedAt, node) {
+    if (!node) return;
+    clearInterval(state.timer);
+    const t0 = new Date(startedAt).getTime();
+    state.timer = setInterval(() => {
+        const s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        node.textContent = `⏱️ ${hh}:${mm}:${ss}`;
     }, 1000);
-};
+}
 
+function renderHeader(view) {
+    qs('#patrol-title').textContent = view.patrolName;
+    qs('#patrol-location').textContent = `📍 ${view.siteName}`;
+    qs('#progress-text').textContent = `${view.marked} / ${view.total} Puntos`;
+    qs('#patrol-progress-bar').style.width =
+        `${view.total ? Math.round((view.marked / view.total) * 100) : 0}%`;
+    startTimer(view.startedAt, qs('#patrol-timer'));
+}
 
-function bindEvents() {
-    const scanBtn = qs('.btn-scan');
-    if (scanBtn) {
-        scanBtn.addEventListener('click', scanBtnExecute);
-    }
-    const incidentBtn = qs('.btn-incident');
-    if (incidentBtn) {
-        incidentBtn.addEventListener('click', incidentBtnExecute);
-    }
-    const endBtn = qs('.btn-end');
-    if (endBtn) {
-        endBtn.addEventListener('click', endBtnExecute);
-    }
-};
+function renderCheckpoints(view) {
+    const box = qs('#patrol-timeline-container');
+    box.replaceChildren();
+    const firstPending = view.checkpoints.findIndex((p) => !p.arrivalTime);
 
+    view.checkpoints.forEach((p, i) => {
+        const done = !!p.arrivalTime;
+        const active = i === firstPending;
+        const item = el('div', `timeline-item ${done ? 'is-completed' : active ? 'is-active' : 'is-pending'}`);
+        item.appendChild(el('div', 'timeline-badge', done ? '✓' : active ? '📍' : '○'));
 
-let patrolCheckpointsList = [];
-const addPatrolCheckpoints = async () => {
-    try {
-        const res = await fetchWithAuth(`/api/patrol-chekpoints/${patrolExternalId}`, {
-                credentials: 'same-origin'
-        });
-
-        if (!res.ok) throw new Error(`Error cargando checkpoints: ${res.status}`);
-
-        patrolCheckpointsList = await res.json();
-
-    } catch (e) {
-        console.error("No se pudo cargar la lista de checkpoints:", e);
-        patrolCheckpointsList = [];
-    }
-};
-
-
-const renderHeader = (container, data) => {
-    const titleElement = qs('#patrol-title', container);
-    const locationElement = qs('#patrol-location', container);
-    const timerElement = qs('#patrol-timer', container);
-    const statusElement = qs('#patrol-status', container);
-
-    if(titleElement && data.patrolName) {
-        titleElement.textContent = data.patrolName;
-    }
-    if(locationElement && data.siteName) {
-        locationElement.textContent = `📍 ${data.siteName}`; 
-    }
-    if (statusElement && data.status) {
-        statusElement.textContent = data.status;
-    }
-    if(timerElement && data.startTime) {
-        startTimer(data.startTime, timerElement);
-    }
-};
-
-
-const renderProgress = (container, data) => {
-    const progressText = qs('#progress-text', container);
-    const progressBar = qs('#patrol-progress-bar', container);
-    const timelineContainer = qs('#patrol-timeline-container', container);
-
-    if (!data) return; 
-
-    const totalPoints = data.checkpoints ? data.checkpoints.length : 0;
-    const completedPoints = data.checkpoints ? data.checkpoints.filter(p => p.status === 'COMPLETED').length : 0;
-    const percentage = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0;
-
-    // 1. Actualizar la barra superior dinámicamente
-    if (progressText) {
-        progressText.textContent = `${completedPoints} / ${totalPoints} Puntos`;
-    }
-    if (progressBar) {
-        progressBar.style.width = `${percentage}%`;
-        progressBar.setAttribute('aria-valuenow', percentage);
-    }
-
-    // 2. Renderizar las tarjetas con tu estructura nativa
-    if (timelineContainer && data.checkpoints) {
-        
-        // Buscamos cuál es el primer punto pendiente para marcarlo como activo
-        const firstPendingIndex = data.checkpoints.findIndex(p => p.status !== 'COMPLETED');
-
-        timelineContainer.innerHTML = data.checkpoints.map((point, index) => {
-            const isCompleted = point.status === 'COMPLETED';
-            const isActive = index === firstPendingIndex;
-
-            // Determinamos la clase de estado y el contenido del badge según tu SCSS
-            let itemStatusClass = 'is-pending';
-            let badgeContent = '○'; // Círculo neutro de texto para pendientes
-            if (isCompleted) {
-                itemStatusClass = 'is-completed';
-                badgeContent = '✓';  // Checkmark de texto que pintará tu color #10b981
-            } else if (isActive) {
-                itemStatusClass = 'is-active';
-                badgeContent = '📷'; // Emoji de cámara o código para el latido animado
-            }
-
-            // El badge de la hora (solo si está completado)
-            const badgeTime = isCompleted && point.scannedAt 
-                ? `<small>${point.scannedAt}</small>` 
-                : '';
-            // El botón de acción (solo si es el punto activo)
-            const actionButton = isActive 
-                ? `
-                    <button class="btn-scan" data-checkpoint-id="${point.id}">
-                        📷 Escanear Punto
-                    </button>
-                  ` 
-                : '';
-
-            // Retornamos tu estructura HTML exacta mapeada a tu SCSS
-            return `
-                <div class="timeline-item ${itemStatusClass}">
-                    <div class="timeline-badge">${badgeContent}</div>
-                    <div class="timeline-card">
-                        <div class="timeline-card__body">
-                            <div class="timeline-card__header">
-                                <h6>${point.name}</h6>
-                                ${badgeTime}
-                            </div>
-                            <p>${point.description || 'Sin descripción disponible.'}</p>
-                            ${actionButton}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-};
-
+        const card = el('div', 'timeline-card');
+        const body = el('div', 'timeline-card__body');
+        const head = el('div', 'timeline-card__header');
+        head.appendChild(el('h6', null, p.name));
+        if (done) head.appendChild(el('small', null, fmtTime(p.arrivalTime)));
+        body.append(head, el('p', null, p.description || 'Sin descripción disponible.'));
+        card.appendChild(body);
+        item.appendChild(card);
+        box.appendChild(item);
+    });
+}
 
 (async function init() {
-
-    const container = qs('.patrol-execution');
-
-    const patrolScheduleExternalId = container.dataset.patrolScheduleExternalId;
-    if (!patrolScheduleExternalId) {
-        console.error('Atributo "data-patrol-schedule-external-id" ausente.');
-        navigateTo('/private/employees/dashboard');
-        return;
-    }
-
-    bindEvents();
-
+    const root = qs('.patrol-execution');
+    if (!root) return;
     try {
-        let latitude = null;
-        let longitude = null;
-
-        if (navigator.geolocation) {
-            try {
-                const position = await new Promise((resolve, reject) => {
-                    navigator.geolocation.getCurrentPosition(resolve, reject, { 
-                        timeout: 5000, 
-                        enableHighAccuracy: true 
-                    });
-                });
-                latitude = position.coords.latitude;
-                longitude = position.coords.longitude;
-            } catch (gpsError) {
-                console.warn('No se pudo obtener la ubicación, iniciando sin coordenadas:', gpsError);
-            }
-        }
-
-        const payload = {
-            latitude: latitude,
-            longitude: longitude,
-            clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, // 🟢 Obtiene "America/Santiago" nativamente
-            timezoneSource: "CLIENT_BROWSER"
-        };
-
-        const response =
-                await fetchWithAuth(`/api/patrol-executions/start/${patrolScheduleExternalId}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload),
-            credentials: 'same-origin'
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        currentExecutionData = await response.json();
-
-        renderHeader(container, currentExecutionData);
-
-        renderProgress(container, currentExecutionData);
-
-    } catch (error) {
-        console.error('Error al inicializar datos de patrulla activa:', error);
-        displayAlert('error', 'Error al sincronizar el estado de la ronda.', 4000);
+        const view = await api('/current');          // 204 -> null
+        if (!view) { navigateTo(PANEL_PATH); return; }  // sin ronda en curso, vuelve al panel
+        state.view = view;
+        renderHeader(view);
+        renderCheckpoints(view);
+    } catch (err) {
+        if (err.status !== 401) displayAlert('error', err.message, 4000);
     }
-
-    console.log('patrol-execute initialized.');
-
 })();

@@ -12,4 +12,6 @@ public interface PatrolExecutionService {
 
     PatrolExecutionViewDto start(UUID userExternalId, StartPatrolRequest request);
 
+    PatrolExecutionViewDto current(UUID userExternalId);
+
 }

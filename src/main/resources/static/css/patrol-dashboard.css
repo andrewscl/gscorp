@@ -285,6 +285,45 @@
 .patrol-dashboard-card .patrol-card .btn-start:disabled {
   opacity: 0.5;
 }
+.patrol-dashboard-card .patrol-current-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.7rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+.patrol-dashboard-card .patrol-current-banner[hidden] {
+  display: none;
+}
+.patrol-dashboard-card .patrol-current-banner strong {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: block;
+}
+.patrol-dashboard-card .patrol-current-banner small {
+  font-size: 0.78rem;
+  color: #3b82f6;
+}
+.patrol-dashboard-card .patrol-current-banner .btn-continue {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #2563eb;
+  color: #fff;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
 .patrol-dashboard-card .patrol-loader-placeholder {
   text-align: center;
   padding: 1.5rem;
