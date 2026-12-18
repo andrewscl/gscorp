@@ -84,6 +84,7 @@ public class PatrolServiceImpl implements PatrolService {
         Patrol patrol = Patrol.builder()
                                 .name(request.name())
                                 .description(request.description())
+                                .contingency(Boolean.TRUE.equals(request.contingency()))
                                 .dayFrom(request.dayFrom())
                                 .dayTo(request.dayTo())
                                 .active(true)

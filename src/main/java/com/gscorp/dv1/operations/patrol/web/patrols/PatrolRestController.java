@@ -41,8 +41,6 @@ public class PatrolRestController {
         UriComponentsBuilder ucb,
         Authentication authentication
         ) {
-
-        //Resolver usuario
         Long userId = userService.getUserIdFromAuthentication(authentication);
         if (userId == null) {
             throw new AuthenticationCredentialsNotFoundException("Usuario no autenticado");

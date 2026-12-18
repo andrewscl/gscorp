@@ -6,6 +6,7 @@ public record CreatePatrolRequest (
     Long siteId,
     String name,
     String description,
+    Boolean contingency,
     Integer dayFrom,
     Integer dayTo,
     List<String> scheduleTimes

@@ -26,6 +26,7 @@ async function onClickCreate(e) {
     siteId : Number(qs('#siteId')?.value),
     name : qs('#patrolName')?.value?.trim(),
     description : qs('#patrolDescription')?.value?.trim(),
+    contingency : qs('#contingency')?.checked,
     dayFrom : Number(qs('#dayFrom')?.value),
     dayTo : Number(qs('#dayTo')?.value),
     // Recolectar Array de Horarios
