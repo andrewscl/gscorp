@@ -1,17 +1,41 @@
 import { navigateTo } from '../../../../navigation-handler.js';
 import { displayAlert } from '../../../../shared/display-alert.js';
 import { qs } from '../../../../shared/dom-utils.js';
-import { el, fmtTime, api } from './patrol-common.js';   // misma ruta que usa patrol-dashboard.js
+import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
 
-const PANEL_PATH = '/private/...';   // la misma ruta con la que se abre el panel desde el menú
+const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se ve en tu consola al abrir el panel
+
+const STATUS_LABEL = { IN_PROGRESS: 'En curso', COMPLETED: 'Completada', ABORTED: 'Abortada' };
+
+const state = { view: null, timer: null, ac: null };
+
+function startTimer(startedAt, node) {
+    if (!node) return;
+    clearInterval(state.timer);
+    const t0 = new Date(startedAt).getTime();
+    const tick = () => {
+        const s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        node.textContent = `⏱️ ${hh}:${mm}:${ss}`;
+    };
+    tick();
+    state.timer = setInterval(tick, 1000);
+}
 
 function renderHeader(view) {
-    qs('#runTitle').textContent = `${view.patrolName} · ${view.siteName}`;
-    qs('#runProgress').textContent = `${view.marked} / ${view.total} puntos`;
+    qs('#patrol-status').textContent = STATUS_LABEL[view.status] ?? view.status;
+    qs('#patrol-title').textContent = view.patrolName;
+    qs('#patrol-location').textContent = `📍 ${view.siteName}`;
+    qs('#progress-text').textContent = `${view.marked} / ${view.total}`;
+    qs('#patrol-progress-bar').style.width =
+        `${view.total ? Math.round((view.marked / view.total) * 100) : 0}%`;
+    startTimer(view.startedAt, qs('#patrol-timer'));
 }
 
 function renderCheckpoints(view) {
-    const box = qs('#runCheckpoints');
+    const box = qs('#patrol-timeline-container');
     box.replaceChildren();
     const firstPending = view.checkpoints.findIndex((p) => !p.arrivalTime);
 
@@ -33,15 +57,26 @@ function renderCheckpoints(view) {
     });
 }
 
+function cleanup() {
+    clearInterval(state.timer);
+    state.ac?.abort();
+}
+
 (async function init() {
-    const root = qs('.patrol-run-card');
+    const root = qs('.patrol-execution');
     if (!root) return;
 
-    qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH));
+    state.ac = new AbortController();
+    const { signal } = state.ac;
+
+    qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
+    document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
 
     try {
-        const view = await api('/current');            // 204 -> null
-        if (!view) { navigateTo(PANEL_PATH); return; }  // no hay ronda en curso
+        const view = await api('/current');                 // 204 -> null
+        if (signal.aborted) return;
+        if (!view) { navigateTo(PANEL_PATH); return; }       // no hay ronda en curso
+        state.view = view;
         renderHeader(view);
         renderCheckpoints(view);
     } catch (err) {
