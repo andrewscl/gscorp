@@ -133,7 +133,7 @@ function renderBanner(current) {
     const info = el('div', 'patrol-current-banner__info');
     info.append(el('strong', null, 'Tienes una ronda en curso'),
                 el('small', null, `${current.patrolName} · ${current.marked} / ${current.total} puntos`));
-    const btn = el('button', 'btn-start', 'Continuar');
+    const btn = el('button', 'btn-continue', 'Continuar');
     btn.type = 'button';
     btn.dataset.action = 'continue';
     box.append(info, btn);
