@@ -64,7 +64,7 @@ public class PatrolController {
         List<SiteDto> sites = siteService.findByUserScope();
         model.addAttribute("DayOfWeek", DayOfWeek.values());
         model.addAttribute("siteList", sites);
-        return "private/patrols/views/create-patrol-view";
+        return "private/patrols/fragments/create-patrol";
     }
 
     @GetMapping("/edit/{externalId}")

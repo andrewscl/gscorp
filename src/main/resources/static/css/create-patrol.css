@@ -1,3 +1,4 @@
+@charset "UTF-8";
 /* Verde claro */
 /* Rojo claro */
 /* Amarillo claro */
@@ -108,488 +109,264 @@ p {
   margin-bottom: 1.5rem;
 }
 
-.hs-form {
-  width: 90%;
-  max-width: 40rem;
-  margin: 0 auto;
+.private-layout .main-content .content .create-patrol {
   background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4x 8px rgba(0, 0, 0, 0.1);
+  border-radius: 0.8rem;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 0.5rem 1.1rem rgba(15, 23, 42, 0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.hs-form:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-}
-.hs-form .patrol-form-header {
-  background-color: #ffffff;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  border-bottom: 1px solid #e9ecef;
-  padding: 1px 0;
-  letter-spacing: 1px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
   position: relative;
 }
-.hs-form .patrol-form-header::before {
+.private-layout .main-content .content .create-patrol::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
+  height: 0.25rem;
   background: linear-gradient(90deg, #4e54c8, #8f94fb);
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
+  border-top-left-radius: 0.8rem;
+  border-top-right-radius: 0.8rem;
+  z-index: 10;
 }
-.hs-form .patrol-alert-container {
-  display: none; /* Oculto inicialmente */
-  width: 100%;
-  position: absolute;
-  top: 50px;
-  left: 0;
-}
-.hs-form .patrol-alert-container .alert {
+.private-layout .main-content .content .create-patrol .panel-container {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 0.5rem 0;
-  font-family: Arial, sans-serif;
-  font-size: 1rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  opacity: 0; /* Ocultas inicialmente */
-  transform: translateY(-10px);
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  flex-grow: 1;
 }
-.hs-form .patrol-alert-container .alert .alert-icon {
-  font-size: 1.5rem;
-}
-.hs-form .patrol-alert-container .alert.alert-success {
-  background-color: #d1f7d6; /* Verde claro */
-  color: #256029; /* Verde oscuro */
-  border: 1px solid #a4e5aa;
-}
-.hs-form .patrol-alert-container .alert.alert-error {
-  background-color: #fde4e4; /* Rojo claro */
-  color: #a61d1d; /* Rojo oscuro */
-  border: 1px solid #f5b3b3;
-}
-.hs-form .patrol-alert-container .alert.alert-cancel {
-  background-color: #fff3cd; /* Amarillo claro */
-  color: #856404; /* Amarillo oscuro */
-  border: 1px solid #ffeeba;
-}
-.hs-form .patrol-alert-container .alert {
-  /* Mostrar alerta */
-}
-.hs-form .patrol-alert-container .alert.alert-show {
-  opacity: 1;
-  transform: translateY(0);
-}
-.hs-form .patrol-form-body {
-  display: grid;
-  gap: 15px;
-  background: #ffffff;
-  padding: 2rem;
-}
-.hs-form .patrol-form-body .form-group {
+.private-layout .main-content .content .create-patrol .panel-container .panel-main {
+  flex: 1;
+  padding: 0 2rem 1rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  border-right: 1px solid rgba(226, 232, 240, 0.5);
 }
-.hs-form .patrol-form-body .form-group label {
+.private-layout .main-content .content .create-patrol .panel-container .panel-aside {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.private-layout .main-content .content .create-patrol:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 1.25rem rgba(15, 23, 42, 0.08);
+}
+@media (max-width: 992px) {
+  .private-layout .main-content .content .create-patrol .panel-container {
+    flex-direction: column;
+  }
+  .private-layout .main-content .content .create-patrol .panel-container .panel-main {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .private-layout .main-content .content .create-patrol .panel-container .panel-aside {
+    height: 350px;
+    flex: none;
+  }
+}
+.private-layout .main-content .content .create-patrol .panel-container {
+  flex: 1;
+  padding: 0 2rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(226, 232, 240, 0.5);
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group label {
+  font-family: "Roboto", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .form-value {
+  font-family: "Roboto", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #475569;
+  line-height: 1.4;
+  border: 0.1rem solid #e2e8f0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .form-value:empty::before {
+  content: "—";
+  color: #cbd5e1;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group input, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group select, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group textarea {
+  padding: 0.5rem;
+  border: 0.09rem solid #bfdbfe;
+  border-radius: 0.5rem;
+  background-color: #f0f7ff;
+  color: #334155;
   font-family: "Roboto", sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: #374151;
-  padding-left: 10px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.hs-form .patrol-form-body .form-group input,
-.hs-form .patrol-form-body .form-group select,
-.hs-form .patrol-form-body .form-group textarea {
-  padding: 10px;
-  border: 1px solid #ced4da;
-  border-radius: 8px;
-  font-family: "Roboto", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: #1f2937;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.hs-form .patrol-form-body .form-group input::placeholder,
-.hs-form .patrol-form-body .form-group select::placeholder,
-.hs-form .patrol-form-body .form-group textarea::placeholder {
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group input::placeholder, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group select::placeholder, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group textarea::placeholder {
   color: #adb5bd;
 }
-.hs-form .patrol-form-body .form-group input:focus,
-.hs-form .patrol-form-body .form-group select:focus,
-.hs-form .patrol-form-body .form-group textarea:focus {
-  border-color: #4e54c8;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group input:focus, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group select:focus, .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group textarea:focus {
+  border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.2);
   outline: none;
+  background-color: #ffffff;
 }
-.hs-form .patrol-form-body .form-group textarea {
-  resize: vertical;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group span {
+  padding: 0.5rem;
+  border: 0.09rem solid #e2e8f0;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+  color: #334155;
   font-family: "Roboto", sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: #1f2937;
-  min-height: 80px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.hs-form .patrol-form-body .day-range {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.hs-form .patrol-form-body .day-range .form-group {
-  flex: none;
-  max-width: 180px;
-  width: 100%;
-}
-.hs-form .patrol-form-body .time-patrol-schedules,
-.hs-form .patrol-form-body .checkpoints-container {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1px;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel,
-.hs-form .patrol-form-body .checkpoints-container .panel {
-  background: #f3f4f6;
-  border: 1px solid ececec;
-  border-radius: 8px;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header,
-.hs-form .patrol-form-body .checkpoints-container .panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 15px;
-  background-color: #e5e7eb;
-  border-bottom: 1px solid #d1d5db;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header label,
-.hs-form .patrol-form-body .checkpoints-container .panel-header label {
-  font-family: "Roboto", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: #374151;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-mini,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-mini {
-  background-color: #4e54c8;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-mini:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-mini:hover {
-  background-color: #3d3fb3;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-mini:active,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-mini:active {
-  background-color: #312fa4;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-map-picker,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-map-picker {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background-color: #f0f9ff;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-map-picker i,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-map-picker i {
-  color: #0ea5e9;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel-header .btn-map-picker:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel-header .btn-map-picker:hover {
-  background-color: #e0f2fe;
-  border-color: #7dd3fc;
-  transform: translateY(-1px);
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoint-header,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoint-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.5rem 1rem 0 1rem;
-  font-family: "Roboto", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoint-header .col-coords,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoint-header .col-coords {
-  width: 13rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoint-header .col-name,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoint-header .col-name {
-  width: 10rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoint-header .col-number,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoint-header .col-number {
-  width: 3.5rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list {
-  padding: 0.7rem 1rem;
-  display: flex;
-  flex-direction: column;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.8rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .checkpoint-coords,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .checkpoint-coords,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .checkpoint-coords,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .checkpoint-coords,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .checkpoint-coords,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .checkpoint-coords,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .checkpoint-coords,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .checkpoint-coords {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-bottom: 0.5rem;
-  width: 13rem;
-  font-family: "Roboto", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule input,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item input,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule input,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item input,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule input,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item input,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule input,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item input {
-  padding: 0.7rem;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  margin-bottom: 0.5rem;
-  font-family: "Roboto", sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule input[type=time],
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item input[type=time],
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule input[type=time],
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item input[type=time],
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule input[type=time],
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item input[type=time],
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule input[type=time],
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item input[type=time] {
-  width: 6rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule input::placeholder,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item input::placeholder,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule input::placeholder,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item input::placeholder,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule input::placeholder,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item input::placeholder,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule input::placeholder,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item input::placeholder {
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group span::placeholder {
   color: #adb5bd;
 }
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .field,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .field,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .field,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .field,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .field,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .field,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .field,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .field {
-  padding: 0.7rem;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  margin-bottom: 0.5rem;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group span:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.2);
+  outline: none;
+  background-color: #ffffff;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group textarea {
+  resize: vertical;
+  min-height: 2.5rem;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .form-control-text-block {
+  width: 100%;
+  min-height: 3.375rem;
+  padding: 0.75rem 1rem;
+  background-color: transparent;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.7rem;
+  color: #64748b;
   font-family: "Roboto", sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  line-height: 1.5;
+  box-sizing: border-box;
+  word-wrap: break-word;
 }
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .field.number,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .field.number,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .field.number,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .field.number,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .field.number,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .field.number,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .field.number,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .field.number {
-  background-color: transparent;
-  border: none;
-  width: 3.5rem;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: default;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .field.text,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .field.text,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .field.text,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .field.text,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .field.text,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .field.text,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .field.text,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .field.text {
-  border: none;
-  width: 10rem;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-remove,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-remove,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-remove,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-remove,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-remove,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-remove,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-remove,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-remove {
-  background-color: #ff6666;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-remove:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-remove:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-remove:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-remove:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-remove:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-remove:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-remove:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-remove:hover {
-  background-color: #e60000;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-toggle-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-toggle-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-toggle-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-toggle-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-toggle-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-toggle-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-toggle-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-toggle-status {
-  background-color: transparent;
-  color: #10b981;
-  border: 2px solid #10b981;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-toggle-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-toggle-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-toggle-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-toggle-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-toggle-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-toggle-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-toggle-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-toggle-status:hover {
-  background-color: #10b981;
-  color: white;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-toggle-status.btn-danger-status,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-toggle-status.btn-danger-status {
-  color: #ef4444;
-  border-color: #ef4444;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .schedule .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .schedules-list .checkpoint-item .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .schedule .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .time-patrol-schedules .panel .checkpoints-list .checkpoint-item .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .schedule .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .schedules-list .checkpoint-item .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .schedule .btn-toggle-status.btn-danger-status:hover,
-.hs-form .patrol-form-body .checkpoints-container .panel .checkpoints-list .checkpoint-item .btn-toggle-status.btn-danger-status:hover {
-  background-color: #ef4444;
-  color: white;
-}
-.hs-form .patrol-form-body .time-patrol-schedules .panel .time-schedules-help,
-.hs-form .patrol-form-body .checkpoints-container .panel .time-schedules-help {
-  padding: 5px 15px;
-  font-size: 0.75rem;
-  color: #4b5563;
-}
-.hs-form .patrol-form-footer {
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field {
+  position: relative;
   display: flex;
-  justify-content: flex-end;
-  gap: 15px;
-  padding: 15px;
-  background: #f8f9fa;
-  border-top: 1px solid #e9ecef;
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
+  align-items: center;
+  width: 8rem;
 }
-.hs-form .patrol-form-footer .btn {
-  padding: 9px 18px;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field input[type=date] {
+  width: 100%;
+  padding-right: 2rem;
+  padding: 0.5rem;
+  border: 0.09rem solid #bfdbfe;
+  border-radius: 0.5rem;
+  background-color: #f0f7ff;
+  color: #334155;
   font-family: "Roboto", sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  border: none;
-  border-radius: 8px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field input[type=date]::placeholder {
+  color: #adb5bd;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field input[type=date]:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.2);
+  outline: none;
+  background-color: #ffffff;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field input[type=date]::-webkit-calendar-picker-indicator {
+  background: transparent;
+  bottom: 0;
+  color: transparent;
   cursor: pointer;
-  transition: all 0.2s ease;
+  height: auto;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: auto;
 }
-.hs-form .patrol-form-footer .btn.btn-primary {
-  background: #4e54c8;
-  color: #ffffff;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-group .date-field .calendar-icon {
+  position: absolute;
+  right: 0.625rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3' ry='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3Cpath d='M8 14h.01' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
 }
-.hs-form .patrol-form-footer .btn.btn-primary:hover {
-  background: #3d4188;
-  transform: translateY(-2px);
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row {
+  display: flex;
+  gap: 2rem;
+  width: 100%;
 }
-.hs-form .patrol-form-footer .btn.btn-primary:active {
-  background: #2c2e66;
-  transform: translateY(1px);
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row .form-group {
+  flex: 1;
 }
-.hs-form .patrol-form-footer .btn.btn-secondary {
-  background: #e9ecef;
-  color: #495057;
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-1 {
+  flex: 1;
 }
-.hs-form .patrol-form-footer .btn.btn-secondary:hover {
-  background: #d6d8db;
-  transform: translateY(-2px);
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-2 {
+  flex: 2;
 }
-.hs-form .patrol-form-footer .btn.btn-secondary:active {
-  background: #babec2;
-  transform: translateY(1px);
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-3 {
+  flex: 3;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-4 {
+  flex: 4;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-5 {
+  flex: 5;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-6 {
+  flex: 6;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-7 {
+  flex: 7;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-8 {
+  flex: 8;
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row.w-custom .fx-9 {
+  flex: 9;
+}
+@media (max-width: 992px) {
+  .private-layout .main-content .content .create-patrol .panel-container .panel-body .form-row {
+    flex-direction: column;
+  }
+}
+.private-layout .main-content .content .create-patrol .panel-container .panel-body .form-separator {
+  border: 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.5);
+  margin: 0;
+  width: 100%;
 }/*# sourceMappingURL=create-patrol.css.map */
