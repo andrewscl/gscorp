@@ -9,6 +9,7 @@
 @use '../abstracts/panel-cards' as *;
 @use '../abstracts/buttons/footer-buttons' as *;
 @use '../abstracts/alerts' as *;
+@use '../abstracts/fields/fields' as *;
 
 .private-layout {
     .main-content {
@@ -33,6 +34,7 @@
                                 flex: none;
                                 max-width: 180px;
                                 width: 100%;
+                                @include form-group-fields();
                             }
                         }
                         .time-patrol-schedules,

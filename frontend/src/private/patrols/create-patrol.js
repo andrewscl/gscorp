@@ -156,8 +156,8 @@ export function onClickRemoveItem(e) {
 
 function bindEvents() {
     // acciones principales
-    qs('#createPatrolBtn')?.addEventListener('click', onClickCreate);
-    qs('#cancelCreatePatrolBtn')?.addEventListener('click', onClickCancel);
+    qs('#submit')?.addEventListener('click', onClickCreate);
+    qs('#cancel')?.addEventListener('click', onClickCancel);
     // Delegación de eventos para añadir puntos de control y horarios
     qs('#addTimeScheduleBtn')?.addEventListener('click', onClickAddTimeSchedule);
     qs('#addCheckpointBtn')?.addEventListener('click', onClickAddCheckpoint);
