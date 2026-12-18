@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.gscorp.dv1.operations.patrolexecution.infrastructure.projections.ContingencyRow;
+import com.gscorp.dv1.operations.patrol.infrastructure.projections.ContingencyRow;
 
 @Repository
 public interface PatrolRepository extends JpaRepository<Patrol, Long>{

@@ -1,4 +1,4 @@
-package com.gscorp.dv1.operations.patrolexecution.web.dto.out;
+package com.gscorp.dv1.operations.patrolplanned.web.dto;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;

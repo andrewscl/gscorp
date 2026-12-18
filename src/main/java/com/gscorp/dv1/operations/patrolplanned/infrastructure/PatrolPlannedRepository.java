@@ -7,10 +7,13 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -119,5 +122,23 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
     """)
     Optional<PatrolPlannedProjection> findProjectionByExternalId (
                                     @Param("externalId") UUID externalId);
+
+
+    @Query("""
+        SELECT pp.id          AS id,
+            pp.externalId  AS patrolPlannedExternalId,
+            p.name         AS patrolName,
+            pp.startTs     AS startTs,
+            pp.cancelledAt AS cancelledAt
+        FROM PatrolPlanned pp
+        JOIN pp.patrol p
+        WHERE p.site.id = :siteId
+        AND p.active = true
+        AND pp.startTs BETWEEN :from AND :to
+        ORDER BY pp.startTs
+        """)
+    List<AgendaRow> findAgenda(@Param("siteId") Long siteId,
+                            @Param("from") OffsetDateTime from,
+                            @Param("to") OffsetDateTime to);
 
 }

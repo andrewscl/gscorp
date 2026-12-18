@@ -2,7 +2,7 @@ package com.gscorp.dv1.operations.patrolexecution.web.dto.out;
 
 import java.util.UUID;
 
-import com.gscorp.dv1.operations.patrolexecution.infrastructure.projections.ContingencyRow;
+import com.gscorp.dv1.operations.patrol.infrastructure.projections.ContingencyRow;
 
 public record ContingencyRouteDto (
     UUID patrolExternalId,

@@ -51,7 +51,7 @@ public class PatrolPlanned {
                         nullable=false, updatable=false)
     private UUID externalId = UUID.randomUUID();
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "patrol_id", nullable = false)
     private Patrol patrol;
 
