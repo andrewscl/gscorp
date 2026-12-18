@@ -4,6 +4,7 @@ import { qs } from '../../../../shared/dom-utils.js';
 import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
 import { getAccuratePosition } from '../../../../shared/maps/map-utils.js';
 
+const say = (type, message, ms = 4000) => displayAlert(qs(`.alert-${type}`), message, ms);
 
 const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se ve en tu consola al abrir el panel
 
@@ -101,7 +102,7 @@ async function onMark(btn) {
         renderHeader(updated);
         renderCheckpoints(updated);
     } catch (err) {
-        if (err.status !== 401) displayAlert('error', err.message, 5000);
+        if (err.status !== 401) say('error', err.message, 5000);
         btn.disabled = false;
         btn.textContent = label;
     } finally {
@@ -134,6 +135,6 @@ async function onMark(btn) {
         renderHeader(view);
         renderCheckpoints(view);
     } catch (err) {
-        if (err.status !== 401) displayAlert('error', err.message, 4000);
+        if (err.status !== 401) say('error', err.message, 4000);
     }
 })();
