@@ -19,7 +19,9 @@ import com.gscorp.dv1.operations.patrol.application.schedules.PatrolScheduleServ
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.projections.ContingencyRow;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.ContingencyRouteDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
 import com.gscorp.dv1.operations.sites.application.SiteService;
@@ -72,6 +74,10 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         }
         double siteLat = nearestSite.lat();
         double siteLon = nearestSite.lon();
+        List<ContingencyRouteDto> contingencies = patrolRepository.findContingency(nearestSite.id())
+                                                            .stream()
+                                                            .map(ContingencyRouteDto::fromProjection)
+                                                            .toList();
         return new PatrolPanelDto(nearestSite.name(), nearestSite.externalId(), siteLat, siteLon,
                                     geofenceMeters, OffsetDateTime.now(), current,
                                     List.of(), List.of(), List.of());
