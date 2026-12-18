@@ -19,9 +19,9 @@ import com.gscorp.dv1.operations.patrol.application.schedules.PatrolScheduleServ
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
-import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.CheckpointRowDto;
-import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.PatrolExecutionViewDto;
-import com.gscorp.dv1.operations.patrolexecution.web.dto.patrolsexecution.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
 import com.gscorp.dv1.operations.sites.application.SiteService;
 import com.gscorp.dv1.operations.sites.web.dto.SiteDto;
 import com.gscorp.dv1.shared.FileStorageService;
