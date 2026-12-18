@@ -1,17 +1,35 @@
-<div th:fragment="content" class="patrol-run-card">
-
-    <header class="patrol-run-card__header">
-        <h3 id="runTitle">Ronda en curso</h3>
-        <small id="runProgress"></small>
-    </header>
+<div th:fragment="content" class="patrol-execution">
 
     <div th:replace="~{shared/fragments/form-alerts :: form-alerts}"></div>
 
-    <div id="runCheckpoints" class="patrol-grid"></div>
+    <header class="context-header">
+        <div class="context-header__meta">
+            <button class="btn-back-inline" id="backToPanel" type="button">← Panel</button>
+            <span class="status-badge" id="patrol-status"></span>
+            <span id="patrol-timer"></span>
+        </div>
+        <h3 class="context-header__title" id="patrol-title"></h3>
+        <p class="context-header__location" id="patrol-location"></p>
+    </header>
 
-    <div class="patrol-run-card__actions">
-        <button class="btn-back" id="backToPanel" type="button">↩️ Volver al panel</button>
-    </div>
+    <section class="patrol-progress-panel">
+        <div class="progress-panel__body">
+            <div class="progress-panel__info">
+                <span class="progress-panel__label">Progreso</span>
+                <span class="progress-panel__count" id="progress-text"></span>
+            </div>
+            <div class="progress-panel__bar-container">
+                <div class="progress-panel__bar" id="patrol-progress-bar"></div>
+            </div>
+        </div>
+    </section>
 
-    <script type="module" src="/js/private/mobile/ops/patrol-exe/patrol-execution.js"></script>
+    <div class="patrol-timeline" id="patrol-timeline-container"></div>
+
+    <footer class="action-footer-patrol">
+        <button class="btn-incident" id="btnIncident" type="button">⚠️ Incidente</button>
+        <button class="btn-end" id="btnEnd" type="button" disabled>Finalizar ronda</button>
+    </footer>
+
+    <script type="module" src="/js/private/mobile/ops/patrol-exe/patrol-run.js"></script>
 </div>
