@@ -1,8 +1,11 @@
 package com.gscorp.dv1.operations.patrolexecution.web;
 
+import java.util.UUID;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrolexecution.application.PatrolExecutionService;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
@@ -48,6 +52,16 @@ public class PatrolExecutionRestController {
         PatrolExecutionViewDto dto =
                 patrolExecutionService.current(securityUser.getUser().getExternalId());
         return dto == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(dto);
+    }
+
+    @PostMapping("/{executionId}/checkpoints/{checkpointId}/mark")
+    public PatrolExecutionViewDto mark(
+            @AuthenticationPrincipal SecurityUser securityUser,
+            @PathVariable UUID executionId,
+            @PathVariable UUID checkpointId,
+            @Valid @RequestBody MarkCheckpointRequest request) {
+        return patrolExecutionService.mark(
+                securityUser.getUser().getExternalId(), executionId, checkpointId, request);
     }
 
 }

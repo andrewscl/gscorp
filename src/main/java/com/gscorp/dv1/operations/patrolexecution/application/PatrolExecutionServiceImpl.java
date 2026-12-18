@@ -33,6 +33,7 @@ import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRu
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.ContingencyRouteDto;
@@ -136,6 +137,53 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         EmployeeSelectDto employee = getEmployee(userExternalId);
         return getCurrent(employee.id()).map(this::view).orElse(null);
     }
+
+    @Override
+    @Transactional
+    public PatrolExecutionViewDto mark(UUID userExternalId, UUID executionExternalId,
+                                    UUID checkpointExternalId, MarkCheckpointRequest req) {
+        EmployeeSelectDto employee = getEmployee(userExternalId);
+        PatrolExecution exec = loadOwned(executionExternalId, employee.id());
+        if (exec.getStatus() != PatrolExecutionStatus.IN_PROGRESS) {
+            throw conflict("La ronda ya no está en curso.");
+        }
+        CheckpointExecution requested = exec.getCheckpointExecutions().stream()
+                .filter(c -> c.getExternalId().equals(checkpointExternalId))
+                .findFirst()
+                .orElseThrow(() -> notFound("Punto no encontrado."));
+        if (requested.getArrivalTime() != null) {
+            throw conflict("Este punto ya fue marcado.");
+        }
+        CheckpointExecution next = exec.getCheckpointExecutions().stream()
+                .filter(c -> c.getArrivalTime() == null)
+                .findFirst()
+                .orElseThrow();                              // existe al menos "requested"
+        if (requested != next) {
+            throw conflict("Debes marcar primero: " + next.getCheckpointName());
+        }
+        if (req.accuracyM() > geofenceMeters) {
+            throw conflict(String.format(
+                "La precisión del GPS es insuficiente (±%.0f m). Espera unos segundos o acércate.",
+                req.accuracyM()));
+        }
+        double distance = GeoDistanceCalculator.haversineMeters(
+                req.latitude(), req.longitude(),
+                requested.getPlannedLatitude().doubleValue(),
+                requested.getPlannedLongitude().doubleValue());
+        if (distance > geofenceMeters) {
+            throw conflict(String.format(
+                "Estás a %.0f m del punto. Debes estar a %.0f m o menos.", distance, geofenceMeters));
+        }
+        requested.setArrivalTime(OffsetDateTime.now());
+        requested.setRealLatitude(BigDecimal.valueOf(req.latitude()));
+        requested.setRealLongitude(BigDecimal.valueOf(req.longitude()));
+        requested.setAccuracyM(req.accuracyM());
+        requested.setDistanceM(distance);
+        requested.setLocationOk(true);
+        requested.setNotes(req.notes());
+        return view(exec);
+    }
+
 
     private PatrolPanelDto emptyPanel(PatrolExecutionViewDto current) {
         return new PatrolPanelDto(null, null, null, null,
@@ -259,8 +307,6 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         return view(exec);
     }
 
-
-
     private void assertSiteInScope(Site site) {
         ProjectScope scope = userScopeService.getProjectScope();
         if (scope.ignoreFilter()) return;
@@ -285,6 +331,14 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         return employee;
     }
 
+    private PatrolExecution loadOwned(UUID externalId, Long employeeId) {
+        PatrolExecution exec = patrolExecutionRepository.findFullByExternalId(externalId)
+                .orElseThrow(() -> notFound("Ronda no encontrada."));
+        if (!exec.getEmployee().getId().equals(employeeId)) {
+            throw notFound("Ronda no encontrada.");
+        }
+        return exec;
+    }
 
 }
 
