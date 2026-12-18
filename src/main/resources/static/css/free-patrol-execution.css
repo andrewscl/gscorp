@@ -4,6 +4,9 @@
 /* Verde oscuro */
 /* Rojo oscuro */
 /* Amarillo oscuro */
+.patrol-execution {
+  padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+}
 .patrol-execution .context-header {
   background: white;
   border-radius: 0.7rem;

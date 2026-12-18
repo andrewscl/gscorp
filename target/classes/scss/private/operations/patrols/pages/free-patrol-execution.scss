@@ -5,6 +5,7 @@
 @use '../fragments/finish-dialog' as * ;
 
 .patrol-execution {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
     @include patrol-header();
     @include patrol-progress-panel();
     @include patrol-timeline();
