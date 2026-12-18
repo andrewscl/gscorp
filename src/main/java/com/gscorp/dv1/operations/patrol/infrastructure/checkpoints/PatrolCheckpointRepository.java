@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,17 @@ public interface PatrolCheckpointRepository
     @Query("DELETE FROM PatrolCheckpoint p WHERE p.externalId = :externalId")
     void deleteByExternalId(UUID externalId);
 
-    Optional<PatrolCheckpoint> findByExternalIdAndPatrolId(UUID externalId, Long patrolId);
-    List<PatrolCheckpointProjection> findByPatrolIdAndActiveTrueOrderByCheckpointOrderAsc(Long patrolId);
+    Optional<PatrolCheckpoint>
+                findByExternalIdAndPatrolId(UUID externalId, Long patrolId);
+
+    List<PatrolCheckpointProjection>
+                findByPatrolIdAndActiveTrueOrderByCheckpointOrderAsc(Long patrolId);
+
+    @Query("""
+        SELECT c FROM PatrolCheckpoint c
+        WHERE c.patrol.id = :patrolId AND c.active = true
+        ORDER BY c.checkpointOrder
+        """)
+    List<PatrolCheckpoint> findActiveOrdered(@Param("patrolId") Long patrolId);
 
 }

@@ -14,6 +14,7 @@ const LOCATE_MAX_ACCURACY = 5000;
 const LOCATE_TARGET_ACCURACY = 50;
 
 const HOME_PATH = '/private/employees/dashboard';
+
 const RUN_PATH = '/private/patrol-executions/run';
 
 const BADGE = {
@@ -196,7 +197,7 @@ function renderContingency(panel) {
     for (const r of panel.contingency) {
         const card = el('div', 'patrol-card');
         const info = el('div', 'patrol-card__info');
-        info.append(el('strong', null, r.name), el('small', null, `${r.checkpoints} puntos`));
+        info.append(el('strong', null, r.name), el('small', null, `${r.checkpointCount} puntos`));
         if (r.description) info.appendChild(el('small', null, r.description));
         card.appendChild(info);
         if (canStartHere()) {
@@ -326,14 +327,17 @@ function cleanup() {
 
     root.addEventListener('click', onClick, { signal });
     qs('#backToEmployeeDashboard')?.addEventListener('click', () => navigateTo(HOME_PATH, true), { signal });
+    
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') load({ relocate: true });
+        if (document.visibilityState === 'visible' && !state.busy) load({ relocate: true });
     }, { signal });
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
 
     await load();
+
+    if (signal.aborted) return;
     state.refreshId = setInterval(() => {
-        if (!document.body.contains(root)) { cleanup(); return; }       // el panel ya no está en pantalla
+        if (!document.body.contains(root)) { cleanup(); return; }
         if (!state.busy && !document.hidden) load();
     }, 60000);
 })();

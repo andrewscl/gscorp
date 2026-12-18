@@ -1,5 +1,6 @@
 package com.gscorp.dv1.operations.patrolexecution.application;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -8,18 +9,31 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.gscorp.dv1.components.ZoneResolver;
+import com.gscorp.dv1.components.dto.ZoneResolutionResult;
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
 import com.gscorp.dv1.enums.RoundState;
 import com.gscorp.dv1.hr.employees.application.EmployeeService;
+import com.gscorp.dv1.hr.employees.infrastructure.Employee;
 import com.gscorp.dv1.hr.employees.web.dto.EmployeeSelectDto;
+import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpoint;
+import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpointRepository;
+import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.ContingencyRouteDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.HistoryItemDto;
@@ -29,10 +43,14 @@ import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepos
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.AgendaItemDto;
 import com.gscorp.dv1.operations.sites.application.SiteService;
+import com.gscorp.dv1.operations.sites.infrastructure.Site;
 import com.gscorp.dv1.operations.sites.web.dto.SiteDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
+import com.gscorp.dv1.utilities.GeoDistanceCalculator;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,10 +61,16 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
 
     private final EmployeeService employeeService;
     private final PatrolRepository patrolRepository;
+    private final PatrolCheckpointRepository patrolCheckpointRepository;
     private final PatrolExecutionRepository patrolExecutionRepository;
     private final PatrolPlannedRepository patrolPlannedRepository;
     private final UserScopeService userScopeService;
     private final SiteService siteService;
+    private final ZoneResolver zoneResolver;
+    private final PlatformTransactionManager txManager;
+
+    @PersistenceContext
+    private EntityManager em;
 
     @Value("${file.patrol_files-dir}")              private String uploadFilesDir;
     @Value("${geofence.meters}")                    private double geofenceMeters;
@@ -60,7 +84,7 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     @Override
     @Transactional(readOnly = true)
     public PatrolPanelDto getPatrolPanel(UUID userExternalId, Double lat, Double lon) {
-        EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+        EmployeeSelectDto employee = getEmployee(userExternalId);
         PatrolExecutionViewDto current = getCurrent(employee.id())
                                             .map(this::view)
                                             .orElse(null);
@@ -93,6 +117,17 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         return new PatrolPanelDto(nearestSite.name(), nearestSite.externalId(), siteLat, siteLon,
                                     geofenceMeters, now, current,
                                     agendaItems, contingencies, history);
+    }
+
+    @Override
+    public PatrolExecutionViewDto start(UUID userExternalId, StartPatrolRequest req) {
+        EmployeeSelectDto employee = getEmployee(userExternalId);
+        TransactionTemplate tx = new TransactionTemplate(txManager);
+        try {
+            return tx.execute(status -> doStart(employee, userExternalId, req));
+        } catch (DataIntegrityViolationException e) {
+            throw conflict("Ya tienes una ronda en curso o esta ronda ya fue iniciada.");
+        }
     }
 
     private PatrolPanelDto emptyPanel(PatrolExecutionViewDto current) {
@@ -157,6 +192,92 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
                     row.getStartTs(), state.name(), state.getDisplayName(), canStart);
         }).toList();
     }
+
+    private PatrolExecutionViewDto doStart(
+        EmployeeSelectDto employee, UUID userExternalId, StartPatrolRequest req
+    ) {
+        if (getCurrent(employee.id()).isPresent()) throw conflict("Ya tienes una ronda en curso.");
+
+        // por ahora solo rondas libres
+        if (req.patrolPlannedExternalId() != null)
+            throw conflict("Iniciar desde la agenda aún no está disponible.");
+        if (req.patrolExternalId() == null)
+            throw new IllegalArgumentException("Indica la ruta.");
+
+        Patrol patrol = patrolRepository.findByExternalId(req.patrolExternalId())
+                                .orElseThrow(() -> new IllegalArgumentException("Ruta no encontrada."));
+
+        if (!Boolean.TRUE.equals(patrol.getActive()) || !Boolean.TRUE.equals(patrol.getContingency()))
+                            throw conflict("Esta ruta no admite rondas libres.");
+
+        Site site = patrol.getSite();
+        assertSiteInScope(site);
+
+        double dist = GeoDistanceCalculator.haversineMeters(req.latitude(), req.longitude(),
+                site.getLat().doubleValue(), site.getLon().doubleValue());
+        if (dist > geofenceMeters)
+            throw conflict("Estás a " + Math.round(dist) + " m de la instalación; acércate a menos de "
+                    + Math.round(geofenceMeters) + " m.");
+
+        List<PatrolCheckpoint> cps = patrolCheckpointRepository.findActiveOrdered(patrol.getId());
+        if (cps.isEmpty()) throw conflict("La ruta no tiene puntos activos.");
+
+        ZoneResolutionResult zr = zoneResolver.resolveZone(userExternalId, req.clientTimezone());
+
+        PatrolExecution exec = PatrolExecution.builder()
+                .patrol(patrol)
+                .employee(em.getReference(Employee.class, employee.id()))
+                .clientStartTime(req.clientTs())
+                .latitude(BigDecimal.valueOf(req.latitude()))
+                .longitude(BigDecimal.valueOf(req.longitude()))
+                .clientTimezone(zr.zoneId().getId())
+                .timezoneSource(zr.source())
+                .status(PatrolExecutionStatus.IN_PROGRESS)
+                .build();
+
+        int order = 1;
+        for (PatrolCheckpoint cp : cps) {
+            if (cp.getLatitude() == null || cp.getLongitude() == null)
+                throw conflict("El punto \"" + cp.getName() + "\" no tiene ubicación configurada");
+            exec.addCheckpointExecution(CheckpointExecution.builder()
+                    .checkpoint(cp)
+                    .checkpointOrder(order++)
+                    .checkpointName(cp.getName())
+                    .plannedLatitude(BigDecimal.valueOf(cp.getLatitude().doubleValue()))
+                    .plannedLongitude(BigDecimal.valueOf(cp.getLongitude().doubleValue()))
+                    .build());
+        }
+
+        patrolExecutionRepository.saveAndFlush(exec);
+        return view(exec);
+    }
+
+
+
+    private void assertSiteInScope(Site site) {
+        ProjectScope scope = userScopeService.getProjectScope();
+        if (scope.ignoreFilter()) return;
+        if (!scope.projectIds().contains(site.getProject().getId()))
+            throw notFound("Sitio no encontrado.");
+    }
+
+    private static ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+
+    private static ResponseStatusException notFound(String message) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, message);
+    }
+
+    private EmployeeSelectDto getEmployee(UUID userExternalId) {
+        EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+        if (employee == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Tu usuario no tiene una ficha de empleado asociada.");
+        }
+        return employee;
+    }
+
 
 }
 
