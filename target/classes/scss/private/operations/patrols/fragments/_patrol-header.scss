@@ -27,6 +27,14 @@
                 padding: 0.25rem 0.6rem;
                 border-radius: 6px;
             }
+            .btn-back-inline {
+                background: none;
+                border: 0;
+                padding: 0.25rem 0;
+                color: #2563eb;
+                @include montserrat-font(0.85rem, 600);
+                cursor: pointer;
+            }
         }
         &__title {
             @include montserrat-font(1.2rem, 700);

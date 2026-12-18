@@ -36,6 +36,17 @@
   padding: 0.25rem 0.6rem;
   border-radius: 6px;
 }
+.patrol-execution .context-header__meta .btn-back-inline {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  color: #2563eb;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
 .patrol-execution .context-header__title {
   font-family: "Montserrat", sans-serif;
   font-size: 1.2rem;
