@@ -2,6 +2,8 @@ import { navigateTo } from '../../../../navigation-handler.js';
 import { displayAlert } from '../../../../shared/display-alert.js';
 import { qs } from '../../../../shared/dom-utils.js';
 import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
+import { getAccuratePosition } from '../../../../shared/maps/map-utils.js';
+
 
 const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se ve en tu consola al abrir el panel
 
@@ -51,6 +53,13 @@ function renderCheckpoints(view) {
         head.appendChild(el('h6', null, p.name));
         if (done) head.appendChild(el('small', null, fmtTime(p.arrivalTime)));
         body.append(head, el('p', null, p.description || 'Sin descripción disponible.'));
+        if (active) {
+            const btn = el('button', 'btn-scan', '📍 Marcar punto');
+            btn.type = 'button';
+            btn.dataset.action = 'mark';
+            btn.dataset.id = p.checkpointExternalId;
+            body.appendChild(btn);
+        }
         card.appendChild(body);
         item.appendChild(card);
         box.appendChild(item);
@@ -62,12 +71,57 @@ function cleanup() {
     state.ac?.abort();
 }
 
+
+async function onMark(btn) {
+    const view = state.view;
+    const label = btn.textContent;
+    state.busy = true;
+    btn.disabled = true;
+    btn.textContent = 'Obteniendo ubicación…';
+    try {
+        const max = view.maxDistanceMeters;      // 35, viene del servidor
+        const pos = await getAccuratePosition({
+            targetAccuracy: Math.min(25, max),
+            maxAccuracy: max,
+            waitMs: 10000,
+        });
+
+        btn.textContent = 'Marcando…';
+        const updated = await api(`/${view.externalId}/checkpoints/${btn.dataset.id}/mark`, {
+            method: 'POST',
+            body: JSON.stringify({
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracyM: pos.coords.accuracy,
+                clientTs: new Date().toISOString(),
+            }),
+        });
+
+        state.view = updated;                    // el servidor devuelve la ronda ya actualizada
+        renderHeader(updated);
+        renderCheckpoints(updated);
+    } catch (err) {
+        if (err.status !== 401) displayAlert('error', err.message, 5000);
+        btn.disabled = false;
+        btn.textContent = label;
+    } finally {
+        state.busy = false;
+    }
+}
+
+
+
 (async function init() {
     const root = qs('.patrol-execution');
     if (!root) return;
 
     state.ac = new AbortController();
     const { signal } = state.ac;
+
+    root.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="mark"]');
+        if (btn && !state.busy) onMark(btn);
+    }, { signal });
 
     qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
