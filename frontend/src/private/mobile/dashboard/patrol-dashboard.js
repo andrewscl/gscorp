@@ -167,17 +167,19 @@ function renderAgenda(panel) {
         const info = el('div', 'patrol-card__info');
         info.append(el('strong', null, a.patrolName), el('small', null, `Hora programada ${fmtTime(a.startTs)}`));
         if (a.total > 0) info.appendChild(el('small', null, `${a.marked} / ${a.total} puntos`));
+        info.appendChild(badge(a.state, a.stateLabel));      // ← ahora va aquí, al final de info
 
-        const side = el('div', 'patrol-card__side');
-        side.appendChild(badge(a.state, a.stateLabel));
-        if (a.canStart && canStartHere()) {
+        card.appendChild(info);
+
+        if (a.canStart && canStartHere()) {                  // ← side solo existe si hay botón
+            const side = el('div', 'patrol-card__side');
             const btn = el('button', 'btn-start', 'Iniciar');
             btn.type = 'button';
             btn.dataset.action = 'start-planned';
             btn.dataset.id = a.patrolPlannedExternalId;
             side.appendChild(btn);
+            card.appendChild(side);
         }
-        card.append(info, side);
         box.appendChild(card);
     }
 }
