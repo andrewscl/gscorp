@@ -73,6 +73,13 @@ function cleanup() {
     state.ac?.abort();
 }
 
+const isClosed = (err) =>
+    err.status === 409 && /ya no está en curso|ya fue cerrada/i.test(err.message);
+
+function leaveClosedRound(message) {
+    say('error', message, 3000);
+    setTimeout(() => navigateTo(PANEL_PATH), 2000);
+}
 
 async function onMark(btn) {
     const view = state.view;
@@ -103,6 +110,7 @@ async function onMark(btn) {
         renderHeader(updated);
         renderCheckpoints(updated);
     } catch (err) {
+        if (isClosed(err)) { leaveClosedRound(err.message); return; }
         if (err.status !== 401) say('error', err.message, 5000);
         btn.disabled = false;
         btn.textContent = label;
@@ -156,6 +164,7 @@ async function onFinish() {
         say('success', complete ? 'Ronda finalizada.' : 'Ronda cerrada.', 2000);
         setTimeout(() => navigateTo(PANEL_PATH), 1500);
     } catch (err) {
+        if (isClosed(err)) { qs('#finishDialog').close(); leaveClosedRound(err.message); return; }
         if (err.status !== 401) errorBox.textContent = err.message;
     } finally {
         state.busy = false;

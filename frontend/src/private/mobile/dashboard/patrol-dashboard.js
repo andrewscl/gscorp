@@ -214,21 +214,32 @@ function renderContingency(panel) {
     }
 }
 
+const HISTORY_STATUS = { COMPLETED: 'Completada', ABORTED: 'Abortada', IN_PROGRESS: 'En curso' };
+
 function renderHistory(panel) {
     const box = qs('#patrolHistoryContainer');
     if (!box) return;
     box.replaceChildren();
 
+    if (!panel.siteExternalId) return;      // sin instalación detectada no hay historial que mostrar
+
     if (panel.history.length === 0) {
-        box.appendChild(el('p', 'patrol-empty', 'Aún no has realizado patrullajes.'));
+        box.appendChild(el('p', 'patrol-empty', 'Aún no hay patrullajes registrados en esta instalación.'));
         return;
     }
+
     for (const h of panel.history) {
-        const row = el('div', 'patrol-row');
-        const left = el('div', 'patrol-row__info');
-        left.append(el('strong', null, h.patrolName),
-            el('small', null, `${fmtDateTime(h.startedAt)} · ${h.marked} / ${h.total} puntos${h.free ? ' · Contingencia' : ''}`));
-        row.append(left, badge(h.status));
+        const row = el('div', 'patrol-history-item');
+
+        const info = el('div', 'patrol-history-item__info');
+        info.append(
+            el('strong', null, h.patrolName),
+            el('small', null, `${fmtDateTime(h.startedAt)} · ${h.free ? 'Contingencia' : 'Programada'}`),
+            el('small', null, `${h.executedBy} · ${h.marked} / ${h.total} puntos`)
+        );
+
+        const label = HISTORY_STATUS[h.status] ?? h.status;
+        row.append(info, el('span', `patrol-badge patrol-badge--${h.status.toLowerCase()}`, label));
         box.appendChild(row);
     }
 }
