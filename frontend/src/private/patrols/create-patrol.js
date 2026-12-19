@@ -156,14 +156,16 @@ export function onClickRemoveItem(e) {
 
 
 function bindEvents() {
-    // acciones principales
-    qs('#submit')?.addEventListener('click', onClickCreate);
-    qs('#cancel')?.addEventListener('click', onClickCancel);
-    // Delegación de eventos para añadir puntos de control y horarios
+    const createBtn = qs('#submit');
+    if(createBtn) {
+        createBtn.addEventListener('click', onClickCreate);
+    }
+    const cancelBtn = qs('#cancel');
+    if(cancelBtn) {
+        cancelBtn.addEventListener('click', onClickCancel);
+    }
     qs('#addTimeScheduleBtn')?.addEventListener('click', onClickAddTimeSchedule);
     qs('#addCheckpointBtn')?.addEventListener('click', onClickAddCheckpoint);
-    /* Delegación de eventos para eliminar puntos de control y horarios
-        se asigna al contenedor que ya existe en el HTML*/
     qs('#checkpointsList')?.addEventListener('click', onClickRemoveItem);
     qs('#patrolSchedulesList')?.addEventListener('click', onClickRemoveItem);
 }
