@@ -13,9 +13,16 @@
     overflow: hidden;
     background: #e5e7eb;
     }
+    &__hint {
+    margin: -.5rem 1rem 1rem;
+    font-size: .85rem;
+    color: #475569;
+    min-height: 1.2em;
+    }
     @include patrol-header();
     @include patrol-progress-panel();
     @include patrol-timeline();
     @include action-footer-patrol();
     @include finish-dialog();
-}   
+}
+   

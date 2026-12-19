@@ -2,8 +2,9 @@ import { navigateTo } from '../../../../navigation-handler.js';
 import { displayAlert } from '../../../../shared/display-alert.js';
 import { qs } from '../../../../shared/dom-utils.js';
 import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
-import { getAccuratePosition } from '../../../../shared/maps/map-utils.js';
+import { getAccuratePosition, getDistanceMeters } from '../../../../shared/maps/map-utils.js';
 import { createPatrolMap } from './patrol-map.js';
+
 
 const say = (type, message, ms = 4000) => displayAlert(qs(`.alert-${type}`), message, ms);
 
@@ -11,7 +12,7 @@ const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se v
 
 const STATUS_LABEL = { IN_PROGRESS: 'En curso', COMPLETED: 'Completada', ABORTED: 'Abortada' };
 
-const state = { view: null, timer: null, ac: null, busy: false, map: null };
+const state = { view: null, timer: null, ac: null, busy: false, map: null, pos:null, watchId: null };
 
 function startTimer(startedAt, node) {
     if (!node) return;
@@ -75,12 +76,14 @@ async function startMap() {
         if (state.ac?.signal.aborted || !qs('#map')) { m.destroy(); return; }
         state.map = m;
         m.setCheckpoints(state.view.checkpoints);   // state.view, no el view viejo
+        if (state.pos) m.setMyPosition(state.pos.lat, state.pos.lng);
     } catch (e) {
         console.error('[patrol-execution] no se pudo cargar el mapa', e);
     }
 }
 
 function cleanup() {
+    if (state.watchId != null) navigator.geolocation.clearWatch(state.watchId);
     clearInterval(state.timer);
     state.ac?.abort();
     state.map?.destroy(); state.map = null;
@@ -97,6 +100,7 @@ function leaveClosedRound(message) {
 async function onMark(btn) {
     const view = state.view;
     state.map?.setCheckpoints(state.view.checkpoints);
+    renderHint();
     const label = btn.textContent;
     state.busy = true;
     btn.disabled = true;
@@ -187,6 +191,35 @@ async function onFinish() {
 }
 
 
+function renderHint() {
+    const hint = qs('#nextHint');
+    if (!hint || !state.view) return;
+    const next = state.view.checkpoints.find(p => !p.arrivalTime);
+    if (!next) { hint.textContent = 'Todos los puntos marcados. Ya puedes finalizar.'; return; }
+    if (!state.pos) { hint.textContent = 'Buscando tu ubicación…'; return; }
+
+    const d = Math.round(getDistanceMeters(state.pos.lat, state.pos.lng,
+                                           Number(next.latitude), Number(next.longitude)));
+    const weak = state.pos.acc > state.view.maxDistanceMeters;
+    hint.textContent = `Punto ${next.order}: a ${d} m` +
+        (weak ? ` · señal GPS débil (±${Math.round(state.pos.acc)} m)`
+              : d <= state.view.maxDistanceMeters ? ' · ya puedes marcar' : '');
+}
+
+function startWatch() {
+    if (!navigator.geolocation) return;
+    state.watchId = navigator.geolocation.watchPosition(
+        (p) => {
+            if (state.ac?.signal.aborted) return;
+            state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+            state.map?.setMyPosition(state.pos.lat, state.pos.lng);
+            renderHint();
+        },
+        () => { /* sin permiso o sin señal: la pantalla sigue funcionando */ },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    );
+}
+
 (async function init() {
     const root = qs('.patrol-execution');
     if (!root) return;
@@ -213,6 +246,8 @@ async function onFinish() {
         renderHeader(view);
         renderCheckpoints(view);
         startMap();
+        startWatch();
+        renderHint();
     } catch (err) {
         if (err.status !== 401) say('error', err.message, 4000);
     }
