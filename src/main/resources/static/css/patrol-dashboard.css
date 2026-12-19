@@ -407,17 +407,20 @@
 }
 .patrol-dashboard-card .patrol-dashboard-footer-actions .btn-back {
   width: 100%;
-  background: transparent;
-  border: 1px solid #d1d5db;
-  color: #4b5563;
+  min-height: 48px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #1f2937;
   padding: 0.75rem;
   border-radius: 0.7rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   font-family: "Montserrat", sans-serif;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
 }
 .patrol-dashboard-card .patrol-dashboard-footer-actions .btn-back:active {
-  background: #f3f4f6;
+  background: #f1f5f9;
+  transform: scale(0.99);
 }/*# sourceMappingURL=patrol-dashboard.css.map */
