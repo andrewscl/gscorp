@@ -7,6 +7,13 @@
 .patrol-execution {
   padding-bottom: calc(8rem + env(safe-area-inset-bottom));
 }
+.patrol-execution__map {
+  height: 240px;
+  margin: 0 1rem 1rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
 .patrol-execution .context-header {
   background: white;
   border-radius: 0.7rem;

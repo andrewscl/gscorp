@@ -3,6 +3,7 @@ import { displayAlert } from '../../../../shared/display-alert.js';
 import { qs } from '../../../../shared/dom-utils.js';
 import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
 import { getAccuratePosition } from '../../../../shared/maps/map-utils.js';
+import { createPatrolMap } from './patrol-map.js';
 
 const say = (type, message, ms = 4000) => displayAlert(qs(`.alert-${type}`), message, ms);
 
@@ -10,7 +11,7 @@ const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se v
 
 const STATUS_LABEL = { IN_PROGRESS: 'En curso', COMPLETED: 'Completada', ABORTED: 'Abortada' };
 
-const state = { view: null, timer: null, ac: null };
+const state = { view: null, timer: null, ac: null, busy: false, map: null };
 
 function startTimer(startedAt, node) {
     if (!node) return;
@@ -68,9 +69,21 @@ function renderCheckpoints(view) {
     });
 }
 
+async function startMap() {
+    try {
+        const m = await createPatrolMap('map', googleMapsConfig.apiKey);
+        if (state.ac?.signal.aborted || !qs('#map')) { m.destroy(); return; }
+        state.map = m;
+        m.setCheckpoints(state.view.checkpoints);   // state.view, no el view viejo
+    } catch (e) {
+        console.error('[patrol-execution] no se pudo cargar el mapa', e);
+    }
+}
+
 function cleanup() {
     clearInterval(state.timer);
     state.ac?.abort();
+    state.map?.destroy(); state.map = null;
 }
 
 const isClosed = (err) =>
@@ -83,6 +96,7 @@ function leaveClosedRound(message) {
 
 async function onMark(btn) {
     const view = state.view;
+    state.map?.setCheckpoints(state.view.checkpoints);
     const label = btn.textContent;
     state.busy = true;
     btn.disabled = true;
@@ -198,6 +212,7 @@ async function onFinish() {
         state.view = view;
         renderHeader(view);
         renderCheckpoints(view);
+        startMap();
     } catch (err) {
         if (err.status !== 401) say('error', err.message, 4000);
     }
