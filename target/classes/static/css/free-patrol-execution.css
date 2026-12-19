@@ -314,11 +314,25 @@
   color: #b91c1c;
   font-size: 0.85rem;
 }
+.patrol-execution .finish-dialog label {
+  display: block;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #374151;
+  margin-bottom: 0.25rem;
+}
 .patrol-execution .finish-dialog textarea {
   width: 100%;
   padding: 0.6rem;
   border: 1px solid #d1d5db;
   border-radius: 0.7rem;
+}
+.patrol-execution .finish-dialog textarea:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 0;
+  border-color: #2563eb;
 }
 .patrol-execution .finish-dialog__actions {
   display: flex;
@@ -342,4 +356,7 @@
 .patrol-execution .finish-dialog__actions #finishConfirm {
   background: #10b981;
   color: #fff;
+}
+.patrol-execution .finish-dialog__actions #finishConfirm.is-partial {
+  background: #f59e0b;
 }/*# sourceMappingURL=free-patrol-execution.css.map */

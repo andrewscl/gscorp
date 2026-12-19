@@ -131,6 +131,7 @@ function askFinish() {
     qs('#finishReason').value = '';
     qs('#finishError').textContent = '';
     qs('#finishDialog').showModal();
+    qs('#finishConfirm').classList.toggle('is-partial', !complete);
 }
 
 async function onFinish() {
