@@ -118,10 +118,8 @@ function nearbyNote() {
 }
 
 // ── dibujo (todo el texto con textContent, nunca innerHTML) ─────────────
-const badge = (code, fallback) => {
-    const b = BADGE[code] ?? { label: fallback ?? code, cls: '' };
-    return el('span', `status-badge ${b.cls}`, b.label);
-};
+const badge = (code, label) =>
+    el('span', `patrol-badge patrol-badge--${String(code).toLowerCase()}`, label ?? code);
 
 function renderBanner(current) {
     const box = qs('#patrol-current-banner');
