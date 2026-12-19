@@ -14,5 +14,5 @@ public interface PatrolProjection {
     Integer getDayFrom();
     Integer getDayTo();
     Boolean getActive();
-  
+    Boolean getContingency();
 }

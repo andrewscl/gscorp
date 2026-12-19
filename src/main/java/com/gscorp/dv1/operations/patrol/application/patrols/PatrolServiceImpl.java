@@ -31,6 +31,8 @@ import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecu
 import com.gscorp.dv1.operations.patrolplanned.application.PatrolPlannedService;
 import com.gscorp.dv1.operations.sites.infrastructure.Site;
 import com.gscorp.dv1.operations.sites.infrastructure.SiteRepository;
+import com.gscorp.dv1.users.application.UserScopeService;
+import com.gscorp.dv1.users.application.dto.ProjectScope;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +50,7 @@ public class PatrolServiceImpl implements PatrolService {
     private final CheckpointExecutionRepository checkpointExecutionRepository;
     private final ClientService clientService;
     private final SiteRepository siteRepository;
+    private final UserScopeService userScopeService;
 
     @Override
     @Transactional(readOnly = true)
@@ -74,6 +77,16 @@ public class PatrolServiceImpl implements PatrolService {
         return patrolDtos;
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<PatrolDto> getInScopePatrols() {
+        ProjectScope scope = userScopeService.getProjectScope();
+        return patrolRepository
+                .findInScopePatrolProjections(scope.ignoreFilter(), scope.projectIds())
+                .stream()
+                .map(PatrolDto::fromProjection)
+                .toList();
+    }
 
     @Override
     @Transactional
@@ -158,7 +171,9 @@ public class PatrolServiceImpl implements PatrolService {
         UUID externalId, UpdatePatrolRequest request, String username
     ) {
 
-        Patrol patrol = patrolRepository.findByExternalId(externalId)
+        ProjectScope scope = userScopeService.getProjectScope();
+        Patrol patrol = patrolRepository
+                .findInScopeByExternalId(scope.ignoreFilter(), scope.projectIds(), externalId)
                 .orElseThrow(() -> new EntityNotFoundException(
                             "No patrol found with external ID: " + externalId));
 
@@ -252,11 +267,10 @@ public class PatrolServiceImpl implements PatrolService {
             patrolPlannedService.resyncFuture(patrol, username);
         }
 
-        PatrolProjection patrolProjection = patrolRepository.findProjectionByExternalId(externalId)
-                .orElseThrow(() ->
-                    new EntityNotFoundException(
-                            "No patrol found with external ID: " + externalId)
-                );
+        PatrolProjection patrolProjection = patrolRepository
+                .findProjectionByExternalId(scope.ignoreFilter(), scope.projectIds(), externalId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No patrol found with external ID: " + externalId));
 
         List<PatrolScheduleProjection> schedules = patrolScheduleRepository
                 .findByPatrolId(patrol.getId());

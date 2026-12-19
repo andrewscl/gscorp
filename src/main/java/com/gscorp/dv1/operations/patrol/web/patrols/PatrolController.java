@@ -39,14 +39,8 @@ public class PatrolController {
     private String googleMapId = System.getenv("GOOGLE_MAP_ID");
 
     @GetMapping("/list")
-    public String getPatrolsTableView(
-                    Model model,
-                    @AuthenticationPrincipal SecurityUser securityUser) {
-        if(securityUser == null) {
-                return "redirect:/login";
-        }
-        UUID externalId = securityUser.getUser().getExternalId();
-        List<PatrolDto> patrols = patrolService.getPatrolsByUserExternalUserId(externalId);
+    public String getPatrolsTableView(Model model) {
+        List<PatrolDto> patrols = patrolService.getInScopePatrols();
         if(patrols == null || patrols.isEmpty()) {
             model.addAttribute("infoMessage", 
             "No se encontraron rondas de supervisión asociadas a su usuario.");

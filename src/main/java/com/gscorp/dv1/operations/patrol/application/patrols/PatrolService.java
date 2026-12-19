@@ -11,6 +11,8 @@ public interface PatrolService {
 
     List<PatrolDto> getPatrolsByUserExternalUserId(UUID userExternalId);
 
+    List<PatrolDto> getInScopePatrols();
+
     PatrolDto savePatrol (
                     CreatePatrolRequest request,
                     Long userId

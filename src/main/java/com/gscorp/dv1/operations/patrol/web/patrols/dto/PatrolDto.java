@@ -21,6 +21,7 @@ public record PatrolDto (
     DayOfWeek dayFrom,
     DayOfWeek dayTo,
     Boolean active,
+    Boolean contingency,
     List<PatrolScheduleDto> schedules,
     List<PatrolCheckpointDto> checkpoints
 ){
@@ -58,7 +59,6 @@ public record PatrolDto (
                         c.getActive()
                 ))
                 .toList();
-
         return new PatrolDto(
             p.getId(),
             p.getExternalId(),
@@ -70,13 +70,12 @@ public record PatrolDto (
             DayOfWeek.fromDayNumber(p.getDayFrom()),
             DayOfWeek.fromDayNumber(p.getDayTo()),
             p.getActive(),
+            p.getContingency(),
             scheduleDtos,
             checkpointDtos
         );
     }
-
     public static PatrolDto fromProjection(PatrolProjection p) {
         return fromProjection(p, List.of(), List.of());
     }
-
 }

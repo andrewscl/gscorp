@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,10 +20,13 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
                 p.externalId    AS externalId,
                 p.name          AS name,
                 p.description   AS description,
+                s.id            AS siteId,
+                s.externalId    AS siteExternalId,
                 s.name          AS siteName,
                 p.dayFrom       AS dayFrom,
                 p.dayTo         AS dayTo,
-                p.active        AS active
+                p.active        AS active,
+                p.contingency   AS contingency
             FROM Patrol p
             JOIN p.site s
             JOIN s.project pr
@@ -34,17 +36,20 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
         @Param("clientIds") List<Long> clientIds);
 
 
-    @EntityGraph(attributePaths = {"schedules", "checkpoints"})
     @Query ("""
         SELECT
             p.id            AS id,
             p.externalId    AS externalId,
             p.name          AS name,
             p.description   AS description,
+            s.id            AS siteId,
+            s.externalId    AS siteExternalId,
             s.name          AS siteName,
             p.dayFrom       AS dayFrom,
             p.dayTo         AS dayTo,
-            p.active        AS active
+            p.active        AS active,
+            p.contingency   AS contingency
+            
         FROM Patrol p
         JOIN p.site s
         WHERE p.id = :id
@@ -64,7 +69,8 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
             s.name          AS siteName,
             p.dayFrom       AS dayFrom,
             p.dayTo         AS dayTo,
-            p.active        AS active
+            p.active        AS active,
+            p.contingency   AS contingency
         FROM Patrol p
         JOIN p.site s
         WHERE p.externalId = :externalId
@@ -106,5 +112,59 @@ public interface PatrolRepository extends JpaRepository<Patrol, Long>{
         ORDER BY p.name
         """)
     List<ContingencyRow> findContingency(@Param("siteId") Long siteId);
+
+
+    @Query("""
+        SELECT p
+        FROM Patrol p
+        JOIN FETCH p.site s
+        JOIN s.project pr
+        WHERE p.externalId = :externalId
+        AND (:ignoreProjectFilter = true OR pr.id IN :projectIds)
+    """)
+    Optional<Patrol> findInScopeByExternalId(
+            @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds,
+            @Param("externalId") UUID externalId);
+
+    @Query ("""
+        SELECT
+            p.id AS id, p.externalId AS externalId, p.name AS name,
+            p.description AS description, s.id AS siteId,
+            s.externalId AS siteExternalId, s.name AS siteName,
+            p.dayFrom AS dayFrom, p.dayTo AS dayTo,
+            p.active AS active, p.contingency AS contingency
+        FROM Patrol p
+        JOIN p.site s
+        JOIN s.project pr
+        WHERE p.externalId = :externalId
+        AND (:ignoreProjectFilter = true OR pr.id IN :projectIds)
+    """)
+    Optional<PatrolProjection> findProjectionByExternalId(
+            @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds,
+            @Param("externalId") UUID externalId);
+
+    @Query("""
+            SELECT
+                p.id            AS id,
+                p.externalId    AS externalId,
+                p.name          AS name,
+                p.description   AS description,
+                s.id            AS siteId,
+                s.externalId    AS siteExternalId,
+                s.name          AS siteName,
+                p.dayFrom       AS dayFrom,
+                p.dayTo         AS dayTo,
+                p.active        AS active,
+                p.contingency   AS contingency
+            FROM Patrol p
+            JOIN p.site s
+            JOIN s.project pr
+            WHERE (:ignoreProjectFilter = true OR pr.id IN :projectIds)
+    """)
+    List<PatrolProjection> findInScopePatrolProjections(
+            @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds);
 
 }

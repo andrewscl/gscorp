@@ -185,6 +185,7 @@ async function handleUpdate() {
         dayFrom: parseInt(qs('#dayFrom').value),
         dayTo: parseInt(qs('#dayTo').value),
         active: activeEl ? activeEl.checked : undefined,
+        contingency: qs('#contingency')?.checked,
         schedules: schedules,
         checkpoints: toPayload(current)
     };

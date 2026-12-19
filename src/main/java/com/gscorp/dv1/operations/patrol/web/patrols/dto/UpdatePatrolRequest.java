@@ -12,6 +12,7 @@ public record UpdatePatrolRequest (
     Integer dayFrom,
     Integer dayTo,
     Boolean active,
+    Boolean contingency,
     List<UpdatePatrolScheduleRequest> schedules,
     List<UpdatePatrolCheckpointRequest> checkpoints
 ){
