@@ -682,6 +682,32 @@ p {
   font-size: 0.75rem;
   color: #4b5563;
 }
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-check-card__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-check-card__label input {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.edit-patrol-card .panel-container .panel-main .panel-body-scrollable .panel-body .form-check-card__help {
+  margin-left: 1.6rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
 .edit-patrol-card .panel-container .panel-aside {
   background: #f8fafc;
 }
