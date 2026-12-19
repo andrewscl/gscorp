@@ -77,4 +77,7 @@ public interface PatrolExecutionRepository
         """)
     List<HistoryRow> findHistory(@Param("siteId") Long siteId, Pageable pageable);
 
+    boolean existsByPatrolPlannedIdAndStatusIn(Long patrolPlannedId,
+                                           Collection<PatrolExecutionStatus> statuses);
+
 }

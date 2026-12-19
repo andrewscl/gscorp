@@ -1,0 +1,1 @@
+import{n}from"../../../navigation-handler.js";import"../../../auth.js";const i=t=>document.querySelector(t),o=()=>{n("/private/patrols-planned/list",!0)};function c(){const t=i("#cancel");t&&t.addEventListener("click",o)}(function(){c()})();

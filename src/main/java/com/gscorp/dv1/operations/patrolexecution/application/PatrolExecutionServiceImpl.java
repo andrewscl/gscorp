@@ -30,6 +30,7 @@ import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpo
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
+import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolStartRules;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
@@ -41,6 +42,7 @@ import com.gscorp.dv1.operations.patrolexecution.web.dto.out.ContingencyRouteDto
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.HistoryItemDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.AgendaItemDto;
@@ -294,64 +296,94 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         }).toList();
     }
 
-    private PatrolExecutionViewDto doStart(
-        EmployeeSelectDto employee, UUID userExternalId, StartPatrolRequest req
-    ) {
-        if (getCurrent(employee.id()).isPresent()) throw conflict("Ya tienes una ronda en curso.");
 
-        // por ahora solo rondas libres
-        if (req.patrolPlannedExternalId() != null)
-            throw conflict("Iniciar desde la agenda aún no está disponible.");
-        if (req.patrolExternalId() == null)
-            throw new IllegalArgumentException("Indica la ruta.");
-
-        Patrol patrol = patrolRepository.findByExternalId(req.patrolExternalId())
-                                .orElseThrow(() -> new IllegalArgumentException("Ruta no encontrada."));
-
-        if (!Boolean.TRUE.equals(patrol.getActive()) || !Boolean.TRUE.equals(patrol.getContingency()))
-                            throw conflict("Esta ruta no admite rondas libres.");
-
-        Site site = patrol.getSite();
-        assertSiteInScope(site);
-
-        double dist = GeoDistanceCalculator.haversineMeters(req.latitude(), req.longitude(),
-                site.getLat().doubleValue(), site.getLon().doubleValue());
-        if (dist > geofenceMeters)
-            throw conflict("Estás a " + Math.round(dist) + " m de la instalación; acércate a menos de "
-                    + Math.round(geofenceMeters) + " m.");
-
-        List<PatrolCheckpoint> cps = patrolCheckpointRepository.findActiveOrdered(patrol.getId());
-        if (cps.isEmpty()) throw conflict("La ruta no tiene puntos activos.");
-
-        ZoneResolutionResult zr = zoneResolver.resolveZone(userExternalId, req.clientTimezone());
-
-        PatrolExecution exec = PatrolExecution.builder()
-                .patrol(patrol)
-                .employee(em.getReference(Employee.class, employee.id()))
-                .clientStartTime(req.clientTs())
-                .latitude(BigDecimal.valueOf(req.latitude()))
-                .longitude(BigDecimal.valueOf(req.longitude()))
-                .clientTimezone(zr.zoneId().getId())
-                .timezoneSource(zr.source())
-                .status(PatrolExecutionStatus.IN_PROGRESS)
-                .build();
-
-        int order = 1;
-        for (PatrolCheckpoint cp : cps) {
-            if (cp.getLatitude() == null || cp.getLongitude() == null)
-                throw conflict("El punto \"" + cp.getName() + "\" no tiene ubicación configurada");
-            exec.addCheckpointExecution(CheckpointExecution.builder()
-                    .checkpoint(cp)
-                    .checkpointOrder(order++)
-                    .checkpointName(cp.getName())
-                    .plannedLatitude(BigDecimal.valueOf(cp.getLatitude().doubleValue()))
-                    .plannedLongitude(BigDecimal.valueOf(cp.getLongitude().doubleValue()))
-                    .build());
-        }
-
-        patrolExecutionRepository.saveAndFlush(exec);
-        return view(exec);
+    private PatrolExecutionViewDto doStart(EmployeeSelectDto employee, UUID userExternalId,
+                                       StartPatrolRequest req) {
+    if (getCurrent(employee.id()).isPresent()) {
+        throw conflict("Ya tienes una ronda en curso.");
     }
+    boolean planned = req.patrolPlannedExternalId() != null;
+    boolean free = req.patrolExternalId() != null;
+    if (planned == free) {
+        throw badRequest("Indica una ronda programada o una ruta de contingencia.");
+    }
+    PatrolPlanned patrolPlanned = null;
+    Patrol patrol;
+    if (planned) {
+        patrolPlanned = patrolPlannedRepository
+                .findByExternalIdWithPatrolAndSite(req.patrolPlannedExternalId())
+                .orElseThrow(() -> notFound("Ronda programada no encontrada."));
+        patrol = patrolPlanned.getPatrol();
+        if (patrolPlanned.getCancelledAt() != null) {
+            throw conflict("Esta ronda fue cancelada.");
+        }
+        if (!Boolean.TRUE.equals(patrol.getActive())) {
+            throw conflict("Esta ronda ya no está activa.");
+        }
+        if (!PatrolStartRules.canStart(patrolPlanned.getStartTs(), OffsetDateTime.now(),
+                                       earlyMinutes, toleranceMinutes)) {
+            throw conflict("Esta ronda no está habilitada para iniciarse en este momento.");
+        }
+        if (patrolExecutionRepository.existsByPatrolPlannedIdAndStatusIn(
+                patrolPlanned.getId(),
+                List.of(PatrolExecutionStatus.IN_PROGRESS, PatrolExecutionStatus.COMPLETED))) {
+            throw conflict("Esta ronda ya fue iniciada o realizada.");
+        }
+    } else {
+        patrol = patrolRepository.findByExternalId(req.patrolExternalId())
+                .orElseThrow(() -> notFound("Ruta no encontrada."));
+        // rama programada
+        if (!Boolean.TRUE.equals(patrol.getActive())) {
+            throw conflict("Esta ronda ya no está activa.");
+        }
+        // rama contingencia (línea 335)
+        if (!Boolean.TRUE.equals(patrol.getActive())
+                || !Boolean.TRUE.equals(patrol.getContingency())) {
+            throw conflict("Esta ruta no está disponible como contingencia.");
+        }
+    }
+    Site site = patrol.getSite();
+    assertSiteInScope(site);
+    double distance = GeoDistanceCalculator.haversineMeters(req.latitude(), req.longitude(),
+            site.getLat().doubleValue(), site.getLon().doubleValue());   // ver: tipo de lat/lon
+    if (distance > geofenceMeters) {
+        throw conflict(String.format("Estás a %.0f m de la instalación. Debes estar a %.0f m o menos.",
+                distance, geofenceMeters));
+    }
+    List<PatrolCheckpoint> cps = patrolCheckpointRepository.findActiveOrdered(patrol.getId());
+    if (cps.isEmpty()) {
+        throw conflict("Esta ronda no tiene puntos de control activos.");
+    }
+    ZoneResolutionResult zr = zoneResolver.resolveZone(userExternalId, req.clientTimezone());
+    PatrolExecution exec = PatrolExecution.builder()
+            .patrol(patrol)
+            .patrolPlanned(patrolPlanned)                             // null en rondas libres
+            .employee(em.getReference(Employee.class, employee.id()))
+            .clientStartTime(req.clientTs())
+            .latitude(BigDecimal.valueOf(req.latitude()))
+            .longitude(BigDecimal.valueOf(req.longitude()))
+            .clientTimezone(zr.zoneId().getId())
+            .timezoneSource(zr.source())
+            .status(PatrolExecutionStatus.IN_PROGRESS)
+            .build();
+    int order = 1;
+    for (PatrolCheckpoint cp : cps) {
+        if (cp.getLatitude() == null || cp.getLongitude() == null) {
+            throw conflict("El punto «" + cp.getName() + "» no tiene coordenadas.");
+        }
+        exec.addCheckpointExecution(CheckpointExecution.builder()
+                .checkpoint(cp)
+                .checkpointOrder(order++)
+                .checkpointName(cp.getName())
+                .plannedLatitude(cp.getLatitude())
+                .plannedLongitude(cp.getLongitude())
+                .build());
+    }
+
+    patrolExecutionRepository.saveAndFlush(exec);
+    return view(exec);
+}
+
 
     private void assertSiteInScope(Site site) {
         ProjectScope scope = userScopeService.getProjectScope();
