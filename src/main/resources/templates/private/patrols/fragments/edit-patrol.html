@@ -117,12 +117,12 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                  <label class="switch">
-                      <input type="checkbox" id="patrolActive" th:checked="${patrol.active}" />
-                      <span>Ronda activa</span>
+              <div class="form-check-card">
+                  <label class="form-check-card__label" for="patrolActive">
+                      <input type="checkbox" id="patrolActive" th:checked="${patrol.active}">
+                      Ronda activa
                   </label>
-                  <small class="hint">
+                  <small class="form-check-card__help">
                       Al desactivarla se eliminan las rondas futuras que aún no se han iniciado.
                       El historial se conserva.
                   </small>
