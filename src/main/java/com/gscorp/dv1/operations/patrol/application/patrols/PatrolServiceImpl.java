@@ -177,7 +177,12 @@ public class PatrolServiceImpl implements PatrolService {
                 .orElseThrow(() -> new EntityNotFoundException(
                             "No patrol found with external ID: " + externalId));
 
-        boolean changed = false;
+        boolean wasContingency = Boolean.TRUE.equals(patrol.getContingency());
+        boolean contingencyChanged = request.contingency() != null
+                && request.contingency() != wasContingency;
+
+        boolean changed = !Objects.equals(patrol.getDayFrom(), request.dayFrom())
+                || !Objects.equals(patrol.getDayTo(), request.dayTo());
         if (request.active() != null && !request.active().equals(patrol.getActive())) {
             changed = true;
         }
@@ -187,6 +192,7 @@ public class PatrolServiceImpl implements PatrolService {
         patrol.setDayFrom(request.dayFrom());
         patrol.setDayTo(request.dayTo());
         if (request.active() != null) patrol.setActive(request.active());
+        if (contingencyChanged) patrol.setContingency(request.contingency());
         patrol.setUpdatedBy(username);
 
         // 3) HORARIOS: nunca se borran; se desactivan o se crean
