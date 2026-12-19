@@ -215,6 +215,22 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     }
 
 
+    @Override
+    @Transactional
+    public int abortStale() {
+        OffsetDateTime now = OffsetDateTime.now();
+        List<PatrolExecution> stale = patrolExecutionRepository
+                .findByStatusAndStartTimeBefore(PatrolExecutionStatus.IN_PROGRESS, now.minusHours(maxHours));
+
+        for (PatrolExecution e : stale) {
+            e.setStatus(PatrolExecutionStatus.ABORTED);
+            e.setEndTime(now);
+            e.setDescription("Cierre automático: superó el tiempo máximo de " + maxHours + " horas.");
+        }
+        return stale.size();
+    }
+
+
     private PatrolPanelDto emptyPanel(PatrolExecutionViewDto current) {
         return new PatrolPanelDto(null, null, null, null,
                                     geofenceMeters, OffsetDateTime.now(), current,

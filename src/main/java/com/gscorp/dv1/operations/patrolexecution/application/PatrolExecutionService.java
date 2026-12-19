@@ -22,4 +22,6 @@ public interface PatrolExecutionService {
 
     PatrolExecutionViewDto finish(UUID userExternalId, UUID executionExternalId, FinishPatrolRequest request);
 
+    int abortStale();
+
 }
