@@ -9,10 +9,10 @@
       <div class="panel-body">
         <div class="form-group">
           <label for="site">Sitio</label>
-          <select id="siteId" name="siteId" required>
+          <select id="siteExternalId" name="siteExternalId" required>
             <option value="">Seleccione un sitio</option>
             <option th:each="site : ${siteList}"
-                    th:value="${site.id}"
+                    th:value="${site.externalId}"
                     th:text="${site.name}">Sitio</option>
           </select>
         </div>

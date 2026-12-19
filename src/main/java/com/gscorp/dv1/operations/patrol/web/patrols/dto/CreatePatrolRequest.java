@@ -1,9 +1,10 @@
 package com.gscorp.dv1.operations.patrol.web.patrols.dto;
 
 import java.util.List;
+import java.util.UUID;
 
 public record CreatePatrolRequest (
-    Long siteId,
+    UUID siteExternalId,
     String name,
     String description,
     Boolean contingency,

@@ -1,17 +1,22 @@
 package com.gscorp.dv1.operations.patrol.application.patrols;
 
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.gscorp.dv1.admin.clients.application.ClientService;
 import com.gscorp.dv1.enums.PatrolScheduleStatus;
@@ -92,8 +97,23 @@ public class PatrolServiceImpl implements PatrolService {
     @Transactional
     public PatrolDto savePatrol (CreatePatrolRequest request, Long userId){
 
-        Site site = siteRepository.getReferenceById(request.siteId());
-
+        ProjectScope scope = userScopeService.getProjectScope();
+        Site site = siteRepository
+                .findByExternalId(scope.ignoreFilter(), scope.projectIds(), request.siteExternalId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No site found with external ID: " + request.siteExternalId()));
+        Set<LocalTime> times = new LinkedHashSet<>();
+        if (request.scheduleTimes() != null) {
+            for (String t : request.scheduleTimes()) {
+                if (t == null || t.isBlank()) continue;
+                try {
+                    times.add(LocalTime.parse(t.trim()));
+                } catch (DateTimeParseException e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Horario inválido: " + t);
+                }
+            }
+        }
         Patrol patrol = Patrol.builder()
                                 .name(request.name())
                                 .description(request.description())
@@ -105,28 +125,16 @@ public class PatrolServiceImpl implements PatrolService {
                                 .createdBy(userId.toString())
                                 .updatedBy(userId.toString())
                                 .build();
-
         Patrol saved = patrolRepository.save(patrol);
-
-        // 3. 🟢 SOLUCIÓN: Guardar físicamente los horarios usando su propio repositorio
-        if (request.scheduleTimes() != null) {
-            request.scheduleTimes().forEach(timeStr -> {
-                if (timeStr != null && !timeStr.isBlank()) {
-                    
-                    PatrolSchedule schedule = PatrolSchedule.builder()
-                        .externalId(UUID.randomUUID()) // Asegúrate de darle un ID único si lo maneja tu entidad
-                        .startTime(LocalTime.parse(timeStr))
-                        .active(true)
-                        .status(PatrolScheduleStatus.SCHEDULED)
-                        .patrol(saved) // 🔴 CRUCIAL: Vinculamos el objeto 'saved' que ya tiene ID de la BD
-                        .build();
-                    
-                    // Forzamos el INSERT físico en la tabla patrol_schedules
-                    patrolScheduleRepository.save(schedule);
-                }
-            });
+        for (LocalTime time : times) {
+            patrolScheduleRepository.save(PatrolSchedule.builder()
+                    .externalId(UUID.randomUUID())
+                    .startTime(time)
+                    .active(true)
+                    .status(PatrolScheduleStatus.SCHEDULED)
+                    .patrol(saved)
+                    .build());
         }
-
         PatrolProjection savedProjection = patrolRepository
                                 .findProjectionById(saved.getId())
             .orElseThrow(() ->
@@ -134,17 +142,11 @@ public class PatrolServiceImpl implements PatrolService {
                 "Failed to retrieve saved patrol with ID: "
                 + saved.getId()
             ));
-
-        // Get schedules
         List<PatrolScheduleProjection> schedules = patrolScheduleRepository
                 .findByPatrolId(savedProjection.getId());
-
-        // Get checkpoints
         List<PatrolCheckpointProjection> checkpoints = patrolCheckpointRepository
                 .findByPatrolIdOrderByCheckpointOrderAsc(savedProjection.getId());
-
         return PatrolDto.fromProjection(savedProjection, schedules, checkpoints);
-
     }
 
 

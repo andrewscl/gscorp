@@ -23,7 +23,7 @@ async function onClickCreate(e) {
 
     //Generar payload dinámico con los datos del formulario
     const payload = {
-    siteId : Number(qs('#siteId')?.value),
+    siteExternalId : qs('#siteExternalId')?.value,
     name : qs('#patrolName')?.value?.trim(),
     description : qs('#patrolDescription')?.value?.trim(),
     contingency : qs('#contingency')?.checked,
@@ -34,7 +34,7 @@ async function onClickCreate(e) {
     };
 
     // Validaciones
-    if (!payload.siteId || !payload.name ||
+    if (!payload.siteExternalId || !payload.name ||
         !payload.dayFrom || !payload.dayTo) {
         displayAlert(alertError,
             'Por favor, complete todos los campos obligatorios.');
