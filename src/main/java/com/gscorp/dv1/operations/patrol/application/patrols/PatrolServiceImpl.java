@@ -135,6 +135,7 @@ public class PatrolServiceImpl implements PatrolService {
                     .patrol(saved)
                     .build());
         }
+        patrolPlannedService.resyncFuture(patrol, userId.toString());
         PatrolProjection savedProjection = patrolRepository
                                 .findProjectionById(saved.getId())
             .orElseThrow(() ->
