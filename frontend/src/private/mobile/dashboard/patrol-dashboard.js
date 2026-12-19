@@ -13,7 +13,7 @@ let userMarkerInstance = null;
 const LOCATE_MAX_ACCURACY = 5000;
 const LOCATE_TARGET_ACCURACY = 50;
 
-const HOME_PATH = '/private/operations/ops-dashboard';
+const HOME_PATH = '/private/operations/dashboards/security-operator';
 
 const RUN_PATH = '/private/patrol-executions/run';
 
