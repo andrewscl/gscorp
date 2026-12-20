@@ -18,25 +18,30 @@
                 .hs-table-container {
                     .table {
                         thead {
-                        tr {
-                            th:nth-child(1) { width: 25%; } 
-                            th:nth-child(2) { width: 15%; }
-                            th:nth-child(3) { width: 20%; }  
-                            th:nth-child(4) { width: 20%; }  
-                            th:nth-child(5) { width: 20%; }
-                        }
-                        }
-                        tbody {
-                        tr {
-                            td:nth-child(1) { width: 25%; } 
-                            td:nth-child(2) { width: 15%; }
-                            td:nth-child(3) { width: 20%; }  
-                            td:nth-child(4) { width: 20%; }  
-                            td:nth-child(5) { width: 20%; }
-                            td {
-                                @include patrol-badge();
+                            tr {
+                                th:nth-child(1) { width: 25%; } 
+                                th:nth-child(2) { width: 15%; }
+                                th:nth-child(3) { width: 20%; }  
+                                th:nth-child(4) { width: 20%; }  
+                                th:nth-child(5) { width: 20%; }
                             }
                         }
+                        tbody {
+                            tr {
+                                td:nth-child(1) { width: 25%; } 
+                                td:nth-child(2) { width: 15%; }
+                                td:nth-child(3) { width: 20%; }  
+                                td:nth-child(4) { width: 20%; }  
+                                td:nth-child(5) { width: 20%; }
+                                td {
+                                    @include patrol-badge();
+                                }
+                                &.is-clickable {
+                                    cursor: pointer;
+                                    &:hover { background-color: rgba($hover-color, 0.06); }
+                                    &:focus-visible { outline: 2px solid $hover-color; outline-offset: -2px; }
+                                }
+                            }
                         }
                         @media (max-width: 768px) {
                         thead {
@@ -54,10 +59,7 @@
                                 td:nth-child(3) { display: none; }
                                 td:nth-child(1) { width: 40%; }
                                 td:nth-child(4) { width: 30%; } 
-                                td:nth-child(5) { width: 30%; }
-                                td {
-                                    @include patrol-badge();
-                                }
+                                td:nth-child(5) { width: 30%; } 
                             }
                         }
                         }
