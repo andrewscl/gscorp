@@ -13,7 +13,7 @@ const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se v
 const STATUS_LABEL = { IN_PROGRESS: 'En curso', COMPLETED: 'Completada', ABORTED: 'Abortada' };
 
 const state = { view: null, timer: null, ac: null, busy: false, map: null, pos:null, watchId: null,
-    photos: [], photoBusy: false};
+    photos: [], photoBusy: false, photoTarget: null };
 
 function startTimer(startedAt, node) {
     if (!node) return;
@@ -58,6 +58,7 @@ function renderCheckpoints(view) {
         head.appendChild(el('h6', null, p.name));
         if (done) head.appendChild(el('small', null, fmtTime(p.arrivalTime)));
         body.append(head, el('p', null, p.description || 'Sin descripción disponible.'));
+        if (done || active) body.appendChild(buildCheckpointPhotos(p));
         if (active) {
             const btn = el('button', 'btn-scan', '📍 Marcar punto');
             btn.type = 'button';
@@ -241,48 +242,72 @@ function renderPhotos() {
     const round = state.photos.filter((p) => p.kind === 'ROUND');
     qs('#roundPhotoCount').textContent = round.length;
 
-    round.forEach((p) => {
-        const thumb = el('div', 'photo-thumb');
-        const img = document.createElement('img');
-        img.alt = 'Foto de la ronda';
-        thumb.appendChild(img);
-        items.appendChild(thumb);
-
-        fetchPhotoUrl(state.view.externalId, p.externalId)
-            .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
-            .catch(() => thumb.classList.add('is-error'));
-    });
+    round.forEach((p) => items.appendChild(buildThumb(p, 'Foto de la ronda')));
 }
 
 async function onPhotoPicked(input) {
     const file = input.files?.[0];
-    input.value = '';                        // permite volver a elegir la misma foto
-    if (!file || state.photoBusy) return;
+    input.value = '';
+    const target = state.photoTarget;
+    if (!file || !target || state.photoBusy) return;
 
-    const btn = qs('#btnRoundPhoto');
-    const txt = btn.querySelector('.photo-add__text');
-    const label = txt.textContent;
+    const btn = target.btn;
+    const original = btn.innerHTML;
     state.photoBusy = true;
     btn.disabled = true;
-    txt.textContent = 'Subiendo…';
+    btn.textContent = '…';
     try {
         const blob = await compressImage(file);
-        const saved = await uploadPhoto(state.view.externalId, 'ROUND', blob);
+        const saved = await uploadPhoto(state.view.externalId, target.kind, blob, target.checkpointId);
         if (state.ac?.signal.aborted) return;
         state.photos.push(saved);
         renderPhotos();
+        renderCheckpoints(state.view);
         say('success', 'Foto agregada.', 1500);
     } catch (err) {
         if (isClosed(err)) { leaveClosedRound(err.message); return; }
         say('error', err.message, 5000);
     } finally {
         state.photoBusy = false;
+        state.photoTarget = null;
         btn.disabled = false;
-        txt.textContent = label;
+        btn.innerHTML = original;
     }
 }
 
 
+function buildThumb(photo, alt) {
+    const thumb = el('div', 'photo-thumb');
+    const img = document.createElement('img');
+    img.alt = alt;
+    thumb.appendChild(img);
+    fetchPhotoUrl(state.view.externalId, photo.externalId)
+        .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
+        .catch(() => thumb.classList.add('is-error'));
+    return thumb;
+}
+
+
+function buildCheckpointPhotos(p) {
+    const row = el('div', 'checkpoint-photos');
+    state.photos
+        .filter((ph) => ph.kind === 'CHECKPOINT' && ph.checkpointExternalId === p.checkpointExternalId)
+        .forEach((ph) => row.appendChild(buildThumb(ph, `Foto del punto ${p.order}`)));
+
+    const add = el('button', 'photo-add', '📷');
+    add.type = 'button';
+    add.dataset.action = 'photo';
+    add.dataset.id = p.checkpointExternalId;
+    add.setAttribute('aria-label', `Agregar foto al punto ${p.order}`);
+    row.appendChild(add);
+    return row;
+}
+
+function askPhoto(btn) {
+    const checkpointId = btn.dataset.id || null;     // sin id → foto de la ronda
+    state.photoTarget = { btn, kind: checkpointId ? 'CHECKPOINT' : 'ROUND', checkpointId };
+    qs('#photoInput').click();
+}
 
 
 (async function init() {
@@ -293,15 +318,17 @@ async function onPhotoPicked(input) {
     const { signal } = state.ac;
 
     root.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action="mark"]');
-        if (btn && !state.busy) onMark(btn);
+        const mark = e.target.closest('button[data-action="mark"]');
+        if (mark && !state.busy) { onMark(mark); return; }
+
+        const photo = e.target.closest('button[data-action="photo"]');
+        if (photo && !state.photoBusy) askPhoto(photo);
     }, { signal });
 
     qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
     qs('#btnEnd')?.addEventListener('click', askFinish, { signal });
     qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
     qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
-    qs('#btnRoundPhoto')?.addEventListener('click', () => qs('#photoInput').click(), { signal });
     qs('#photoInput')?.addEventListener('change', (e) => onPhotoPicked(e.target), { signal });
 
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
