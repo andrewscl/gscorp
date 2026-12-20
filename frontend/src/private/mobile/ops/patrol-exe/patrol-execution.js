@@ -229,6 +229,7 @@ async function loadPhotos() {
         if (state.ac?.signal.aborted) return;
         state.photos = list;
         renderPhotos();
+        renderCheckpoints(state.view);
     } catch (e) {
         console.error('[patrol-execution] no se pudieron cargar las fotos', e);
     }
