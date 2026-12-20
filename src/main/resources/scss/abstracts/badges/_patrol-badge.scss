@@ -1,0 +1,23 @@
+@mixin patrol-badge {
+  .patrol-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    background: #e5e7eb;
+    color: #374151;
+
+    & + & { margin-left: .35rem; }      // separa dos badges seguidos
+
+    &--scheduled   { background: #e5e7eb; color: #374151; }
+    &--in_window   { background: #dbeafe; color: #1d4ed8; }
+    &--in_progress { background: #e0e7ff; color: #4338ca; }
+    &--completed   { background: #dcfce7; color: #15803d; }
+    &--aborted     { background: #fef3c7; color: #b45309; }
+    &--missed      { background: #fee2e2; color: #b91c1c; }
+    &--cancelled   { background: #f3f4f6; color: #6b7280; }
+  }
+}

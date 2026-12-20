@@ -4,6 +4,7 @@
 @use '../mixins' as *;
 @use '../buttons/btn-mixins' as *;
 @use '../typography' as *;
+@use '../badges/patrol-badge' as *;
 
 @mixin hs-table() {
     display: flex;
@@ -224,6 +225,7 @@
                     }
                   }
               }
+              @include patrol-badge();
 
             }
 
