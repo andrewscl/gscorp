@@ -234,21 +234,19 @@ async function loadPhotos() {
 }
 
 function renderPhotos() {
-    const strip = qs('#roundPhotoStrip');
-    if (!strip) return;
-    strip.replaceChildren();
+    const items = qs('#roundPhotoStrip');
+    if (!items) return;
+    items.replaceChildren();
 
     const round = state.photos.filter((p) => p.kind === 'ROUND');
-    if (!round.length) {
-        strip.appendChild(el('p', 'patrol-photos__empty', 'Aún no hay fotos.'));
-        return;
-    }
+    qs('#roundPhotoCount').textContent = round.length;
+
     round.forEach((p) => {
         const thumb = el('div', 'photo-thumb');
         const img = document.createElement('img');
         img.alt = 'Foto de la ronda';
         thumb.appendChild(img);
-        strip.appendChild(thumb);
+        items.appendChild(thumb);
 
         fetchPhotoUrl(state.view.externalId, p.externalId)
             .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
@@ -262,10 +260,11 @@ async function onPhotoPicked(input) {
     if (!file || state.photoBusy) return;
 
     const btn = qs('#btnRoundPhoto');
-    const label = btn.textContent;
+    const txt = btn.querySelector('.photo-add__text');
+    const label = txt.textContent;
     state.photoBusy = true;
     btn.disabled = true;
-    btn.textContent = 'Subiendo…';
+    txt.textContent = 'Subiendo…';
     try {
         const blob = await compressImage(file);
         const saved = await uploadPhoto(state.view.externalId, 'ROUND', blob);
@@ -279,7 +278,7 @@ async function onPhotoPicked(input) {
     } finally {
         state.photoBusy = false;
         btn.disabled = false;
-        btn.textContent = label;
+        txt.textContent = label;
     }
 }
 

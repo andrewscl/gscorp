@@ -20,18 +20,44 @@
     min-height: 1.2em;
     }
 
-    .patrol-photos {
-        margin: 0 1rem 6rem;                 // 6rem: deja espacio al footer fijo
-        &__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; h6 { margin: 0; } }
-        &__strip { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
-        &__empty { margin: 0; color: #6b7280; font-size: .85rem; }
+
+.patrol-photos {
+    margin: 0 1rem 6rem;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    &__head { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+    &__title { margin: 0; font-size: .95rem; font-weight: 600; color: #111827; }
+    &__count {
+        min-width: 1.4rem; padding: 0 .45rem; border-radius: 999px;
+        background: #eef2ff; color: #4f46e5;
+        font-size: .75rem; font-weight: 600; line-height: 1.4rem; text-align: center;
     }
+    &__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    &__items { display: contents; }          // las miniaturas se reparten en la misma cuadrícula
+    &__hint { margin: .75rem 0 0; font-size: .8rem; color: #6b7280; }
+}
+
     .photo-thumb {
-        flex: 0 0 auto; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; background: #e5e7eb;
+        aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #e5e7eb;
         img { width: 100%; height: 100%; object-fit: cover; display: block; }
         &.is-error { outline: 2px solid #ef4444; }
     }
-    .btn-photo { padding: .4rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: .9rem; }
+
+    .photo-add {
+        aspect-ratio: 1;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+        border: 2px dashed #cbd5e1; border-radius: 10px;
+        background: #f8fafc; color: #475569;
+        font-size: .8rem; font-weight: 500; cursor: pointer;
+
+        &__icon { font-size: 1.4rem; }
+        &:active { background: #eef2f7; }
+        &:disabled { opacity: .6; cursor: default; }
+    }
+
 
     @include patrol-header();
     @include patrol-progress-panel();

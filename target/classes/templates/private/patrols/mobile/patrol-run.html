@@ -30,11 +30,20 @@
     <div class="patrol-timeline" id="patrol-timeline-container"></div>
 
     <section class="patrol-photos">
-        <div class="patrol-photos__head">
-            <h6>Fotos de la ronda</h6>
-            <button class="btn-photo" id="btnRoundPhoto" type="button">📷 Agregar foto</button>
+        <header class="patrol-photos__head">
+            <h6 class="patrol-photos__title">Fotos de la ronda</h6>
+            <span class="patrol-photos__count" id="roundPhotoCount">0</span>
+        </header>
+
+        <div class="patrol-photos__grid">
+            <div class="patrol-photos__items" id="roundPhotoStrip"></div>
+            <button class="photo-add" id="btnRoundPhoto" type="button">
+                <span class="photo-add__icon">📷</span>
+                <span class="photo-add__text">Agregar</span>
+            </button>
         </div>
-        <div class="patrol-photos__strip" id="roundPhotoStrip"></div>
+
+        <p class="patrol-photos__hint">Opcional. Sirve como respaldo de lo observado en la ronda.</p>
         <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
     </section>
 
