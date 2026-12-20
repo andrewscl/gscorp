@@ -2,11 +2,16 @@ package com.gscorp.dv1.operations.patrolexecution.application;
 
 import java.util.UUID;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import com.gscorp.dv1.config.security.SecurityUser;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.PhotoKind;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.FinishPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.StartPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PhotoDto;
 
 public interface PatrolExecutionService {
 
@@ -23,5 +28,11 @@ public interface PatrolExecutionService {
     PatrolExecutionViewDto finish(UUID userExternalId, UUID executionExternalId, FinishPatrolRequest request);
 
     int abortStale();
+
+    PhotoDto addPhoto(SecurityUser su,
+                        UUID executionId,
+                        PhotoKind kind,
+                        UUID checkpointId,
+                        MultipartFile file);
 
 }

@@ -16,10 +16,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.gscorp.dv1.components.ZoneResolver;
 import com.gscorp.dv1.components.dto.ZoneResolutionResult;
+import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.enums.PatrolExecutionStatus;
 import com.gscorp.dv1.enums.RoundState;
 import com.gscorp.dv1.hr.employees.application.EmployeeService;
@@ -31,8 +33,11 @@ import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolStartRules;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.PhotoKind;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhoto;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhotoRepository;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.FinishPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
@@ -42,6 +47,7 @@ import com.gscorp.dv1.operations.patrolexecution.web.dto.out.ContingencyRouteDto
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.HistoryItemDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolExecutionViewDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PatrolPanelDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PhotoDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
@@ -49,6 +55,7 @@ import com.gscorp.dv1.operations.patrolplanned.web.dto.AgendaItemDto;
 import com.gscorp.dv1.operations.sites.application.SiteService;
 import com.gscorp.dv1.operations.sites.infrastructure.Site;
 import com.gscorp.dv1.operations.sites.web.dto.SiteDto;
+import com.gscorp.dv1.shared.PrivateImageStorage;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
 import com.gscorp.dv1.utilities.GeoDistanceCalculator;
@@ -72,6 +79,8 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     private final SiteService siteService;
     private final ZoneResolver zoneResolver;
     private final PlatformTransactionManager txManager;
+    private final PatrolExecutionPhotoRepository patrolExecutionPhotoRepository;
+    private final PrivateImageStorage privateImageStorage;
 
     @PersistenceContext
     private EntityManager em;
@@ -82,6 +91,8 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     @Value("${patrols.start-early-minutes}")        private long earlyMinutes;
     @Value("${patrols.max-duration-hours}")         private long maxHours;
     @Value("${patrols.checkpoint-distance-meters}") private double checkpointDistance;
+    @Value("${patrols.max-photos-per-checkpoint}") private int maxPerCheckpoint;
+    @Value("${patrols.max-photos-per-round}") private int maxPerRound;
 
     private static final long AGENDA_HOURS_AHEAD = 12;
 
@@ -231,6 +242,53 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
         }
         return stale.size();
     }
+
+
+@Transactional
+public PhotoDto addPhoto(SecurityUser su, UUID executionId, PhotoKind kind,
+                         UUID checkpointId, MultipartFile file) {
+    UUID userExternalId = su.getUser().getExternalId();
+    EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+    PatrolExecution exec = loadOwned(executionId, employee.id());
+
+    if (exec.getStatus() != PatrolExecutionStatus.IN_PROGRESS)
+        throw conflict("La ronda ya fue cerrada.");
+
+    CheckpointExecution cp = null;
+    if (kind == PhotoKind.CHECKPOINT) {
+        if (checkpointId == null) throw badRequest("Indica el punto de control.");
+        cp = exec.getCheckpointExecutions().stream()
+                .filter(c -> c.getExternalId().equals(checkpointId))
+                .findFirst()
+                .orElseThrow(() -> notFound("Punto de control no encontrado."));
+        if (patrolExecutionPhotoRepository.countByCheckpointExecutionId(cp.getId()) >= maxPerCheckpoint)
+            throw conflict("Ya alcanzaste el máximo de fotos para este punto.");
+    } else if (checkpointId != null) {
+        throw badRequest("Esta foto no debe indicar un punto de control.");
+    }
+
+    if (patrolExecutionPhotoRepository.countByPatrolExecutionId(exec.getId()) >= maxPerRound)
+        throw conflict("Ya alcanzaste el máximo de fotos de la ronda.");
+
+    var stored = privateImageStorage.store(file, "executions/" + exec.getExternalId());
+    try {
+        PatrolExecutionPhoto photo = patrolExecutionPhotoRepository.saveAndFlush(PatrolExecutionPhoto.builder()
+                .patrolExecution(exec)
+                .checkpointExecution(cp)
+                .kind(kind)
+                .storageKey(stored.key())
+                .contentType(stored.contentType())
+                .sizeBytes(stored.size())
+                .takenAt(OffsetDateTime.now())
+                .build());
+        return new PhotoDto(photo.getExternalId(), kind.name(), checkpointId, photo.getTakenAt());
+    } catch (RuntimeException e) {
+        privateImageStorage.delete(stored.key());          // no dejar archivos huérfanos
+        throw e;
+    }
+}
+
+
 
 
     private PatrolPanelDto emptyPanel(PatrolExecutionViewDto current) {
