@@ -6,6 +6,7 @@
 @use '../abstracts/typography' as *;
 @use '../abstracts/alerts' as *;
 @use '../abstracts/tables/table' as *;
+@use '../abstracts/badges/patrol-badge' as *;
 
 .private-layout {
     .main-content {
@@ -18,43 +19,45 @@
                     .table {
                         thead {
                         tr {
-                            th:nth-child(1) { width: 10%; } 
-                            th:nth-child(2) { width: 25%; }
-                            th:nth-child(3) { width: 15%; }  
-                            th:nth-child(4) { width: 15%; }  
-                            th:nth-child(5) { width: 15%; }
-                            th:nth-child(6) { width: 20%; }
+                            th:nth-child(1) { width: 25%; } 
+                            th:nth-child(2) { width: 15%; }
+                            th:nth-child(3) { width: 20%; }  
+                            th:nth-child(4) { width: 20%; }  
+                            th:nth-child(5) { width: 20%; }
                         }
                         }
                         tbody {
                         tr {
-                            td:nth-child(1) { width: 10%; } 
-                            td:nth-child(2) { width: 25%; }
-                            td:nth-child(3) { width: 15%; }  
-                            td:nth-child(4) { width: 15%; }  
-                            td:nth-child(5) { width: 15%; }
-                            td:nth-child(6) { width: 20%; }
+                            td:nth-child(1) { width: 25%; } 
+                            td:nth-child(2) { width: 15%; }
+                            td:nth-child(3) { width: 20%; }  
+                            td:nth-child(4) { width: 20%; }  
+                            td:nth-child(5) { width: 20%; }
+                            td {
+                                @include patrol-badge();
+                            }
                         }
                         }
                         @media (max-width: 768px) {
                         thead {
                             tr {
-                                th:nth-child(3),
-                                th:nth-child(4),
-                                th:nth-child(5) { display: none; }
-                                th:nth-child(1) { width: 15%; }
-                                th:nth-child(2) { width: 45%; }
-                                th:nth-child(6) { width: 40%; }                
+                                th:nth-child(2),
+                                th:nth-child(3) { display: none; }
+                                th:nth-child(1) { width: 40%; }
+                                th:nth-child(4) { width: 30%; }
+                                th:nth-child(5) { width: 30%; }
                             }
                         }
                         tbody {
                             tr {
-                                td:nth-child(3),
-                                td:nth-child(4),
-                                td:nth-child(5) { display: none; }
-                                td:nth-child(1) { width: 15%; } 
-                                td:nth-child(2) { width: 45%; }  
-                                td:nth-child(6) { width: 40%; }
+                                td:nth-child(2),
+                                td:nth-child(3) { display: none; }
+                                td:nth-child(1) { width: 40%; }
+                                td:nth-child(4) { width: 30%; } 
+                                td:nth-child(5) { width: 30%; }
+                                td {
+                                    @include patrol-badge();
+                                }
                             }
                         }
                         }

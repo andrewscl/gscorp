@@ -418,48 +418,6 @@ p {
 .private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td.actions .btn.btn-edit:active {
   transform: translateY(0);
 }
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.4;
-  background: #e5e7eb;
-  color: #374151;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge + .private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge {
-  margin-left: 0.35rem;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--scheduled {
-  background: #e5e7eb;
-  color: #374151;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--in_window {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--in_progress {
-  background: #e0e7ff;
-  color: #4338ca;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--completed {
-  background: #dcfce7;
-  color: #15803d;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--aborted {
-  background: #fef3c7;
-  color: #b45309;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--missed {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-.private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr td .patrol-badge--cancelled {
-  background: #f3f4f6;
-  color: #6b7280;
-}
 .private-layout .main-content .content .hs-table.shift-request-table .hs-table-container .table tbody tr.empty:hover {
   background-color: transparent;
 }
@@ -587,6 +545,65 @@ p {
   display: none;
   width: auto;
   position: fixed;
+  bottom: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+}
+.private-layout .main-content .content .alert-container .alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0 1rem 0.8rem;
+  border-radius: 8px;
+  margin: 0.5rem 0;
+  font-family: "Roboto", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #374151;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  opacity: 0;
+  transform: translateY(1.2rem);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.private-layout .main-content .content .alert-container .alert .alert-icon {
+  font-size: 1.5rem;
+}
+.private-layout .main-content .content .alert-container .alert.alert-success {
+  background-color: #d1f7d6;
+  color: #256029;
+  border: 1px solid #a4e5aa;
+}
+.private-layout .main-content .content .alert-container .alert.alert-success .alert-message {
+  vertical-align: middle;
+}
+.private-layout .main-content .content .alert-container .alert.alert-error {
+  background-color: #fde4e4;
+  color: #a61d1d;
+  border: 1px solid #f5b3b3;
+}
+.private-layout .main-content .content .alert-container .alert.alert-error .alert-message {
+  vertical-align: middle;
+}
+.private-layout .main-content .content .alert-container .alert.alert-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+.private-layout .main-content .content .alert-container .alert.alert-warning .alert-message {
+  vertical-align: middle;
+}
+.private-layout .main-content .content .alert-container .alert {
+  /* Mostrar alerta */
+}
+.private-layout .main-content .content .alert-container .alert.alert-show {
+  opacity: 1;
+  transform: translateY(0);
+}/*# sourceMappingURL=shift-requests-table.css.map */;
   bottom: 5rem;
   left: 50%;
   transform: translateX(-50%);
