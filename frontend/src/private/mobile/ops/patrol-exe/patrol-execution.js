@@ -4,7 +4,7 @@ import { qs } from '../../../../shared/dom-utils.js';
 import { el, fmtTime, api } from '../../ops/patrol-exe/patrol-common.js';
 import { getAccuratePosition, getDistanceMeters } from '../../../../shared/maps/map-utils.js';
 import { createPatrolMap } from './patrol-map.js';
-
+import { compressImage, uploadPhoto, listPhotos, fetchPhotoUrl, revokePhotoUrls } from './patrol-photos.js';
 
 const say = (type, message, ms = 4000) => displayAlert(qs(`.alert-${type}`), message, ms);
 
@@ -12,7 +12,8 @@ const PANEL_PATH = '/private/patrols/patrol-dashboard';   // misma ruta que se v
 
 const STATUS_LABEL = { IN_PROGRESS: 'En curso', COMPLETED: 'Completada', ABORTED: 'Abortada' };
 
-const state = { view: null, timer: null, ac: null, busy: false, map: null, pos:null, watchId: null };
+const state = { view: null, timer: null, ac: null, busy: false, map: null, pos:null, watchId: null,
+    photos: [], photoBusy: false};
 
 function startTimer(startedAt, node) {
     if (!node) return;
@@ -87,6 +88,7 @@ function cleanup() {
     clearInterval(state.timer);
     state.ac?.abort();
     state.map?.destroy(); state.map = null;
+    revokePhotoUrls();
 }
 
 const isClosed = (err) =>
@@ -99,8 +101,6 @@ function leaveClosedRound(message) {
 
 async function onMark(btn) {
     const view = state.view;
-    state.map?.setCheckpoints(state.view.checkpoints);
-    renderHint();
     const label = btn.textContent;
     state.busy = true;
     btn.disabled = true;
@@ -123,10 +123,11 @@ async function onMark(btn) {
                 clientTs: new Date().toISOString(),
             }),
         });
-
         state.view = updated;                    // el servidor devuelve la ronda ya actualizada
         renderHeader(updated);
         renderCheckpoints(updated);
+        state.map?.setCheckpoints(state.view.checkpoints);
+        renderHint();
     } catch (err) {
         if (isClosed(err)) { leaveClosedRound(err.message); return; }
         if (err.status !== 401) say('error', err.message, 5000);
@@ -220,6 +221,71 @@ function startWatch() {
     );
 }
 
+
+async function loadPhotos() {
+    try {
+        const list = await listPhotos(state.view.externalId);
+        if (state.ac?.signal.aborted) return;
+        state.photos = list;
+        renderPhotos();
+    } catch (e) {
+        console.error('[patrol-execution] no se pudieron cargar las fotos', e);
+    }
+}
+
+function renderPhotos() {
+    const strip = qs('#roundPhotoStrip');
+    if (!strip) return;
+    strip.replaceChildren();
+
+    const round = state.photos.filter((p) => p.kind === 'ROUND');
+    if (!round.length) {
+        strip.appendChild(el('p', 'patrol-photos__empty', 'Aún no hay fotos.'));
+        return;
+    }
+    round.forEach((p) => {
+        const thumb = el('div', 'photo-thumb');
+        const img = document.createElement('img');
+        img.alt = 'Foto de la ronda';
+        thumb.appendChild(img);
+        strip.appendChild(thumb);
+
+        fetchPhotoUrl(state.view.externalId, p.externalId)
+            .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
+            .catch(() => thumb.classList.add('is-error'));
+    });
+}
+
+async function onPhotoPicked(input) {
+    const file = input.files?.[0];
+    input.value = '';                        // permite volver a elegir la misma foto
+    if (!file || state.photoBusy) return;
+
+    const btn = qs('#btnRoundPhoto');
+    const label = btn.textContent;
+    state.photoBusy = true;
+    btn.disabled = true;
+    btn.textContent = 'Subiendo…';
+    try {
+        const blob = await compressImage(file);
+        const saved = await uploadPhoto(state.view.externalId, 'ROUND', blob);
+        if (state.ac?.signal.aborted) return;
+        state.photos.push(saved);
+        renderPhotos();
+        say('success', 'Foto agregada.', 1500);
+    } catch (err) {
+        if (isClosed(err)) { leaveClosedRound(err.message); return; }
+        say('error', err.message, 5000);
+    } finally {
+        state.photoBusy = false;
+        btn.disabled = false;
+        btn.textContent = label;
+    }
+}
+
+
+
+
 (async function init() {
     const root = qs('.patrol-execution');
     if (!root) return;
@@ -233,10 +299,12 @@ function startWatch() {
     }, { signal });
 
     qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
-    document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
     qs('#btnEnd')?.addEventListener('click', askFinish, { signal });
     qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
     qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
+    qs('#btnRoundPhoto')?.addEventListener('click', () => qs('#photoInput').click(), { signal });
+    qs('#photoInput')?.addEventListener('change', (e) => onPhotoPicked(e.target), { signal });
+
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
     try {
         const view = await api('/current');                 // 204 -> null
@@ -248,6 +316,7 @@ function startWatch() {
         startMap();
         startWatch();
         renderHint();
+        loadPhotos();
     } catch (err) {
         if (err.status !== 401) say('error', err.message, 4000);
     }

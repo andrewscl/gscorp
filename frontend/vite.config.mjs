@@ -142,6 +142,7 @@ export default defineConfig({
         'private/mobile/ops/patrol-exe/patrol-execution': path.resolve(__dirname, './src/private/mobile/ops/patrol-exe/patrol-execution.js'),
         'private/mobile/ops/patrol-exe/patrol-common': path.resolve(__dirname, './src/private/mobile/ops/patrol-exe/patrol-common.js'),
         'private/mobile/ops/patrol-exe/patrol-map': path.resolve(__dirname, './src/private/mobile/ops/patrol-exe/patrol-map.js'),
+        'private/mobile/ops/patrol-exe/patrol-photos': path.resolve(__dirname, './src/private/mobile/ops/patrol-exe/patrol-photos.js'),
 
         'private/mobile/dashboard/administrative-card': path.resolve(__dirname, './src/private/mobile/dashboard/administrative-card.js'),
 

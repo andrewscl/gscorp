@@ -19,6 +19,20 @@
     color: #475569;
     min-height: 1.2em;
     }
+
+    .patrol-photos {
+        margin: 0 1rem 6rem;                 // 6rem: deja espacio al footer fijo
+        &__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; h6 { margin: 0; } }
+        &__strip { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+        &__empty { margin: 0; color: #6b7280; font-size: .85rem; }
+    }
+    .photo-thumb {
+        flex: 0 0 auto; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; background: #e5e7eb;
+        img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        &.is-error { outline: 2px solid #ef4444; }
+    }
+    .btn-photo { padding: .4rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: .9rem; }
+
     @include patrol-header();
     @include patrol-progress-panel();
     @include patrol-timeline();
