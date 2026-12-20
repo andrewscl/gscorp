@@ -277,18 +277,6 @@ async function onPhotoPicked(input) {
 }
 
 
-function buildThumb(photo, alt) {
-    const thumb = el('div', 'photo-thumb');
-    const img = document.createElement('img');
-    img.alt = alt;
-    thumb.appendChild(img);
-    fetchPhotoUrl(state.view.externalId, photo.externalId)
-        .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
-        .catch(() => thumb.classList.add('is-error'));
-    return thumb;
-}
-
-
 function buildCheckpointPhotos(p) {
     const row = el('div', 'checkpoint-photos');
     state.photos
@@ -310,6 +298,33 @@ function askPhoto(btn) {
     qs('#photoInput').click();
 }
 
+function buildThumb(photo, label) {
+    const thumb = el('button', 'photo-thumb');
+    thumb.type = 'button';
+    thumb.dataset.action = 'view-photo';
+    thumb.dataset.caption = `${label} · ${fmtTime(photo.takenAt)}`;
+    thumb.setAttribute('aria-label', `Ver: ${label}`);
+
+    const img = document.createElement('img');
+    img.alt = label;
+    thumb.appendChild(img);
+
+    fetchPhotoUrl(state.view.externalId, photo.externalId)
+        .then((url) => { if (!state.ac?.signal.aborted && img.isConnected) img.src = url; })
+        .catch(() => thumb.classList.add('is-error'));
+    return thumb;
+}
+
+function openViewer(thumb) {
+    const src = thumb.querySelector('img')?.src;
+    if (!src) return;                                   // todavía cargando o con error
+    const caption = thumb.dataset.caption;
+    qs('#photoViewerImg').src = src;
+    qs('#photoViewerImg').alt = caption;
+    qs('#photoViewerCaption').textContent = caption;
+    qs('#photoViewer').showModal();
+}
+
 
 (async function init() {
     const root = qs('.patrol-execution');
@@ -324,6 +339,9 @@ function askPhoto(btn) {
 
         const photo = e.target.closest('button[data-action="photo"]');
         if (photo && !state.photoBusy) askPhoto(photo);
+
+        const view = e.target.closest('button[data-action="view-photo"]');
+        if (view) openViewer(view);
     }, { signal });
 
     qs('#backToPanel')?.addEventListener('click', () => navigateTo(PANEL_PATH), { signal });
@@ -331,6 +349,11 @@ function askPhoto(btn) {
     qs('#finishCancel')?.addEventListener('click', () => qs('#finishDialog').close(), { signal });
     qs('#finishConfirm')?.addEventListener('click', onFinish, { signal });
     qs('#photoInput')?.addEventListener('change', (e) => onPhotoPicked(e.target), { signal });
+
+    const viewer = qs('#photoViewer');
+    qs('#photoViewerClose')?.addEventListener('click', () => viewer.close(), { signal });
+    viewer?.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); }, { signal });
+    viewer?.addEventListener('close', () => qs('#photoViewerImg').removeAttribute('src'), { signal });
 
     document.addEventListener('fragment:will-unload', cleanup, { signal, once: true });
     try {
