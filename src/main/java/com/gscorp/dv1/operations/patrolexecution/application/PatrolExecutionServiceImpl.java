@@ -1,6 +1,8 @@
 package com.gscorp.dv1.operations.patrolexecution.application;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -244,49 +246,82 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     }
 
 
-@Transactional
-public PhotoDto addPhoto(SecurityUser su, UUID executionId, PhotoKind kind,
-                         UUID checkpointId, MultipartFile file) {
-    UUID userExternalId = su.getUser().getExternalId();
-    EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
-    PatrolExecution exec = loadOwned(executionId, employee.id());
+    @Transactional
+    public PhotoDto addPhoto(SecurityUser su, UUID executionId, PhotoKind kind,
+                            UUID checkpointId, MultipartFile file) {
+        UUID userExternalId = su.getUser().getExternalId();
+        EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+        PatrolExecution exec = loadOwned(executionId, employee.id());
 
-    if (exec.getStatus() != PatrolExecutionStatus.IN_PROGRESS)
-        throw conflict("La ronda ya fue cerrada.");
+        if (exec.getStatus() != PatrolExecutionStatus.IN_PROGRESS)
+            throw conflict("La ronda ya fue cerrada.");
 
-    CheckpointExecution cp = null;
-    if (kind == PhotoKind.CHECKPOINT) {
-        if (checkpointId == null) throw badRequest("Indica el punto de control.");
-        cp = exec.getCheckpointExecutions().stream()
-                .filter(c -> c.getExternalId().equals(checkpointId))
-                .findFirst()
-                .orElseThrow(() -> notFound("Punto de control no encontrado."));
-        if (patrolExecutionPhotoRepository.countByCheckpointExecutionId(cp.getId()) >= maxPerCheckpoint)
-            throw conflict("Ya alcanzaste el máximo de fotos para este punto.");
-    } else if (checkpointId != null) {
-        throw badRequest("Esta foto no debe indicar un punto de control.");
+        CheckpointExecution cp = null;
+        if (kind == PhotoKind.CHECKPOINT) {
+            if (checkpointId == null) throw badRequest("Indica el punto de control.");
+            cp = exec.getCheckpointExecutions().stream()
+                    .filter(c -> c.getExternalId().equals(checkpointId))
+                    .findFirst()
+                    .orElseThrow(() -> notFound("Punto de control no encontrado."));
+            if (patrolExecutionPhotoRepository.countByCheckpointExecutionId(cp.getId()) >= maxPerCheckpoint)
+                throw conflict("Ya alcanzaste el máximo de fotos para este punto.");
+        } else if (checkpointId != null) {
+            throw badRequest("Esta foto no debe indicar un punto de control.");
+        }
+
+        if (patrolExecutionPhotoRepository.countByPatrolExecutionId(exec.getId()) >= maxPerRound)
+            throw conflict("Ya alcanzaste el máximo de fotos de la ronda.");
+
+        var stored = privateImageStorage.store(file, "executions/" + exec.getExternalId());
+        try {
+            PatrolExecutionPhoto photo = patrolExecutionPhotoRepository.saveAndFlush(PatrolExecutionPhoto.builder()
+                    .patrolExecution(exec)
+                    .checkpointExecution(cp)
+                    .kind(kind)
+                    .storageKey(stored.key())
+                    .contentType(stored.contentType())
+                    .sizeBytes(stored.size())
+                    .takenAt(OffsetDateTime.now())
+                    .build());
+            return new PhotoDto(photo.getExternalId(), kind.name(), checkpointId, photo.getTakenAt());
+        } catch (RuntimeException e) {
+            privateImageStorage.delete(stored.key());          // no dejar archivos huérfanos
+            throw e;
+        }
     }
 
-    if (patrolExecutionPhotoRepository.countByPatrolExecutionId(exec.getId()) >= maxPerRound)
-        throw conflict("Ya alcanzaste el máximo de fotos de la ronda.");
 
-    var stored = privateImageStorage.store(file, "executions/" + exec.getExternalId());
-    try {
-        PatrolExecutionPhoto photo = patrolExecutionPhotoRepository.saveAndFlush(PatrolExecutionPhoto.builder()
-                .patrolExecution(exec)
-                .checkpointExecution(cp)
-                .kind(kind)
-                .storageKey(stored.key())
-                .contentType(stored.contentType())
-                .sizeBytes(stored.size())
-                .takenAt(OffsetDateTime.now())
-                .build());
-        return new PhotoDto(photo.getExternalId(), kind.name(), checkpointId, photo.getTakenAt());
-    } catch (RuntimeException e) {
-        privateImageStorage.delete(stored.key());          // no dejar archivos huérfanos
-        throw e;
+    @Override
+    @Transactional(readOnly = true)
+    public List<PhotoDto> listPhotos(SecurityUser su, UUID executionId) {
+        UUID userExternalId = su.getUser().getExternalId();
+        EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+        PatrolExecution exec = loadOwned(executionId, employee.id());
+        return patrolExecutionPhotoRepository.findByPatrolExecutionIdOrderByTakenAtAsc(exec.getId()).stream()
+                .map(p -> new PhotoDto(
+                        p.getExternalId(),
+                        p.getKind().name(),
+                        p.getCheckpointExecution() != null ? p.getCheckpointExecution().getExternalId() : null,
+                        p.getTakenAt()))
+                .toList();
     }
-}
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public PhotoFile getPhotoFile(SecurityUser su, UUID executionId, UUID photoId) {
+        UUID userExternalId = su.getUser().getExternalId();
+        EmployeeSelectDto employee = employeeService.findEmployeeByUserExternalId(userExternalId);
+        PatrolExecution exec = loadOwned(executionId, employee.id());
+        PatrolExecutionPhoto photo = patrolExecutionPhotoRepository
+                .findByExternalIdAndPatrolExecutionId(photoId, exec.getId())
+                .orElseThrow(() -> notFound("Foto no encontrada."));
+        Path path = privateImageStorage.resolve(photo.getStorageKey());
+        if (!Files.isRegularFile(path)) throw notFound("Archivo no disponible.");
+        return new PhotoFile(path, photo.getContentType());
+    }
+
+
 
 
 

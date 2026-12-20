@@ -1,7 +1,11 @@
 package com.gscorp.dv1.operations.patrolexecution.web;
 
+import java.util.List;
 import java.util.UUID;
 
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrolexecution.application.PatrolExecutionService;
+import com.gscorp.dv1.operations.patrolexecution.application.PhotoFile;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.PhotoKind;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.FinishPatrolRequest;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.in.MarkCheckpointRequest;
@@ -89,6 +94,25 @@ public class PatrolExecutionRestController {
             @RequestParam("photo") MultipartFile photo) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(patrolExecutionService.addPhoto(securityUser, executionId, kind, checkpointId, photo));
+    }
+
+
+    @GetMapping("/{executionId}/photos")
+    public List<PhotoDto> listPhotos(@AuthenticationPrincipal SecurityUser su,
+                                    @PathVariable UUID executionId) {
+        return patrolExecutionService.listPhotos(su, executionId);
+    }
+
+    @GetMapping("/{executionId}/photos/{photoId}")
+    public ResponseEntity<Resource> getPhoto(@AuthenticationPrincipal SecurityUser su,
+                                            @PathVariable UUID executionId,
+                                            @PathVariable UUID photoId) {
+        PhotoFile f = patrolExecutionService.getPhotoFile(su, executionId, photoId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(f.contentType()))
+                .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new FileSystemResource(f.path()));
     }
 
 

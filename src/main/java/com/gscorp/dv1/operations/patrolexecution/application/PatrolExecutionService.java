@@ -3,6 +3,7 @@ package com.gscorp.dv1.operations.patrolexecution.application;
 import java.util.UUID;
 
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
 
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.PhotoKind;
@@ -34,5 +35,9 @@ public interface PatrolExecutionService {
                         PhotoKind kind,
                         UUID checkpointId,
                         MultipartFile file);
+
+    List<PhotoDto> listPhotos(SecurityUser su, UUID executionId);
+
+    PhotoFile getPhotoFile(SecurityUser su, UUID executionId, UUID photoId);
 
 }
