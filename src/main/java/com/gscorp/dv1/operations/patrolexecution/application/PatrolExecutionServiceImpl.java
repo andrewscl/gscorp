@@ -91,8 +91,8 @@ public class PatrolExecutionServiceImpl implements PatrolExecutionService{
     @Value("${patrols.start-early-minutes}")        private long earlyMinutes;
     @Value("${patrols.max-duration-hours}")         private long maxHours;
     @Value("${patrols.checkpoint-distance-meters}") private double checkpointDistance;
-    @Value("${patrols.max-photos-per-checkpoint}") private int maxPerCheckpoint;
-    @Value("${patrols.max-photos-per-round}") private int maxPerRound;
+    @Value("${patrols.photos.max-per-checkpoint}") private int maxPerCheckpoint;
+    @Value("${patrols.photos.max-per-round}") private int maxPerRound;
 
     private static final long AGENDA_HOURS_AHEAD = 12;
 
