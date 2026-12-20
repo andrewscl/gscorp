@@ -132,12 +132,15 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
         JOIN pp.patrol p
         WHERE p.site.id = :siteId
         AND p.active = true
+        AND EXISTS (SELECT 1 FROM PatrolCheckpoint cp
+                    WHERE cp.patrol = p AND cp.active = true)
         AND pp.startTs BETWEEN :from AND :to
         ORDER BY pp.startTs
         """)
     List<AgendaRow> findAgenda(@Param("siteId") Long siteId,
                             @Param("from") OffsetDateTime from,
                             @Param("to") OffsetDateTime to);
+
 
     @Query("""
         SELECT pp FROM PatrolPlanned pp
