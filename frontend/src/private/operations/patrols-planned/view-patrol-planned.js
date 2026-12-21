@@ -179,6 +179,14 @@ function renderTimeline(points = []) {
         if (meta.length) body.appendChild(el('p', 'pp-item__meta', meta.join(' · ')));
         if (p.description) body.appendChild(el('p', 'pp-item__note', p.description));
 
+        const shots = current.photos.filter(
+            (ph) => ph.kind === 'CHECKPOINT' && ph.checkpointOrder === p.order
+        );
+        if (shots.length) {
+            const strip = el('div', 'pp-item__photos');
+            shots.forEach((ph) => strip.appendChild(thumb(ph)));
+            body.appendChild(strip);
+        }
         item.appendChild(body);
         box.appendChild(item);
     });

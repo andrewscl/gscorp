@@ -501,4 +501,13 @@ p {
   color: #fff;
   font-size: 1.5rem;
   cursor: pointer;
+}
+.private-layout .main-content .content .view-patrol-planned .pp-item__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.private-layout .main-content .content .view-patrol-planned .pp-item__photos .pp-photo {
+  width: 4rem;
 }/*# sourceMappingURL=view-patrol-planned.css.map */
