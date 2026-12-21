@@ -52,6 +52,13 @@
                 }
                 .pp-empty { margin: 0; color: #6b7280; font-size: .9rem; }
 
+                .footer-actions {
+                    @include footer();
+                }
+                .alert-container {
+                    @include alert-container();
+                }
+
             }
 
         }
