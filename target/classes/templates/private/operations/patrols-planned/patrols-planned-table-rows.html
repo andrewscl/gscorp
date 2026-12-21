@@ -1,21 +1,16 @@
 <tbody th:fragment="rows">
 
-    <tr th:each="p : ${patrolsPlanned}" th:data-id="${p.externalId}">
+    <tr th:each="p : ${patrolsPlanned}"
+        th:data-id="${p.externalId}"
+        th:data-path="@{/private/patrols-planned/view/{externalId}(externalId=${p.externalId})}"
+        class="is-clickable" tabindex="0">
         <td th:text="${p.plannedDate}"></td>
         <td th:text="${p.startTime}"></td>
         <td th:text="${p.siteName}"></td>
-        <td class="actions">
-
-            <button type="button" class="btn btn-view"
-                th:attr="data-path=@{/private/patrols-planned/view/{externalId}(externalId=${p.externalId})}">
-            Ver
-            </button>
-
-        </td>
     </tr>
 
     <tr th:if="${#lists.isEmpty(patrolsPlanned)}">
-          <td colspan="7" class="empty">No se encontraron registros para el rango seleccionado.</td>
+          <td colspan="3" class="empty">No se encontraron registros para el rango seleccionado.</td>
     </tr>
 
 </tbody>
