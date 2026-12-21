@@ -13,6 +13,13 @@
                 }
 
                 .pp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+                .pp-head__title { margin: 0; font-size: 1.125rem; font-weight: 600; color: #202124; }
+                .pp-head__sub   { margin: 0.25rem 0 0; font-size: 0.875rem; font-weight: 400; color: #5f6368; }
+
+                .pp-metric__label { display: block; font-size: 0.75rem; font-weight: 400; color: #5f6368; }
+                .pp-metric__value { margin-top: 0.125rem; font-size: 1rem; font-weight: 600; color: #202124; }
+
+                .pp-who__name { font-size: 0.875rem; font-weight: 600; }
 
                 .pp-badge {
                     padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
