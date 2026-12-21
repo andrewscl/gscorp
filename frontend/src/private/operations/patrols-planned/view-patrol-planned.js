@@ -75,7 +75,7 @@ function renderTimeline(points = []) {
 }
 
 async function startMap(d) {
-    const m = await createPatrolMap('map', googleMapsConfig.apiKey);
+    const m = await createPatrolMap('map', googleMapsConfig.apiKey, { readOnly: true });
     if (!qs('#map')) { m.destroy(); return; }          // el usuario ya salió de la pantalla
     state.map = m;
 

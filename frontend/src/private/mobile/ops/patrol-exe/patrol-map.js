@@ -7,7 +7,7 @@ const COLOR = {
     pending: { bg: '#9AA0A6', border: '#5F6368' },   // por delante
 };
 
-export async function createPatrolMap(containerId, apiKey) {
+export async function createPatrolMap(containerId, apiKey, { readOnly = false} ) {
     await loadGoogleMapsAPI(apiKey);
     const map = await initMap(containerId, { mapTypeId: 'hybrid', zoom: 17 });
     const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary('marker');
@@ -22,14 +22,17 @@ export async function createPatrolMap(containerId, apiKey) {
         markers = [];
 
         const ordered = [...points].sort((a, b) => a.order - b.order);
-        const nextId = ordered.find(p => !p.arrivalTime)?.checkpointExternalId;
+        const nextId = readOnly
+            ? undefined
+            : ordered.find(p => !p.arrivalTime)?.checkpointExternalId
         const path = [];
         const bounds = new google.maps.LatLngBounds();
 
         for (const p of ordered) {
             const position = { lat: Number(p.latitude), lng: Number(p.longitude) };
             const kind = p.arrivalTime ? 'marked'
-                       : p.checkpointExternalId === nextId ? 'next' : 'pending';
+                    : (!readOnly && p.checkpointExternalId === nextId) ? 'next'
+                    : 'pending';
             const pin = new PinElement({
                 glyph: String(p.order),
                 background: COLOR[kind].bg,
