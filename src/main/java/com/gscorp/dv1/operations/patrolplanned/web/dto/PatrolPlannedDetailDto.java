@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import com.gscorp.dv1.enums.RoundState;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedCheckpointDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedPhotoDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 
 public record PatrolPlannedDetailDto(
@@ -22,13 +23,15 @@ public record PatrolPlannedDetailDto(
         LocalTime startTime,
         RoundState state,
         ExecutionInfo execution,
-        List<PlannedCheckpointDto> checkpoints)
+        List<PlannedCheckpointDto> checkpoints,
+        List<PlannedPhotoDto> photos
+)
 {
         public record ExecutionInfo(UUID externalId, OffsetDateTime startedAt, OffsetDateTime endedAt,
                                 String performedBy, String performerPhotoUrl) {}
 
         public static PatrolPlannedDetailDto fromProjection(
-        PatrolPlannedDetailProjection p, RoundState state, ExecutionInfo execution, List<PlannedCheckpointDto> points) {
+        PatrolPlannedDetailProjection p, RoundState state, ExecutionInfo execution, List<PlannedCheckpointDto> points, List<PlannedPhotoDto> photos) {
         ZoneId zone = PatrolPlannedDto.zoneOf(p.getSiteTimeZone());
         return new PatrolPlannedDetailDto(
                 p.getExternalId(),
@@ -40,6 +43,7 @@ public record PatrolPlannedDetailDto(
                 p.getStartTs().atZoneSameInstant(zone).toLocalTime(),
                 state,
                 execution,
-                points);
+                points,
+                photos);
         }
 }

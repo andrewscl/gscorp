@@ -1,6 +1,8 @@
 package com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -16,4 +18,12 @@ public interface PatrolExecutionPhotoRepository extends JpaRepository<PatrolExec
     Optional<PatrolExecutionPhoto> findByExternalIdAndPatrolExecutionId(UUID externalId, Long patrolExecutionId);
 
     List<PatrolExecutionPhoto> findByPatrolExecutionIdOrderByTakenAtAsc(Long patrolExecutionId);
+
+    @Query("""
+        select ph from PatrolExecutionPhoto ph
+        left join fetch ph.checkpointExecution
+        where ph.patrolExecution.id = :executionId
+        order by ph.takenAt asc
+    """)
+    List<PatrolExecutionPhoto> findForReview(@Param("executionId") Long executionId);
 }

@@ -3,6 +3,7 @@ package com.gscorp.dv1.operations.patrolplanned.application;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,23 +21,28 @@ import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpo
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleRepository;
+import com.gscorp.dv1.operations.patrolexecution.application.PhotoFile;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhoto;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhotoRepository;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
-import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedCheckpointDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedPhotoDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
-import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDetailDto;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
+import com.gscorp.dv1.shared.PrivateImageStorage;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
 
 import jakarta.persistence.EntityNotFoundException;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -57,9 +63,11 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
 
     @Value("${patrols.start-early-minutes}") private long startEarlyMinutes;
     @Value("${patrols.tolerance-minutes}")   private long toleranceMinutes;
+    @Qualifier("patrolImageStorage") private final PrivateImageStorage patrolImageStorage;
 
     private static final String SYSTEM_USER = "SYSTEM_PROCESS";
 
+    private final PatrolExecutionPhotoRepository photoRepository;
     private final PatrolScheduleRepository patrolScheduleRepository;
     private final PatrolPlannedRepository patrolPlannedRepository;
     private final PatrolRepository patrolRepository;
@@ -198,8 +206,35 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                 .map(c -> PlannedCheckpointDto.of(c, byCheckpoint.get(c.getId())))
                 .toList();
 
-        return PatrolPlannedDetailDto.fromProjection(p, state, toInfo(exec), points);
+        List<PlannedPhotoDto> photos = exec == null ? List.of()
+                : photoRepository.findForReview(exec.getId()).stream()
+                                 .map(PlannedPhotoDto::of)
+                                 .toList();
+
+        return PatrolPlannedDetailDto.fromProjection(p, state, toInfo(exec), points, photos);
     }
+
+
+    @Transactional(readOnly = true)
+    public PhotoFile getPhotoFileForReview(UUID plannedExternalId, UUID photoExternalId) {
+        var scope = userScopeService.getProjectScope();
+        patrolPlannedRepository
+                .findDetailInScope(plannedExternalId, scope.ignoreFilter(), scope.projectIds())
+                .orElseThrow(() -> new EntityNotFoundException("Ronda no encontrada"));   // fuera de scope = 404
+
+        PatrolExecution exec = PatrolRoundRules
+                .pick(patrolExecutionRepository.findByPlannedExternalId(plannedExternalId))
+                .orElseThrow(() -> new EntityNotFoundException("La ronda no tiene ejecución"));
+
+        PatrolExecutionPhoto ph = photoRepository
+                .findByExternalIdAndPatrolExecutionId(photoExternalId, exec.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Foto no encontrada"));
+
+        Path path = patrolImageStorage.resolve(ph.getStorageKey());
+        if (!Files.exists(path)) throw new EntityNotFoundException("Archivo no encontrado");
+        return new PhotoFile(path, ph.getContentType());
+    }
+
 
 
     private static PatrolPlannedDetailDto.ExecutionInfo toInfo(PatrolExecution e) {
