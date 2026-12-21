@@ -3,11 +3,13 @@ package com.gscorp.dv1.operations.patrolplanned.web.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
-import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
+import com.gscorp.dv1.enums.RoundState;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedCheckpointDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 
 public record PatrolPlannedDetailDto(
@@ -18,10 +20,15 @@ public record PatrolPlannedDetailDto(
         BigDecimal siteLon,
         LocalDate plannedDate,
         LocalTime startTime,
-        List<CheckpointRowDto> checkpoints)
+        RoundState state,
+        ExecutionInfo execution,
+        List<PlannedCheckpointDto> checkpoints)
 {
-        public static PatrolPlannedDetailDto fromProjection(PatrolPlannedDetailProjection p,
-                                                        List<CheckpointRowDto> points) {
+        public record ExecutionInfo(UUID externalId, OffsetDateTime startedAt, OffsetDateTime endedAt,
+                                String performedBy, String performerPhotoUrl) {}
+
+        public static PatrolPlannedDetailDto fromProjection(
+        PatrolPlannedDetailProjection p, RoundState state, ExecutionInfo execution, List<PlannedCheckpointDto> points) {
         ZoneId zone = PatrolPlannedDto.zoneOf(p.getSiteTimeZone());
         return new PatrolPlannedDetailDto(
                 p.getExternalId(),
@@ -31,6 +38,8 @@ public record PatrolPlannedDetailDto(
                 p.getSiteLon(),
                 p.getPlannedDate(),
                 p.getStartTs().atZoneSameInstant(zone).toLocalTime(),
+                state,
+                execution,
                 points);
         }
 }

@@ -80,4 +80,11 @@ public interface PatrolExecutionRepository
     boolean existsByPatrolPlannedIdAndStatusIn(Long patrolPlannedId,
                                            Collection<PatrolExecutionStatus> statuses);
 
+    @Query("""
+        select e from PatrolExecution e
+        join fetch e.employee
+        where e.patrolPlanned.externalId = :plannedExternalId
+    """)
+    List<PatrolExecution> findByPlannedExternalId(@Param("plannedExternalId") UUID plannedExternalId);
+
 }

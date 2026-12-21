@@ -15,4 +15,5 @@ public interface PatrolPlannedDetailProjection {
     BigDecimal getSiteLon();
     LocalDate getPlannedDate();
     OffsetDateTime getStartTs();
+    OffsetDateTime getCancelledAt();
 }

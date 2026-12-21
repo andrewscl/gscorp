@@ -3,11 +3,14 @@ package com.gscorp.dv1.operations.patrolplanned.application;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;      
 import com.gscorp.dv1.components.SiteZoneResolver;
+import com.gscorp.dv1.enums.RoundState;
+import com.gscorp.dv1.hr.employees.infrastructure.Employee;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -17,7 +20,12 @@ import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpo
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleRepository;
+import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionRepository;
 import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.PlannedCheckpointDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
@@ -35,14 +43,20 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j 
 @Service
 @RequiredArgsConstructor
 public class PatrolPlannedServiceImpl implements PatrolPlannedService {
+
+    @Value("${patrols.start-early-minutes}") private long startEarlyMinutes;
+    @Value("${patrols.tolerance-minutes}")   private long toleranceMinutes;
 
     private static final String SYSTEM_USER = "SYSTEM_PROCESS";
 
@@ -53,6 +67,7 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     private final SiteZoneResolver siteZoneResolver;
     private final UserScopeService userScopeService;
     private final PatrolCheckpointRepository patrolCheckpointRepository;
+    private final PatrolExecutionRepository patrolExecutionRepository;
 
     @Override 
     @Transactional
@@ -160,19 +175,41 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     @Override
     @Transactional(readOnly = true)
     public PatrolPlannedDetailDto getDetail(UUID externalId) {
-        ProjectScope scope = userScopeService.getProjectScope();
-        PatrolPlannedDetailProjection p = patrolPlannedRepository
+        var scope = userScopeService.getProjectScope();
+        var p = patrolPlannedRepository
                 .findDetailInScope(externalId, scope.ignoreFilter(), scope.projectIds())
-                .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned no encontrada"));
+                .orElseThrow(() -> new EntityNotFoundException("Ronda no encontrada"));
 
-        List<CheckpointRowDto> points = patrolCheckpointRepository.findActiveOrdered(p.getPatrolId())
-                .stream()
-                .map(c -> new CheckpointRowDto(
-                        c.getExternalId(), c.getCheckpointOrder(), c.getName(), c.getDescription(),
-                        c.getLatitude(), c.getLongitude(), null, null, null, null))
+        PatrolExecution exec = PatrolRoundRules
+                .pick(patrolExecutionRepository.findByPlannedExternalId(externalId))
+                .orElse(null);
+
+        RoundState state = PatrolRoundRules.stateOf(
+                p.getStartTs(), p.getCancelledAt() != null,
+                exec == null ? null : exec.getStatus(),
+                OffsetDateTime.now(), startEarlyMinutes, toleranceMinutes);
+
+        Map<Long, CheckpointExecution> byCheckpoint = exec == null ? Map.of()
+                : exec.getCheckpointExecutions().stream()
+                    .collect(Collectors.toMap(ce -> ce.getCheckpoint().getId(), Function.identity()));
+
+        List<PlannedCheckpointDto> points = patrolCheckpointRepository
+                .findActiveOrdered(p.getPatrolId()).stream()
+                .map(c -> PlannedCheckpointDto.of(c, byCheckpoint.get(c.getId())))
                 .toList();
 
-        return PatrolPlannedDetailDto.fromProjection(p, points);
+        return PatrolPlannedDetailDto.fromProjection(p, state, toInfo(exec), points);
+    }
+
+
+    private static PatrolPlannedDetailDto.ExecutionInfo toInfo(PatrolExecution e) {
+        if (e == null) return null;
+        Employee emp = e.getEmployee();
+        String name = Stream.of(emp.getName(), emp.getFatherSurname())
+                .filter(s -> s != null && !s.isBlank())
+                .collect(Collectors.joining(" "));
+        return new PatrolPlannedDetailDto.ExecutionInfo(
+                e.getExternalId(), e.getStartTime(), e.getEndTime(), name, emp.getPhotoUrl());
     }
 
 }

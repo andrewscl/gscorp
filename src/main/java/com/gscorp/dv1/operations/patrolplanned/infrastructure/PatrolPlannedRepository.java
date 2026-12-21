@@ -168,7 +168,8 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
             s.lat         AS siteLat,
             s.lon         AS siteLon,
             pp.plannedDate AS plannedDate,
-            pp.startTs    AS startTs
+            pp.startTs    AS startTs,
+            pp.cancelledAt AS cancelledAt
         FROM PatrolPlanned pp
         JOIN pp.patrol pa
         JOIN pa.site s
