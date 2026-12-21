@@ -43,4 +43,8 @@ public record PatrolPlannedDto (
             projection.getSiteExternalId()
         );
     }
+
+    static ZoneId zoneOf(String timeZone) {
+        return ZoneId.of(timeZone);
+    }
 }

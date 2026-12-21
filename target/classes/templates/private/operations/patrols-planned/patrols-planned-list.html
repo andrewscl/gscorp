@@ -1,14 +1,14 @@
 <div th:replace="~{shared/fragments/table-component :: smart-table(
     title='Rondas planificadas',
     count=${count},
-    filters=~{::#patrolsFilters},
-    actions=~{::#patrolsActions},
+    filters=~{::#patrolPlannedFilters},
+    actions=~{::#patrolsPlannedActions},
     thead=~{::#patrolsHeader},
     tbody=~{private/operations/patrols-planned/patrols-planned-table-rows :: rows},
     customClass='patrols-planned-table'
 )}">
 
-    <th:block id="patrolsFilters">
+    <th:block id="patrolPlannedFilters">
         <div class="filter-item">
             <span class="filter-label">Sitio</span>
             <select id="filter-patrol-sites" class="filter-input" name="patrolsSites" required>
@@ -18,6 +18,16 @@
                         th:text="${ps.displayName}"></option>
             </select>
         </div>
+        <label class="filter-item">
+            <span class="filter-label">Desde</span>
+            <input id="filter-from" class="filter-input" type="date" name="from"
+                th:value="${from != null ? #temporals.format(from, 'yyyy-MM-dd') : (fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : '')}" />
+        </label>
+        <label class="filter-item">
+            <span class="filter-label">Hasta</span>
+            <input id="filter-to" class="filter-input" type="date" name="to"
+                th:value="${to != null ? #temporals.format(to, 'yyyy-MM-dd') : (toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : '')}" />
+        </label>
         <div class="filter-item">
             <span class="filter-label">Busqueda</span>
             <input id="filter-q" class="filter-input" type="text"
@@ -30,8 +40,8 @@
         </div>
     </th:block>
 
-    <th:block id="patrolsActions">
-        <button class="btn btn-primary" id="addUserBtn"
+    <th:block id="patrolsPlannedActions">
+        <button class="btn btn-primary" id="addPatrolPlannedBtn"
             th:if="${#authorization.expression('hasRole(''ANALYST'') or hasRole(''ADMINISTRATOR'')')}">
         Crear Patrullaje
         </button>

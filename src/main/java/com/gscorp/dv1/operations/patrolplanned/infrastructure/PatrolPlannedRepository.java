@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
 
@@ -155,5 +156,29 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
         WHERE pp.externalId = :externalId
         """)
     Optional<PatrolPlanned> findByExternalIdWithPatrolAndSite(@Param("externalId") UUID externalId);
+
+
+    @Query("""
+        SELECT
+            pp.externalId AS externalId,
+            pa.id         AS patrolId,
+            pa.name       AS patrolName,
+            s.name        AS siteName,
+            s.timeZone    AS siteTimeZone,
+            s.lat         AS siteLat,
+            s.lon         AS siteLon,
+            pp.plannedDate AS plannedDate,
+            pp.startTs    AS startTs
+        FROM PatrolPlanned pp
+        JOIN pp.patrol pa
+        JOIN pa.site s
+        JOIN s.project pr
+        WHERE pp.externalId = :externalId
+        AND (:ignoreProjectFilter = true OR pr.id IN :projectIds)
+    """)
+    Optional<PatrolPlannedDetailProjection> findDetailInScope(
+            @Param("externalId") UUID externalId,
+            @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds);
 
 }

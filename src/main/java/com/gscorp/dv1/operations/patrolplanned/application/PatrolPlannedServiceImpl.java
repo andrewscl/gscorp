@@ -13,12 +13,16 @@ import com.gscorp.dv1.operations.patrol.infrastructure.patrols.PatrolRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import com.gscorp.dv1.operations.patrol.infrastructure.checkpoints.PatrolCheckpointRepository;
 import com.gscorp.dv1.operations.patrol.infrastructure.patrols.Patrol;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolSchedule;
 import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleRepository;
+import com.gscorp.dv1.operations.patrolexecution.web.dto.out.CheckpointRowDto;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlannedRepository;
+import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
+import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDetailDto;
 import com.gscorp.dv1.operations.patrolplanned.web.dto.PatrolPlannedDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
@@ -48,6 +52,7 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     private final PlatformTransactionManager txManager;
     private final SiteZoneResolver siteZoneResolver;
     private final UserScopeService userScopeService;
+    private final PatrolCheckpointRepository patrolCheckpointRepository;
 
     @Override 
     @Transactional
@@ -137,7 +142,6 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                                         to,
                                         pageable
                                     );
-
         return projections.map(pp -> PatrolPlannedDto.fromProjection(pp));
     }
 
@@ -151,6 +155,24 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                                                                     scope.projectIds())
                         .map(PatrolPlannedDto::fromProjection)
                         .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned not found for externalId: " + externalId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PatrolPlannedDetailDto getDetail(UUID externalId) {
+        ProjectScope scope = userScopeService.getProjectScope();
+        PatrolPlannedDetailProjection p = patrolPlannedRepository
+                .findDetailInScope(externalId, scope.ignoreFilter(), scope.projectIds())
+                .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned no encontrada"));
+
+        List<CheckpointRowDto> points = patrolCheckpointRepository.findActiveOrdered(p.getPatrolId())
+                .stream()
+                .map(c -> new CheckpointRowDto(
+                        c.getExternalId(), c.getCheckpointOrder(), c.getName(), c.getDescription(),
+                        c.getLatitude(), c.getLongitude(), null, null, null, null))
+                .toList();
+
+        return PatrolPlannedDetailDto.fromProjection(p, points);
     }
 
 }
