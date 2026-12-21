@@ -21,9 +21,20 @@
       <aside>
         <h6 class="pp-label">Recorrido</h6>
         <div class="pp-map" id="map"></div>
+        <section class="pp-photos" id="ppRoundPhotos" hidden>
+            <h6 class="pp-label">Fotos de la ronda</h6>
+            <div class="pp-photos__grid" id="ppRoundPhotoGrid"></div>
+        </section>
+
       </aside>
     </div>
   </div>
+
+  <dialog class="pp-viewer" id="ppViewer">
+      <button type="button" class="pp-viewer__close" data-action="close-viewer" aria-label="Cerrar">✕</button>
+      <img id="ppViewerImg" alt="">
+      <p id="ppViewerCaption"></p>
+  </dialog>
 
   <div th:replace="~{shared/fragments/form-alerts :: form-alerts}"></div>
 

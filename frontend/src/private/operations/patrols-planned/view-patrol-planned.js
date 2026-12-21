@@ -31,13 +31,82 @@ const fmtDate = (iso) => {
 };
 const fmtHour = (t) => (t ? String(t).slice(0, 5) : '—');
 
+
+// Estado de la pantalla: id de la ronda, puntos y fotos recibidos del servidor
+const current = { id: null, points: [], photos: [] };
+const photoUrls = new Map();   // photoId -> blob URL (cache)
+
+async function photoUrl(photoId) {
+    if (photoUrls.has(photoId)) return photoUrls.get(photoId);
+    const res = await fetchWithAuth(`/api/patrols-planned/${current.id}/photos/${photoId}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const url = URL.createObjectURL(await res.blob());
+    photoUrls.set(photoId, url);
+    return url;
+}
+
+function revokePhotoUrls() {
+    photoUrls.forEach((u) => URL.revokeObjectURL(u));
+    photoUrls.clear();
+}
+
+function captionOf(ph) {
+    const hour = fmtTime(ph.takenAt);
+    if (ph.kind === 'CHECKPOINT') {
+        const pt = current.points.find((p) => p.order === ph.checkpointOrder);
+        return `Punto ${ph.checkpointOrder}${pt ? ` · ${pt.name}` : ''} · ${hour}`;
+    }
+    if (ph.kind === 'INCIDENT') return `Incidente · ${hour}`;
+    return `Foto de la ronda · ${hour}`;
+}
+
+function thumb(ph) {
+    const caption = captionOf(ph);
+    const btn = el('button', 'pp-photo');
+    btn.type = 'button';
+    btn.dataset.photo = ph.externalId;
+    btn.dataset.caption = caption;
+    btn.setAttribute('aria-label', `Ver foto: ${caption}`);
+    photoUrl(ph.externalId)
+        .then((u) => {
+            const img = document.createElement('img');
+            img.src = u;
+            img.alt = '';
+            img.loading = 'lazy';
+            btn.appendChild(img);
+        })
+        .catch(() => btn.classList.add('is-error'));
+    return btn;
+}
+
+function renderRoundPhotos() {
+    const list = current.photos.filter((ph) => ph.kind !== 'CHECKPOINT');
+    qs('#ppRoundPhotos').hidden = list.length === 0;
+    qs('#ppRoundPhotoGrid').replaceChildren(...list.map(thumb));
+}
+
+async function openViewer(btn) {
+    try {
+        qs('#ppViewerImg').src = await photoUrl(btn.dataset.photo);
+    } catch {
+        return;   // la miniatura ya muestra el error
+    }
+    qs('#ppViewerImg').alt = btn.dataset.caption;
+    qs('#ppViewerCaption').textContent = btn.dataset.caption;
+    qs('#ppViewer').showModal();
+}
+
 async function loadDetail() {
     const id = qs('#patrolPlannedExternalId').value;
     const r = await fetchWithAuth(`/api/patrols-planned/${id}`, {
         headers: { Accept: 'application/json' },
     });
     if (!r.ok) throw new Error(`No se pudo cargar la ronda (HTTP ${r.status})`);
-    return r.json();
+    const d = await r.json();
+    current.id = id;
+    current.points = d.checkpoints ?? [];
+    current.photos = d.photos ?? [];
+    return d;
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -82,6 +151,8 @@ function renderSummary(d) {
     const points = d.checkpoints ?? [];
     const marked = points.filter((p) => p.arrivalTime).length;
     box.appendChild(metric('Puntos marcados', `${marked} / ${points.length}`));
+
+    box.appendChild(metric('Fotos', String(d.photos?.length ?? 0)));
 }
 
 function renderTimeline(points = []) {
@@ -129,6 +200,8 @@ async function startMap(d) {
 function cleanup() {
     state.map?.destroy();
     state.map = null;
+    revokePhotoUrls();
+    qs('#ppViewer')?.close();
 }
 
 function avatar(name, url) {
@@ -162,12 +235,23 @@ function metric(label, content) {
     qs('.btn-secondary')?.addEventListener('click', () => navigateTo('/private/patrols-planned/list'));
     document.addEventListener('fragment:will-unload', cleanup, { once: true });
 
+    const root = qs('.view-patrol-planned');
+    root.addEventListener('click', (e) => {
+        const t = e.target.closest('.pp-photo');
+        if (t && !t.classList.contains('is-error')) openViewer(t);
+        if (e.target.closest('[data-action="close-viewer"]')) qs('#ppViewer').close();
+    });
+    qs('#ppViewer').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.close();   // clic en el fondo
+    });
+
     try {
         const detail = await loadDetail();
         if (!qs('#ppTitle')) return;                    // pantalla ya cerrada
         renderHeader(detail);
         renderSummary(detail);
         renderTimeline(detail.checkpoints);
+        renderRoundPhotos();
         await startMap(detail);
     } catch (e) {
         console.error('[view-patrol-planned]', e);
