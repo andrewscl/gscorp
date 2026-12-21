@@ -524,32 +524,4 @@ p {
   .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(6) {
     width: 35%;
   }
-}/*# sourceMappingURL=hr-document-types-list.css.map */ivate-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(4) {
-  width: 20%;
-}
-@media (max-width: 768px) {
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(1),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(3),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(4),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(5) {
-    display: none;
-  }
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(2) {
-    width: 65%;
-  }
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table thead tr th:nth-child(6) {
-    width: 35%;
-  }
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(1),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(3),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(4),
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(5) {
-    display: none;
-  }
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(2) {
-    width: 65%;
-  }
-  .private-layout .main-content .content .hs-table.hr-document-types-list .hs-table-container .table tbody tr td:nth-child(6) {
-    width: 35%;
-  }
 }/*# sourceMappingURL=hr-document-types-list.css.map */

@@ -7,14 +7,51 @@
         .content {
 
             .view-patrol-planned {
-                @include dual-panel-card( $ratio-left: 4, $ratio-right: 6);
-                .alert-container {
-                    @include alert-container();
+
+                .pp-card {
+                    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem;
                 }
 
-                .footer-actions {
-                    @include footer();
+                .pp-head {
+                    &__title { margin: 0; font-size: 1.1rem; font-weight: 600; color: #111827; }
+                    &__sub { margin: .25rem 0 0; font-size: .9rem; color: #6b7280; text-transform: capitalize; }
                 }
+
+                .pp-summary {
+                    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                    gap: .75rem; margin: 1rem 0 1.25rem;
+                }
+                .pp-metric {
+                    background: #f3f4f6; border-radius: 8px; padding: .65rem .8rem;
+                    small { display: block; font-size: .75rem; color: #6b7280; }
+                    strong { font-weight: 600; color: #111827; }
+                }
+
+                .pp-grid {
+                    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25rem;
+                    @media (max-width: 768px) { grid-template-columns: minmax(0, 1fr); }
+                }
+                .pp-label { margin: 0 0 .5rem; font-size: .8rem; font-weight: 600; color: #6b7280; }
+
+                .pp-map { height: 320px; border-radius: 12px; overflow: hidden; background: #e5e7eb; }
+
+                .pp-item {
+                    display: flex; gap: .65rem; padding: .7rem 0; border-top: 1px solid #e5e7eb;
+                    &__dot {
+                        flex: none; width: 24px; height: 24px; border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center;
+                        font-size: .75rem; font-weight: 600; background: #f3f4f6; color: #6b7280;
+                    }
+                    &.is-done &__dot { background: #dcfce7; color: #166534; }
+                    &__body { flex: 1; min-width: 0; }
+                    &__head { display: flex; justify-content: space-between; gap: .5rem; }
+                    &__name { font-weight: 600; font-size: .9rem; }
+                    &__time { font-size: .85rem; }
+                    &__meta { margin: .15rem 0 0; font-size: .75rem; color: #6b7280; }
+                    &__note { margin: .35rem 0 0; font-size: .85rem; }
+                }
+                .pp-empty { margin: 0; color: #6b7280; font-size: .9rem; }
+
             }
 
         }
