@@ -6,6 +6,24 @@ import { createPatrolMap } from '../../mobile/ops/patrol-exe/patrol-map.js';
 
 const state = { map: null };
 
+const STATE = {
+    COMPLETED:   ['Cumplida',     'ok'],
+    IN_PROGRESS: ['En curso',     'info'],
+    IN_WINDOW:   ['Pendiente',    'warn'],
+    SCHEDULED:   ['Programada',   'muted'],
+    MISSED:      ['No realizada', 'bad'],
+    CANCELLED:   ['Cancelada',    'muted'],
+};
+
+const NO_EXECUTION_TEXT = {
+    SCHEDULED: 'Aún no llega la hora de esta ronda.',
+    IN_WINDOW: 'La ronda está pendiente: todavía puede iniciarse.',
+    MISSED:    'Esta ronda no fue realizada.',
+    CANCELLED: 'Esta ronda fue cancelada.',
+};
+
+
+
 const fmtDate = (iso) => {
     if (!iso) return '—';
     const d = new Date(`${iso}T00:00:00`);
@@ -27,22 +45,43 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function renderHeader(d) {
     qs('#ppTitle').textContent = d.patrolName;
     qs('#ppSub').textContent = `${cap(fmtDate(d.plannedDate))}, ${fmtHour(d.startTime)} · ${d.siteName}`;
+
+    const [label, kind] = STATE[d.state] ?? [d.state, 'muted'];
+    const badge = qs('#ppState');
+    badge.textContent = label;
+    badge.className = `pp-badge pp-badge--${kind}`;
 }
 
 function renderSummary(d) {
     const box = qs('#ppSummary');
     box.replaceChildren();
-    const metrics = [
-        ['Fecha', fmtDate(d.plannedDate)],
-        ['Hora', fmtHour(d.startTime)],
-        ['Sitio', d.siteName],
-        ['Puntos de control', String(d.checkpoints?.length ?? 0)],
-    ];
-    metrics.forEach(([label, value]) => {
-        const m = el('div', 'pp-metric');
-        m.append(el('small', null, label), el('strong', null, value));
-        box.appendChild(m);
-    });
+
+    const ex = d.execution;
+    if (!ex) {
+        box.appendChild(el('p', 'pp-empty', NO_EXECUTION_TEXT[d.state] ?? ''));
+        return;
+    }
+
+    // Realizada por
+    const who = el('span', 'pp-who');
+    who.appendChild(avatar(ex.performedBy, ex.performerPhotoUrl));
+    who.appendChild(el('span', 'pp-who__name', ex.performedBy));
+    box.appendChild(metric('Realizada por', who));
+
+    // Inicio y término
+    let when = `${fmtTime(ex.startedAt)} → `;
+    if (ex.endedAt) {
+        const mins = Math.round((new Date(ex.endedAt) - new Date(ex.startedAt)) / 60000);
+        when += `${fmtTime(ex.endedAt)} · ${mins} min`;
+    } else {
+        when += 'en curso';
+    }
+    box.appendChild(metric('Inicio y término', when));
+
+    // Puntos marcados
+    const points = d.checkpoints ?? [];
+    const marked = points.filter((p) => p.arrivalTime).length;
+    box.appendChild(metric('Puntos marcados', `${marked} / ${points.length}`));
 }
 
 function renderTimeline(points = []) {
@@ -90,6 +129,33 @@ async function startMap(d) {
 function cleanup() {
     state.map?.destroy();
     state.map = null;
+}
+
+function avatar(name, url) {
+    const box = el('span', 'pp-avatar');
+    const initials = name.split(' ').filter(Boolean).slice(0, 2)
+        .map((s) => s[0].toUpperCase()).join('');
+    const showInitials = () => box.replaceChildren(document.createTextNode(initials));
+    if (url) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = url;
+        img.addEventListener('error', showInitials);   // si la foto no carga, iniciales
+        box.appendChild(img);
+    } else {
+        showInitials();
+    }
+    return box;
+}
+
+function metric(label, content) {
+    const box = el('div', 'pp-metric');
+    box.appendChild(el('span', 'pp-metric__label', label));
+    const value = el('div', 'pp-metric__value');
+    if (typeof content === 'string') value.textContent = content;
+    else value.appendChild(content);
+    box.appendChild(value);
+    return box;
 }
 
 (async function init() {
