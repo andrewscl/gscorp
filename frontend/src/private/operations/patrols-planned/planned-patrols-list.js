@@ -1,7 +1,6 @@
 const qs = (s) => document.querySelector(s);
 
 (function init () {
-  bindEvents();
 
   // El clic en la fila lo resuelve el router global (data-path).
   // Aquí solo se agrega el teclado: Enter sobre una fila equivale a un clic.
