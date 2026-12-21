@@ -22,9 +22,11 @@ async function loadDetail() {
     return r.json();
 }
 
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
 function renderHeader(d) {
     qs('#ppTitle').textContent = d.patrolName;
-    qs('#ppSub').textContent = `${fmtDate(d.plannedDate)}, ${fmtHour(d.startTime)} · ${d.siteName}`;
+    qs('#ppSub').textContent = `${cap(fmtDate(d.plannedDate))}, ${fmtHour(d.startTime)} · ${d.siteName}`;
 }
 
 function renderSummary(d) {
