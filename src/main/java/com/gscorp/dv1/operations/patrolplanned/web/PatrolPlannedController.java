@@ -48,6 +48,7 @@ public class PatrolPlannedController {
         } else {
             model.addAttribute("patrolsPlanned", patrols);
         }
+        System.out.println("Patrols retrieved: " + (patrols != null ? patrols.getTotalElements() : 0));
         return "private/operations/patrols-planned/patrols-planned-list";
     }
 

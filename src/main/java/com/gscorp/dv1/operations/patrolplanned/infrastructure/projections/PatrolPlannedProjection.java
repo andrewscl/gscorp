@@ -11,4 +11,5 @@ public interface PatrolPlannedProjection {
     OffsetDateTime getStartTs();
     String getSiteTimeZone();
     String getSiteName();
+    UUID getSiteExternalId();
 }

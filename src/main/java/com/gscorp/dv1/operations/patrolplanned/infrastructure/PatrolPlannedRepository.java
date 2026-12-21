@@ -66,7 +66,8 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 pp.plannedDate      AS plannedDate,
                 pp.startTs          AS startTs,
                 s.timeZone          AS siteTimeZone,
-                s.name              AS siteName
+                s.name              AS siteName,
+                s.externalId        AS siteExternalId
                 FROM PatrolPlanned pp
                 LEFT JOIN pp.patrol pa
                 LEFT JOIN pa.site s
@@ -112,14 +113,19 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
             pp.plannedDate   AS plannedDate,
             pp.startTs       AS startTs,
             s.timeZone       AS siteTimeZone,
-            s.name           AS siteName
+            s.name           AS siteName,
+            s.externalId     AS siteExternalId
         FROM PatrolPlanned pp
         JOIN pp.patrol pa
         JOIN pa.site s
+        JOIN s.project pr
         WHERE pp.externalId = :externalId
+            AND (:ignoreProjectFilter = true OR pr.id IN :projectIds)
     """)
     Optional<PatrolPlannedProjection> findProjectionByExternalId (
-                                    @Param("externalId") UUID externalId);
+                                    @Param("externalId") UUID externalId,
+                                    @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+                                    @Param("projectIds") List<Long> projectIds);
 
 
     @Query("""

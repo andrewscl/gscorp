@@ -145,8 +145,10 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     @Override
     @Transactional(readOnly = true)
     public PatrolPlannedDto getPatrolPlannedByExternalId(UUID externalId) {
-
-        return patrolPlannedRepository.findProjectionByExternalId(externalId)
+        ProjectScope scope = userScopeService.getProjectScope();
+        return patrolPlannedRepository.findProjectionByExternalId(externalId,
+                                                                    scope.ignoreFilter(),
+                                                                    scope.projectIds())
                         .map(PatrolPlannedDto::fromProjection)
                         .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned not found for externalId: " + externalId));
     }

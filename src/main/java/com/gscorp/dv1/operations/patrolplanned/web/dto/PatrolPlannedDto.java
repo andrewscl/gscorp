@@ -15,7 +15,8 @@ public record PatrolPlannedDto (
     LocalDate plannedDate,
     OffsetDateTime startTs,
     LocalTime startTime,
-    String siteName
+    String siteName,
+    UUID siteExternalId
 ){
     public static PatrolPlannedDto fromEntity(PatrolPlanned entity) {
         if (entity == null) return null;
@@ -26,7 +27,8 @@ public record PatrolPlannedDto (
             entity.getPlannedDate(),
             entity.getStartTs(),
             entity.getStartTs().atZoneSameInstant(zoneId).toLocalTime(),
-            entity.getPatrol().getSite().getName()
+            entity.getPatrol().getSite().getName(),
+            entity.getPatrol().getSite().getExternalId()
         );
     }
 
@@ -37,7 +39,8 @@ public record PatrolPlannedDto (
             projection.getPlannedDate(),
             projection.getStartTs(),
             projection.getStartTs().atZoneSameInstant(ZoneId.of(projection.getSiteTimeZone())).toLocalTime(),
-            projection.getSiteName()
+            projection.getSiteName(),
+            projection.getSiteExternalId()
         );
     }
 }
