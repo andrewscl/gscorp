@@ -74,6 +74,7 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 LEFT JOIN pa.site s
                 LEFT JOIN s.project p
                 WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     (:ignoreSiteFilter = true OR s.externalId = :siteExternalId)
                 AND     pp.startTs >= :startDate
                 AND     pp.startTs <= :endExclusiveDate
                 """,
@@ -84,6 +85,7 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 LEFT JOIN pa.site s
                 LEFT JOIN s.project p
                 WHERE   (:ignoreProjectFilter = true OR p.id IN :projectIds)
+                AND     (:ignoreSiteFilter = true OR s.externalId = :siteExternalId)
                 AND     pp.startTs >= :startDate
                 AND     pp.startTs <= :endExclusiveDate
                 """
@@ -93,6 +95,8 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 @Param("projectIds") List<Long> projectIds,
                 @Param("startDate") OffsetDateTime startDate,
                 @Param("endExclusiveDate") OffsetDateTime endExclusiveDate,
+                @Param("ignoreSiteFilter") boolean ignoreSiteFilter,
+                @Param("siteExternalId") UUID siteExternalId,
                 Pageable pageable
         );
 

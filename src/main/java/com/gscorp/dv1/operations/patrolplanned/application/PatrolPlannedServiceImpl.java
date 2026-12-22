@@ -65,6 +65,7 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     @Value("${patrols.tolerance-minutes}")   private long toleranceMinutes;
     @Qualifier("patrolImageStorage") private final PrivateImageStorage patrolImageStorage;
 
+    private static final UUID NO_SITE = new UUID(0L, 0L);
     private static final String SYSTEM_USER = "SYSTEM_PROCESS";
 
     private final PatrolExecutionPhotoRepository photoRepository;
@@ -116,7 +117,6 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         return a <= b ? (day >= a && day <= b) : (day >= a || day <= b);  // rango que cruza el fin de semana
     }
 
-
     @Override
     @Transactional 
     public void resyncFuture(Patrol patrol, String username) {
@@ -124,7 +124,6 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         patrolPlannedRepository.deleteFutureWithoutExecutions(patrol.getId(), OffsetDateTime.now());
         generatePlannedForNext30days(patrol, username, zone);
     }
-
 
     @Override
     public void processActivePatrols() {
@@ -144,12 +143,12 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         log.info("Proyección de rondas: {} correctas, {} con error.", ok, failed);
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public Page<PatrolPlannedDto> getPatrolsPlannedList(
                                 OffsetDateTime from,
                                 OffsetDateTime to,
+                                UUID siteExternalId,
                                 int page,
                                 int size
     ) {
@@ -157,12 +156,16 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(Math.max(5,size),200);
         Pageable pageable = PageRequest.of(safePage, safeSize);
+        boolean ignoreSite = (siteExternalId == null);
+        UUID siteParam = ignoreSite ? NO_SITE : siteExternalId;
         Page<PatrolPlannedProjection> projections = patrolPlannedRepository
-                                    .findPageByProjectIds(
+                                        .findPageByProjectIds(
                                         scope.ignoreFilter(),
                                         scope.projectIds(),
                                         from,
                                         to,
+                                        ignoreSite,
+                                        siteParam,
                                         pageable
                                     );
         return projections.map(pp -> PatrolPlannedDto.fromProjection(pp));

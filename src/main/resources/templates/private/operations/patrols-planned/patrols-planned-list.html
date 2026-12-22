@@ -1,6 +1,6 @@
 <div th:replace="~{shared/fragments/table-component :: smart-table(
     title='Rondas planificadas',
-    count=${count},
+    count=${count=0},
     filters=~{::#patrolPlannedFilters},
     actions=~{::#patrolsPlannedActions},
     thead=~{::#patrolsHeader},
@@ -9,43 +9,31 @@
 )}">
 
     <th:block id="patrolPlannedFilters">
+
         <div class="filter-item">
             <span class="filter-label">Sitio</span>
-            <select id="filter-patrol-sites" class="filter-input" name="patrolsSites" required>
+            <select id="filter-patrol-sites" class="filter-input">
                 <option value="">Todos los sitios</option>
-                <option th:each="ps : ${patrolsSites}"
-                        th:value="${ps.name()}"
-                        th:text="${ps.displayName}"></option>
+                <option th:each="s : ${sites}"
+                        th:value="${s.externalId}"
+                        th:text="${s.name}"
+                        th:selected="${s.externalId == siteExternalId}"></option>
             </select>
         </div>
+
         <label class="filter-item">
             <span class="filter-label">Desde</span>
-            <input id="filter-from" class="filter-input" type="date" name="from"
-                th:value="${from != null ? #temporals.format(from, 'yyyy-MM-dd') : (fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : '')}" />
+            <input id="filter-from" class="filter-input" type="date" name="from" th:value="${fromDate}" />
         </label>
+
         <label class="filter-item">
             <span class="filter-label">Hasta</span>
-            <input id="filter-to" class="filter-input" type="date" name="to"
-                th:value="${to != null ? #temporals.format(to, 'yyyy-MM-dd') : (toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : '')}" />
+            <input id="filter-to" class="filter-input" type="date" name="to" th:value="${toDate}" />
         </label>
-        <div class="filter-item">
-            <span class="filter-label">Busqueda</span>
-            <input id="filter-q" class="filter-input" type="text"
-                        placeholder="Buscar patrullaje..."/>
-        </div>
-        <div class="filter-item item-action">
-            <button class="btn btn-primary" id="searchPatrolsBtn">
-            Buscar
-            </button>
-        </div>
+
     </th:block>
 
-    <th:block id="patrolsPlannedActions">
-        <button class="btn btn-primary" id="addPatrolPlannedBtn"
-            th:if="${#authorization.expression('hasRole(''ANALYST'') or hasRole(''ADMINISTRATOR'')')}">
-        Crear Patrullaje
-        </button>
-    </th:block>
+    <th:block id="patrolsPlannedActions"></th:block>
 
     <tr id="patrolsHeader">
         <th>Fecha</th>
@@ -53,6 +41,12 @@
         <th>Instalación</th>
     </tr>
 
+</div>
+
+<div class="pager">
+    <button type="button" class="btn" id="pp-prev" disabled>Anterior</button>
+    <span id="pp-page-label"></span>
+    <button type="button" class="btn" id="pp-next" disabled>Siguiente</button>
 </div>
 
 <script type="module" src="/js/private/operations/patrols-planned/planned-patrols-list.js"></script>

@@ -24,6 +24,7 @@ public interface PatrolPlannedService {
     Page<PatrolPlannedDto> getPatrolsPlannedList(
                                         OffsetDateTime from,
                                         OffsetDateTime to,
+                                        UUID siteExternalId,
                                         int page,
                                         int size
                                     );
