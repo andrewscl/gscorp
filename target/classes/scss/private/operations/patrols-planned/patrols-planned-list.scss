@@ -11,10 +11,7 @@
     .main-content {
         .content {
             .hs-table.patrols-planned-table {
-
-
                 @include hs-table();
-
                 .hs-table-container {
                     .table {
                         thead {
