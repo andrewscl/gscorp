@@ -17,6 +17,10 @@ const searchPatrolsPlanned = async (page = 0) => {
     if (from) params.set('from', from);
     if (to) params.set('to', to);
     if (site) params.set('site', site);
+    if (from && to && from > to) {
+        displayAlert(alertError, 'La fecha "Desde" no puede ser posterior a "Hasta".');
+        return;
+    }
     try {
         const res = await fetchWithAuth(`/private/patrols-planned/search?${params}`, {
             credentials: 'same-origin',
@@ -48,6 +52,7 @@ const searchPatrolsPlanned = async (page = 0) => {
 qs('#filter-from')?.addEventListener('change', () => searchPatrolsPlanned(0));
 qs('#filter-to')?.addEventListener('change', () => searchPatrolsPlanned(0));
 qs('#filter-patrol-sites')?.addEventListener('change', () => searchPatrolsPlanned(0));
+qs('#searchPatrolsBtn')?.addEventListener('click', () => searchPatrolsPlanned(0));
 qs('#pp-prev')?.addEventListener('click', () => searchPatrolsPlanned(ppState.page - 1));
 qs('#pp-next')?.addEventListener('click', () => searchPatrolsPlanned(ppState.page + 1));
 document.addEventListener('fragment:will-unload', () => ppState.controller?.abort(), { once: true });

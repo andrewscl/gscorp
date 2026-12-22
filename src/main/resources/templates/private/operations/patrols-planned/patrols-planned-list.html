@@ -1,6 +1,6 @@
 <div th:replace="~{shared/fragments/table-component :: smart-table(
     title='Rondas planificadas',
-    count=${count},
+    count=0,
     filters=~{::#patrolPlannedFilters},
     actions=~{::#patrolsPlannedActions},
     thead=~{::#patrolsHeader},
@@ -32,7 +32,7 @@
         </label>
 
         <div class="filter-item item-action">
-            <button class="btn btn-primary" id="searchshiftsBtn">
+            <button type="button" class="btn btn-primary" id="searchPatrolsBtn">
             Buscar
             </button>
         </div>
