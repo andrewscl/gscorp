@@ -16,7 +16,7 @@ const searchPatrolsPlanned = async (page = 0) => {
     const site = qs('#filter-patrol-sites')?.value.trim();
     if (from) params.set('from', from);
     if (to) params.set('to', to);
-    if (site) params.set('site', site);
+    if (site) params.set('siteExternalId', site);
     if (from && to && from > to) {
         displayAlert(alertError, 'La fecha "Desde" no puede ser posterior a "Hasta".');
         return;
@@ -35,8 +35,9 @@ const searchPatrolsPlanned = async (page = 0) => {
         ppState.pages = parseInt(qs('#sync-patrols-planned-pages')?.value, 10) || 1;
         ppState.page = page;
 
+        const range = (from || to) ? '' : ' · últimas 24 horas'
         const counter = qs('.count');
-        if (counter) counter.textContent = `${total} ronda${total === 1 ? '' : 's'}`;
+        if (counter) counter.textContent = `${total} ronda${total === 1 ? '' : 's'}${range}`;
         qs('#pp-page-label').textContent = `Página ${page + 1} de ${ppState.pages}`;
         qs('#pp-prev').disabled = page <= 0;
         qs('#pp-next').disabled = page + 1 >= ppState.pages;
@@ -49,8 +50,6 @@ const searchPatrolsPlanned = async (page = 0) => {
 
 (function init () {
 
-qs('#filter-from')?.addEventListener('change', () => searchPatrolsPlanned(0));
-qs('#filter-to')?.addEventListener('change', () => searchPatrolsPlanned(0));
 qs('#filter-patrol-sites')?.addEventListener('change', () => searchPatrolsPlanned(0));
 qs('#searchPatrolsBtn')?.addEventListener('click', () => searchPatrolsPlanned(0));
 qs('#pp-prev')?.addEventListener('click', () => searchPatrolsPlanned(ppState.page - 1));
