@@ -1,16 +1,20 @@
 <tbody th:fragment="rows">
-
     <tr th:each="p : ${patrolsPlanned}"
-        th:data-id="${p.externalId}"
-        th:data-path="@{/private/patrols-planned/view/{externalId}(externalId=${p.externalId})}"
-        class="is-clickable" tabindex="0">
-        <td th:text="${p.plannedDate}"></td>
-        <td th:text="${p.startTime}"></td>
-        <td th:text="${p.siteName}"></td>
+        class="is-clickable" tabindex="0"
+        th:data-path="@{/private/patrols-planned/view/{id}(id=${p.externalId})}">
+        <td th:text="${#temporals.format(p.plannedDate, 'dd-MM-yyyy')}">21-12-2026</td>
+        <td th:text="${#temporals.format(p.startTime, 'HH:mm')}">12:40</td>
+        <td th:text="${p.siteName ?: '—'}">Nombre sitio</td>
     </tr>
-
-    <tr th:if="${#lists.isEmpty(patrolsPlanned)}">
-          <td colspan="3" class="empty">No se encontraron registros para el rango seleccionado.</td>
+    <tr th:unless="${patrolsPlanned != null and patrolsPlanned.hasContent()}">
+        <td colspan="100" style="text-align:center; padding: 1rem;">No hay rondas en este período</td>
     </tr>
-
+    <tr>
+        <td colspan="100" style="display: none !important; padding: 0; border: none;">
+            <input type="hidden" id="sync-patrols-planned-count"
+                   th:value="${patrolsPlanned != null ? patrolsPlanned.totalElements : 0}" />
+            <input type="hidden" id="sync-patrols-planned-pages"
+                   th:value="${patrolsPlanned != null ? patrolsPlanned.totalPages : 1}" />
+        </td>
+    </tr>
 </tbody>
