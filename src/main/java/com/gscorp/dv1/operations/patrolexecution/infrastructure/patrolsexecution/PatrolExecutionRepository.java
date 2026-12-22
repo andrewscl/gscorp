@@ -87,4 +87,12 @@ public interface PatrolExecutionRepository
     """)
     List<PatrolExecution> findByPlannedExternalId(@Param("plannedExternalId") UUID plannedExternalId);
 
+    @Query("""
+        SELECT e FROM PatrolExecution e
+        JOIN FETCH e.employee
+        JOIN FETCH e.patrolPlanned
+        WHERE e.patrolPlanned.id IN :plannedIds
+        """)
+    List<PatrolExecution> findWithEmployeeByPlannedIds(@Param("plannedIds") Collection<Long> plannedIds);
+
 }

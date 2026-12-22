@@ -7,12 +7,14 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.AgendaRow;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedDetailProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedStateRow;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -68,7 +70,10 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
                 pp.startTs          AS startTs,
                 s.timeZone          AS siteTimeZone,
                 s.name              AS siteName,
-                s.externalId        AS siteExternalId
+                s.externalId        AS siteExternalId,
+                pp.id               AS id,
+                pa.name             AS patrolName,
+                pp.cancelledAt      AS cancelledAt
                 FROM PatrolPlanned pp
                 LEFT JOIN pp.patrol pa
                 LEFT JOIN pa.site s
@@ -185,5 +190,15 @@ public interface PatrolPlannedRepository extends JpaRepository<PatrolPlanned, Lo
             @Param("externalId") UUID externalId,
             @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
             @Param("projectIds") List<Long> projectIds);
+
+    @Query("""
+        select e from PatrolExecution e
+        join fetch e.employee
+        join fetch e.patrolPlanned
+        where e.patrolPlanned.id in :plannedIds
+    """)
+    List<PatrolExecution> findByPlannedIds(@Param("plannedIds") Collection<Long> plannedIds);
+
+
 
 }

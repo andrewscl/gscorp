@@ -24,6 +24,7 @@ import com.gscorp.dv1.operations.patrol.infrastructure.schedules.PatrolScheduleR
 import com.gscorp.dv1.operations.patrolexecution.application.PhotoFile;
 import com.gscorp.dv1.operations.patrolexecution.application.rules.PatrolRoundRules;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecution;
+import com.gscorp.dv1.operations.patrolexecution.infrastructure.checkpointsexecution.CheckpointExecutionRepository;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecution;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhoto;
 import com.gscorp.dv1.operations.patrolexecution.infrastructure.patrolsexecution.PatrolExecutionPhotoRepository;
@@ -47,6 +48,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -77,6 +79,7 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
     private final UserScopeService userScopeService;
     private final PatrolCheckpointRepository patrolCheckpointRepository;
     private final PatrolExecutionRepository patrolExecutionRepository;
+    private final CheckpointExecutionRepository checkpointExecutionRepository;
 
     @Override 
     @Transactional
@@ -166,9 +169,44 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                                         to,
                                         ignoreSite,
                                         siteParam,
-                                        pageable
-                                    );
-        return projections.map(pp -> PatrolPlannedDto.fromProjection(pp));
+                                        pageable);
+
+        List<Long> plannedIds = projections.getContent()
+                .stream()
+                .map(pp -> pp.getId()).toList();
+
+        Map<Long, PatrolExecution> picked = new HashMap<>();
+        Map<Long, long[]> counts = new HashMap<>();    // executionId -> {total, marcados}
+
+        if (!plannedIds.isEmpty()) {
+            patrolExecutionRepository.findByPlannedIds(plannedIds).stream()
+                    .collect(Collectors.groupingBy(e -> e.getPatrolPlanned().getId()))
+                    .forEach((plannedId, list) ->
+                            PatrolRoundRules.pick(list).ifPresent(e -> picked.put(plannedId, e)));
+
+            List<Long> executionIds = picked.values().stream().map(pe -> pe.getId()).toList();
+            if (!executionIds.isEmpty()) {
+                checkpointExecutionRepository.countByExecutionIds(executionIds)
+                        .forEach(c -> counts.put(c.getExecutionId(),
+                                new long[] { c.getTotal(), c.getMarked() }));
+            }
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        return projections.map(pp -> {
+            PatrolExecution exec = picked.get(pp.getId());
+            RoundState state = PatrolRoundRules.stateOf(
+                    pp.getStartTs(), pp.getCancelledAt() != null,
+                    exec == null ? null : exec.getStatus(),
+                    now, startEarlyMinutes, toleranceMinutes);
+            long[] c = (exec == null) ? null : counts.get(exec.getId());
+            return PatrolPlannedDto.fromProjection(pp, state,
+                    exec == null ? null : fullName(exec.getEmployee()),
+                    c == null ? null : (int) c[1],
+                    c == null ? null : (int) c[0]);
+        });
+
     }
 
 
@@ -179,7 +217,7 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
         return patrolPlannedRepository.findProjectionByExternalId(externalId,
                                                                     scope.ignoreFilter(),
                                                                     scope.projectIds())
-                        .map(PatrolPlannedDto::fromProjection)
+                        .map(p -> PatrolPlannedDto.fromProjection(p, null, null, null, null))
                         .orElseThrow(() -> new EntityNotFoundException("PatrolPlanned not found for externalId: " + externalId));
     }
 
@@ -248,6 +286,12 @@ public class PatrolPlannedServiceImpl implements PatrolPlannedService {
                 .collect(Collectors.joining(" "));
         return new PatrolPlannedDetailDto.ExecutionInfo(
                 e.getExternalId(), e.getStartTime(), e.getEndTime(), name, emp.getPhotoUrl());
+    }
+
+    private static String fullName(Employee emp) {
+        return Stream.of(emp.getName(), emp.getFatherSurname())
+                .filter(s -> s != null && !s.isBlank())
+                .collect(Collectors.joining(" "));
     }
 
 }

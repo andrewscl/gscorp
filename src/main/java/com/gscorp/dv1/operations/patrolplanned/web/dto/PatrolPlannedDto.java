@@ -1,5 +1,6 @@
 package com.gscorp.dv1.operations.patrolplanned.web.dto;
 
+import com.gscorp.dv1.enums.RoundState;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.PatrolPlanned;
 import com.gscorp.dv1.operations.patrolplanned.infrastructure.projections.PatrolPlannedProjection;
 import com.gscorp.dv1.operations.sites.infrastructure.Site;
@@ -16,7 +17,11 @@ public record PatrolPlannedDto (
     OffsetDateTime startTs,
     LocalTime startTime,
     String siteName,
-    UUID siteExternalId
+    String patrolName,
+    RoundState state,
+    String performedBy,
+    Integer markedPoints,
+    Integer totalPoints
 ){
     public static PatrolPlannedDto fromEntity(PatrolPlanned entity) {
         if (entity == null) return null;
@@ -28,11 +33,21 @@ public record PatrolPlannedDto (
             entity.getStartTs(),
             entity.getStartTs().atZoneSameInstant(zoneId).toLocalTime(),
             entity.getPatrol().getSite().getName(),
-            entity.getPatrol().getSite().getExternalId()
+            entity.getPatrol().getName(),
+            null,
+            null,
+            null,
+            null
         );
     }
 
-    public static PatrolPlannedDto fromProjection(PatrolPlannedProjection projection) {
+    public static PatrolPlannedDto fromProjection(
+                                    PatrolPlannedProjection projection,
+                                    RoundState state,
+                                    String performedBy,
+                                    Integer markedPoints,
+                                    Integer totalPoints
+                                ) {
         if (projection == null) return null;
         return new PatrolPlannedDto(
             projection.getExternalId(),
@@ -40,11 +55,39 @@ public record PatrolPlannedDto (
             projection.getStartTs(),
             projection.getStartTs().atZoneSameInstant(ZoneId.of(projection.getSiteTimeZone())).toLocalTime(),
             projection.getSiteName(),
-            projection.getSiteExternalId()
+            projection.getPatrolName(),
+            state,
+            performedBy,
+            markedPoints,
+            totalPoints
         );
     }
 
     static ZoneId zoneOf(String timeZone) {
         return ZoneId.of(timeZone);
     }
+
+    public String stateLabel() {
+        return switch (state) {
+            case COMPLETED   -> "Cumplida";
+            case IN_PROGRESS -> "En curso";
+            case IN_WINDOW   -> "Pendiente";
+            case SCHEDULED   -> "Programada";
+            case MISSED      -> "No realizada";
+            case CANCELLED   -> "Cancelada";
+            default          -> state.name();
+        };
+    }
+
+    public String stateTone() {
+        return switch (state) {
+            case COMPLETED   -> "ok";
+            case IN_PROGRESS -> "info";
+            case IN_WINDOW   -> "warn";
+            case MISSED      -> "bad";
+            default          -> "muted";
+        };
+    }
+
+
 }

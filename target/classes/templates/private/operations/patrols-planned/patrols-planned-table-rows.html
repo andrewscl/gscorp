@@ -4,7 +4,12 @@
         th:data-path="@{/private/patrols-planned/view/{id}(id=${p.externalId})}">
         <td th:text="${#temporals.format(p.plannedDate, 'dd-MM-yyyy')}">21-12-2026</td>
         <td th:text="${#temporals.format(p.startTime, 'HH:mm')}">12:40</td>
-        <td th:text="${p.siteName ?: '—'}">Nombre sitio</td>
+        <td th:text="${p.patrolName ?: '—'}">Casa Matriz</td>
+        <td th:text="${p.siteName ?: '—'}">Test</td>
+        <td><span class="state-badge" th:classappend="${'state-badge--' + p.stateTone()}"
+                th:text="${p.stateLabel()}">Cumplida</span></td>
+        <td th:text="${p.performedBy ?: '—'}">—</td>
+        <td th:text="${p.markedPoints != null ? p.markedPoints + ' / ' + p.totalPoints : '—'}">—</td>
     </tr>
     <tr th:unless="${patrolsPlanned != null and patrolsPlanned.hasContent()}">
         <td colspan="100" style="text-align:center; padding: 1rem;">No hay rondas en este período</td>

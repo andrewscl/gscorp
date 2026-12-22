@@ -12,4 +12,7 @@ public interface PatrolPlannedProjection {
     String getSiteTimeZone();
     String getSiteName();
     UUID getSiteExternalId();
+    Long getId();
+    String getPatrolName();
+    OffsetDateTime getCancelledAt();
 }

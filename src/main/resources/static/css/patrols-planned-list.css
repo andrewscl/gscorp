@@ -509,6 +509,34 @@ p {
   outline: 2px solid #3b82f6;
   outline-offset: -2px;
 }
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge--ok {
+  background: #e6f4ea;
+  color: #137333;
+}
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge--info {
+  background: #e8f0fe;
+  color: #1a56c4;
+}
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge--warn {
+  background: #fef7e0;
+  color: #b06000;
+}
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge--bad {
+  background: #fce8e6;
+  color: #b3261e;
+}
+.private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table tbody tr .state-badge--muted {
+  background: #eceff1;
+  color: #5f6368;
+}
 @media (max-width: 768px) {
   .private-layout .main-content .content .hs-table.patrols-planned-table .hs-table-container .table thead tr th:nth-child(1) {
     width: 15%;
