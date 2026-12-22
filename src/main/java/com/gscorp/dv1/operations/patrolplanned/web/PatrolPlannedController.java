@@ -78,7 +78,7 @@ public String search(Model model,
             Math.max(page, 0), Math.min(Math.max(size, 1), 100));
 
     model.addAttribute("patrolsPlanned", result);
-    return "private/operations/patrols-planned/fragments/patrols-planned-table-rows :: rows";
+    return "private/operations/patrols-planned/patrols-planned-table-rows :: rows";
 }
 
 
