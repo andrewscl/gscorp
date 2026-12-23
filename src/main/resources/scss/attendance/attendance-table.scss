@@ -35,6 +35,11 @@
                   td:nth-child(4) { width: 10%; }  
                   td:nth-child(5) { width: 10%; }
                   td:nth-child(6) { width: 10%; }
+                  &.is-clickable {
+                    cursor: pointer;
+                    &:hover { background-color: rgba($hover-color, 0.06); }
+                    &:focus-visible { outline: 2px solid $hover-color; outline-offset: -2px; }
+                  }
               }
             }
             @media (max-width: 768px) {
