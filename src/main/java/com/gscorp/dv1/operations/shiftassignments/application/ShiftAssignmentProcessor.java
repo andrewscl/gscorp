@@ -37,22 +37,19 @@ public class ShiftAssignmentProcessor {
                 .findByShiftRequestAndShiftDateGreaterThanEqual(
                     assignment.getShiftRequest(), startDate);
         if (shifts.isEmpty()) return;
-        LocalDate lastShiftDate = shifts.get(shifts.size() - 1).getShiftDate();
+
+        // null = asignación indefinida: se extiende cada noche
         LocalDate endDate = (assignment.getAssignedUntil() != null)
             ? assignment.getAssignedUntil().toLocalDate()
-            : lastShiftDate;
-        
-        if(assignment.getAssignedUntil() == null){
-            assignment.setAssignedUntil(lastShiftDate.atStartOfDay(zoneId).toOffsetDateTime());
-            shiftAssignmentRepository.save(assignment);
-        }
+            : null;
+
         var pattern = assignment.getShiftRequest().getShiftPattern();
         Long totalCycleDays = pattern.getTotalDays();   
         Long workDays = pattern.getWorkDays();
         List<Shift> assignedShifts = new ArrayList<>();
         OffsetDateTime now = OffsetDateTime.now(zoneId);
         for (Shift shift : shifts) {
-            if (shift.getShiftDate().isAfter(endDate)) break;
+            if (endDate != null && shift.getShiftDate().isAfter(endDate)) continue;
             // Solo actualizar turnos futuros
             if (!shift.getEndTs().isAfter(now)) continue;
             // No reiniciar turnos que tuvieron marcaciones.
