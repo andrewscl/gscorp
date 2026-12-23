@@ -34,6 +34,15 @@ public class AutomationScheduler {
     }
 
     @EventListener(ApplicationReadyEvent.class)
+    public void projectShiftsOnStartup() {
+        try {
+            runDailyShiftProjection();
+        } catch (Exception e) {
+            log.error("No se pudo proyectar los turnos al iniciar", e);
+        }
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
     public void projectPatrolsOnStartup() {
         try {
             runDailyPatrolsProjection();
