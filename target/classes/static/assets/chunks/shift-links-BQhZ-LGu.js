@@ -1,1 +1,0 @@
-function e(t){const s=new URLSearchParams({fromTs:t.from.toISOString(),toTs:t.to.toISOString(),siteExternalId:t.siteExternalId,zoneId:Intl.DateTimeFormat().resolvedOptions().timeZone});return t.status&&s.set("status",t.status),`/private/shifts/list?${s}`}export{e as s};
