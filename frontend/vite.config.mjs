@@ -113,6 +113,8 @@ export default defineConfig({
 
 
         'private/operations/shifts/shifts-list': path.resolve(__dirname, './src/private/operations/shifts/shifts-list.js'),
+        'private/operations/shifts/view-shift': path.resolve(__dirname, './src/private/operations/shifts/view-shift.js'),
+        'private/operations/shifts/shifts-map': path.resolve(__dirname, './src/private/operations/shifts/shifts-map.js'),
 
         'private/site-visits/view-site-visit': path.resolve(__dirname, './src/private/site-visits/view-site-visit.js'),
         'private/site-visits/create-site-visit': path.resolve(__dirname, './src/private/site-visits/create-site-visit.js'),
