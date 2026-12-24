@@ -38,7 +38,7 @@ public class AttendancePunch {
     Long id;
 
     @Builder.Default
-    @Column(name = "external_id")
+    @Column(name = "external_id", nullable = false, unique = true, updatable = false)
     private UUID externalId = UUID.randomUUID();
 
     // FK columns (escribibles directamente)

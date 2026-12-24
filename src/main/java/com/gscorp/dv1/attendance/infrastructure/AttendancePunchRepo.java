@@ -40,6 +40,7 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
     @Query("""
         SELECT 
             p.id AS id,
+            p.externalId AS externalId,
             p.userId AS userId,
             p.siteId AS siteId,
             s.name AS siteName,
@@ -163,6 +164,7 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
     @Query("""
         SELECT
           ap.id            AS id,
+          ap.externalId    AS externalId,
           ap.userId        AS userId,
           s.id             AS siteId,
           s.name           AS siteName,
@@ -228,6 +230,7 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
         value = """
         SELECT
           ap.id            AS id,
+          ap.externalId    AS externalId,
           ap.userId        AS userId,
           s.id             AS siteId,
           s.name           AS siteName,
@@ -287,6 +290,7 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
         value = """
         SELECT
           ap.id            AS id,
+          ap.externalId    AS externalId,
           ap.userId        AS userId,
           s.id             AS siteId,
           s.name           AS siteName,
@@ -330,5 +334,7 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
         @Param("endExclusive") OffsetDateTime endExclusive,
         Pageable pageable
     );
+
+    Optional<AttendancePunch> findByExternalId(UUID externalId);
 
 }

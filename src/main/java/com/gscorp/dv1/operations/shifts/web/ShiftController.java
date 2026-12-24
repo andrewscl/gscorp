@@ -119,17 +119,16 @@ public class ShiftController {
 
     @GetMapping("/create")
     public String createShift(Model model) {
-
         return "private/shifts/views/create-shift-view";
     }
 
-    @GetMapping("/show/{id}")
-    public String showShift(@PathVariable Long id, Model model) {
+    @GetMapping("/view/{externalId}")
+    public String showShift(@PathVariable UUID externalId, Model model) {
         return "private/shifts/fragments/view-shift";
     }
 
-    @GetMapping("/edit/{id}")
-    public String editShift(@PathVariable Long id, Model model) {
+    @GetMapping("/edit/{externalId}")
+    public String editShift(@PathVariable UUID externalId, Model model) {
         return "private/shifts/views/edit-shift-view";
     }
 

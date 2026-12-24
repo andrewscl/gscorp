@@ -1,10 +1,12 @@
 package com.gscorp.dv1.attendance.infrastructure;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public interface AttendancePunchProjection {
 
     Long getId();
+    UUID getExternalId();
     Long getUserId();
     Long getSiteId();
     String getSiteName();
