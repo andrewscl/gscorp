@@ -125,7 +125,7 @@ public class ShiftController {
 
     @GetMapping("/show/{id}")
     public String showShift(@PathVariable Long id, Model model) {
-        return "private/shifts/views/view-shift-view";
+        return "private/shifts/fragments/view-shift";
     }
 
     @GetMapping("/edit/{id}")

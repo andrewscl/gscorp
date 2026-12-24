@@ -511,6 +511,16 @@ p {
 .private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table tbody tr td:nth-child(6) {
   width: 10%;
 }
+.private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table tbody tr.is-clickable {
+  cursor: pointer;
+}
+.private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table tbody tr.is-clickable:hover {
+  background-color: rgba(59, 130, 246, 0.06);
+}
+.private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table tbody tr.is-clickable:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
 @media (max-width: 768px) {
   .private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table thead tr th:nth-child(2),
   .private-layout .main-content .content .hs-table.attendance-table .hs-table-container .table thead tr th:nth-child(4),

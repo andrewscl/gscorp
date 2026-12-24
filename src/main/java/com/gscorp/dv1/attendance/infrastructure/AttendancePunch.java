@@ -1,6 +1,7 @@
 package com.gscorp.dv1.attendance.infrastructure;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -35,6 +36,10 @@ public class AttendancePunch {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     Long id;
+
+    @Builder.Default
+    @Column(name = "external_id")
+    private UUID externalId = UUID.randomUUID();
 
     // FK columns (escribibles directamente)
     @Column(name = "site_id")
