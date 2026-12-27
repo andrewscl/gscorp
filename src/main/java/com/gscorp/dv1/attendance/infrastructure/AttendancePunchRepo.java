@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.gscorp.dv1.attendance.infrastructure.projections.AttendancePunchShortProjection;
 import com.gscorp.dv1.attendance.infrastructure.projections.statistics.AttendanceHourlyCountProjection;
 import com.gscorp.dv1.attendance.infrastructure.projections.statistics.ProjectSiteAttendancesSummaryProjection;
+import com.gscorp.dv1.attendance.web.dto.ShiftPunchProjection;
 
 @Repository
 public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Long>{
@@ -336,5 +337,19 @@ public interface AttendancePunchRepo extends JpaRepository <AttendancePunch, Lon
     );
 
     Optional<AttendancePunch> findByExternalId(UUID externalId);
+
+    @Query("""
+        SELECT
+            p.ts     AS ts,
+            p.action AS action,
+            p.lat    AS lat,
+            p.lon    AS lon
+        FROM AttendancePunch p
+        JOIN p.shift sh
+        WHERE sh.externalId = :shiftExternalId
+        ORDER BY p.ts
+    """)
+    List<ShiftPunchProjection> findForShift(
+            @Param("shiftExternalId") UUID shiftExternalId);
 
 }

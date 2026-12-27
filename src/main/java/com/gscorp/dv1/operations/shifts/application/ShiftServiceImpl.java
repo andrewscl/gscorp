@@ -1,14 +1,18 @@
 package com.gscorp.dv1.operations.shifts.application;
 
 import java.time.DateTimeException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -20,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.gscorp.dv1.attendance.infrastructure.AttendancePunchRepo;
+import com.gscorp.dv1.attendance.web.dto.ShiftPunchProjection;
 import com.gscorp.dv1.components.ZoneResolver;
 import com.gscorp.dv1.components.dto.ZoneResolutionResult;
 import com.gscorp.dv1.config.security.SecurityUser;
@@ -34,10 +40,15 @@ import com.gscorp.dv1.operations.shiftrequests.infrastructure.projections.ShiftR
 import com.gscorp.dv1.operations.shifts.infrastructure.Shift;
 import com.gscorp.dv1.operations.shifts.infrastructure.ShiftRepository;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftProjection;
+import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftViewProjection;
 import com.gscorp.dv1.operations.shifts.web.dto.ShiftDto;
+import com.gscorp.dv1.operations.shifts.web.dto.ShiftViewDto;
+import com.gscorp.dv1.operations.shifts.web.dto.ShiftViewState;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
+import com.gscorp.dv1.utilities.GeoDistanceCalculator;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -50,6 +61,7 @@ public class ShiftServiceImpl implements ShiftService {
     private final UserScopeService userScopeService;
     private final ZoneResolver zoneResolver;
     private final ShiftAssignmentProcessor shiftAssignmentProcessor;
+    private final AttendancePunchRepo attendancePunchRepo;
 
     @Transactional(readOnly = true)
     public List<Shift> getShifts(Long siteId, OffsetDateTime from, OffsetDateTime to) {
@@ -377,6 +389,75 @@ public class ShiftServiceImpl implements ShiftService {
         return shifts.stream()
                 .map(shift -> ShiftDto.fromProjection(shift, zoneId))
                 .toList();
+    }
+
+
+    @Value("${attendance.geofence-meters:35}")
+    private double geofenceMeters;
+
+    @Override
+    @Transactional(readOnly = true)
+    public ShiftViewDto getShiftViews(
+        UUID shiftExternalId
+    ) {
+        ProjectScope scope = userScopeService.getProjectScope();
+        if (scope.hasNoAccess())
+            throw new EntityNotFoundException("No access to the project scope");
+        ShiftViewProjection s = shiftRepository.findViewInScope(
+            shiftExternalId, scope.ignoreFilter(), scope.projectIds())
+                .orElseThrow(() -> new EntityNotFoundException("Turno no encontrado..."));
+        List<ShiftPunchProjection> punches = attendancePunchRepo.findForShift(shiftExternalId);
+        String timeZone = (s.getSiteTimeZone() == null || s.getSiteTimeZone().isBlank())
+            ? "America/Santiago"
+            : s.getSiteTimeZone();
+        String guardName = Stream.of(s.getEmployeeName(), s.getEmployeeFatherSurname())
+                                .filter(x -> x != null && !x.isBlank())
+                                .collect(Collectors.joining(" "));
+        ShiftViewDto.Guard guard = guardName.isEmpty()
+                                    ? null
+                                    : new ShiftViewDto.Guard(
+                                        guardName,
+                                        s.getPositionName(),
+                                        s.getEmployeePhotoUrl());
+        return new ShiftViewDto(
+            s.getExternalId(),
+            s.getShiftDate(),
+            s.getStartTs(),
+            s.getEndTs(),
+            timeZone,
+            ShiftViewState.of(s.getStatus(), s.getStartTs(), s.getEndTs(), OffsetDateTime.now()),
+            s.getSiteName(),
+            s.getZoneName(),
+            s.getSiteLat(),
+            s.getSiteLon(),
+            geofenceMeters,
+            guard,
+            markOf(s, punches, "IN", s.getStartExecutionTs()),
+            markOf(s, punches, "OUT", s.getEndExecutionTs())
+        );
+    }
+
+    private ShiftViewDto.Mark markOf(
+        ShiftViewProjection s,
+        List<ShiftPunchProjection> punches,
+        String action,
+        OffsetDateTime ts
+    ) {
+        if (ts == null) return null;
+        ShiftPunchProjection punch = punches.stream()
+                                            .filter(p -> action.equalsIgnoreCase(p.getAction()))
+                                            .min(Comparator.comparing(p -> Duration.between(p.getTs(), ts).abs()))
+                                            .orElse(null);
+        if (punch == null || punch.getLat() == null || punch.getLon() == null) {
+            return new ShiftViewDto.Mark(ts, null, null, null);
+        }
+        Double distance = (punch == null || punch.getLat() == null || punch.getLon() == null)
+                            ? null
+                            : GeoDistanceCalculator.haversineMeters(
+                                punch.getLat(), punch.getLon(),
+                                s.getSiteLat().doubleValue(), s.getSiteLon().doubleValue());
+
+        return new ShiftViewDto.Mark(ts, punch.getLat(), punch.getLon(), distance);
     }
 
 }

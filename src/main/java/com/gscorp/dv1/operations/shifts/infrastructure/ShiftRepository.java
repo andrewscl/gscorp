@@ -19,6 +19,7 @@ import com.gscorp.dv1.operations.shiftassignments.infrastructure.ShiftAssignment
 import com.gscorp.dv1.operations.shiftrequests.infrastructure.ShiftRequest;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ProjectSiteShiftsSummaryProjection;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftProjection;
+import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftViewProjection;
 import com.gscorp.dv1.operations.shifts.infrastructure.projections.ShiftsCountProjection;
 
 @Repository
@@ -403,5 +404,43 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                     @Param("statuses") List<ShiftStatus> statuses,
                     Pageable pageable
         );
+
+
+    @Query("""
+        SELECT
+            sh.externalId       AS externalId,
+            sh.shiftDate        AS shiftDate,
+            sh.startTs          AS startTs,
+            sh.endTs            AS endTs,
+            sh.startExecutionTs AS startExecutionTs,
+            sh.endExecutionTs   AS endExecutionTs,
+            sh.status           AS status,
+            s.id                AS siteId,
+            s.name              AS siteName,
+            s.timeZone          AS siteTimeZone,
+            s.lat               AS siteLat,
+            s.lon               AS siteLon,
+            sz.name             AS zoneName,
+            e.name              AS employeeName,
+            e.fatherSurname     AS employeeFatherSurname,
+            e.photoUrl          AS employeePhotoUrl,
+            pos.name            AS positionName,
+            u.externalId        AS userExternalId
+        FROM Shift sh
+        JOIN sh.site s
+        JOIN s.project p
+        LEFT JOIN sh.shiftRequest shr
+        LEFT JOIN shr.siteZone sz
+        LEFT JOIN sh.assignment sa
+        LEFT JOIN sa.employee e
+        LEFT JOIN e.position pos
+        LEFT JOIN e.user u
+        WHERE sh.externalId = :externalId
+        AND (:ignoreProjectFilter = true OR p.id IN :projectIds)
+    """)
+    Optional<ShiftViewProjection> findViewInScope(
+            @Param("externalId") UUID externalId,
+            @Param("ignoreProjectFilter") boolean ignoreProjectFilter,
+            @Param("projectIds") List<Long> projectIds);
 
 }

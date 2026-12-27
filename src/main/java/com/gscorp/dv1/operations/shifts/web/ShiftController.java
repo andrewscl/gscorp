@@ -124,6 +124,7 @@ public class ShiftController {
 
     @GetMapping("/view/{externalId}")
     public String showShift(@PathVariable UUID externalId, Model model) {
+        model.addAttribute("shiftExternalId", externalId);
         return "private/operations/shifts/fragments/view-shift";
     }
 

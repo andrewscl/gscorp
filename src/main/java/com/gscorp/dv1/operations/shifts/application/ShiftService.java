@@ -14,6 +14,7 @@ import com.gscorp.dv1.enums.ShiftStatus;
 import com.gscorp.dv1.operations.shiftrequests.infrastructure.ShiftRequest;
 import com.gscorp.dv1.operations.shifts.infrastructure.Shift;
 import com.gscorp.dv1.operations.shifts.web.dto.ShiftDto;
+import com.gscorp.dv1.operations.shifts.web.dto.ShiftViewDto;
 
 public interface ShiftService {
 
@@ -99,6 +100,10 @@ public interface ShiftService {
         SecurityUser securityUser,
         Integer shiftsToShow,
         String zoneIdStr
+    );
+
+    ShiftViewDto getShiftViews(
+        UUID shiftExternalId
     );
 
 }

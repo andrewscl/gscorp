@@ -31,6 +31,7 @@ import com.gscorp.dv1.operations.shifts.application.ShiftService;
 import com.gscorp.dv1.operations.shifts.application.ShiftStatService;
 import com.gscorp.dv1.operations.shifts.web.dto.CreateShift;
 import com.gscorp.dv1.operations.shifts.web.dto.ShiftDto;
+import com.gscorp.dv1.operations.shifts.web.dto.ShiftViewDto;
 import com.gscorp.dv1.operations.shifts.web.dto.statistics.ShiftsCountDto;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
@@ -156,14 +157,18 @@ public class ShiftRestController {
                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate queryDate,
                 @RequestParam(defaultValue = "5") int limit
     ){
-        if (securityUser == null) {
-            throw new AuthenticationCredentialsNotFoundException("Usuario no autenticado");
-        }
         UUID userExternalId = securityUser.getUser().getExternalId();
         ZoneResolutionResult zoneResult = zoneResolver.resolveZone(userExternalId, clientZoneId);
         ZoneId zoneId = zoneResult.zoneId();
         List<ShiftDto> shifts = shiftService.getUpComingShiftsByShiftRequest(zoneId, shiftRequestExternalId, queryDate, limit);
         return ResponseEntity.ok(shifts);
+    }
+
+    @GetMapping("/{shiftExternalId}/detail")
+    public ResponseEntity<ShiftViewDto> getShiftByExternalId (
+        @PathVariable("shiftExternalId") UUID shiftExternalId
+    ) {
+        return ResponseEntity.ok(shiftService.getShiftViews(shiftExternalId));
     }
 
 }
