@@ -31,6 +31,7 @@ import com.gscorp.dv1.components.dto.ZoneResolutionResult;
 import com.gscorp.dv1.enums.AttendanceCardStatus;
 import com.gscorp.dv1.hr.employees.application.EmployeeService;
 import com.gscorp.dv1.hr.employees.web.dto.EmployeeSelectDto;
+import com.gscorp.dv1.operations.shifts.application.PunchOptions;
 import com.gscorp.dv1.operations.shifts.application.ShiftService;
 import com.gscorp.dv1.operations.shifts.infrastructure.Shift;
 import com.gscorp.dv1.operations.sites.application.SiteService;
@@ -109,25 +110,17 @@ public class AttendanceServiceImpl implements AttendanceService {
         String ua = req.getDeviceInfo();
         double dist = siteService.haversineMeters(lat, lon, siteLat, siteLon);
         boolean ok  = dist <= geofenceMeters;
-        // Buscar si existe un turno activo cubierto por el usuario
-        Optional<Shift> activeShiftOpt = shiftService.findActiveShift(userExternalId, now);
-        String nextAction;
-        if(activeShiftOpt.isPresent()){
-            nextAction = "OUT";
-        } else {
-            Optional<Shift> plannedShiftOpt = shiftService.findShiftToStart(userExternalId, now);
-            System.out.println("Planned shift: " + plannedShiftOpt.orElse(null));
-            if (plannedShiftOpt.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "No tienes un turno activo ni un turno pendiente por iniciar en este horario."
-                );
-            }
-            nextAction = "IN";
+
+        String nextAction = shiftService.getPunchOptions(userExternalId, now).action();
+        if (nextAction == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "No tienes un turno activo ni un turno pendiente por iniciar en este horario.");
         }
         if (req.getExpectedAction() != null && !req.getExpectedAction().equalsIgnoreCase(nextAction)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "El estado de tu turno cambió. Revisa los botones y vuelve a marcar.");
         }
+
         AttendancePunch entity = AttendancePunch.builder()
             .siteId(nearestSite.id())
             .employeeId(employee.id())
@@ -666,29 +659,35 @@ public class AttendanceServiceImpl implements AttendanceService {
                     return "Último marcaje: " + date + " (" + action + ")";
                 })
                 .orElse("Sin marcaciones registradas.");
-        Optional<Shift> active = shiftService.findActiveShift(userExternalId, now);
-        if (active.isPresent()) {
-            return new AttendanceCardState (
-                AttendanceCardStatus.IN_PROGRESS,
-                "Registrar salida", "Turno en curso", lastPunchText
-            );
-        }
-        Optional<Shift> planned = shiftService.findShiftToStart(userExternalId, now);
-        if (planned.isPresent()) {
-            Shift shift = planned.get();
+
+        PunchOptions options = shiftService.getPunchOptions(userExternalId, now);
+
+        if (options.toStart().isPresent()) {
+            Shift shift = options.toStart().get();
             String startTime = shift.getStartTs()
                                     .atZoneSameInstant(zoneId)
                                     .format(DateTimeFormatter.ofPattern("HH:mm"));
-            String statusText = now.isBefore(shift.getStartTs()) 
+            String statusText = now.isBefore(shift.getStartTs())
                                     ? "Próximo turno inicia a las " + startTime
                                     : "Entrada pendiente: el turno comenzó a las " + startTime;
-            return new AttendanceCardState (
+            return new AttendanceCardState(
                 AttendanceCardStatus.CHECK_IN,
-                "Registrar entrada", statusText, lastPunchText);
+                "Registrar entrada", statusText, lastPunchText, null);
         }
-        return new AttendanceCardState (
-            AttendanceCardStatus.NO_SHIFT, "No hay turno", "No hay turno asignado", lastPunchText
-        );
+        if (options.toClose().isPresent()) {
+            return new AttendanceCardState(
+                AttendanceCardStatus.IN_PROGRESS,
+                "Registrar salida",
+                "Turno en curso",
+                lastPunchText,
+                options.toClose().get().getEndTs());
+        }
+        return new AttendanceCardState(
+                AttendanceCardStatus.NO_SHIFT,
+                "No hay turno",
+                "No hay turno asignado",
+                lastPunchText,
+                null);
     }
 
 }

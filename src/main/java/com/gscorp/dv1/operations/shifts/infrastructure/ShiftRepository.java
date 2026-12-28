@@ -324,6 +324,8 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                 @Param("shiftStatus") ShiftStatus status
         );
 
+        // Turno en curso que todavía se puede cerrar. No cuenta uno olvidado si la
+        // persona ya inició otro turno después.
         @Query("""
             SELECT s
             FROM Shift s
@@ -351,8 +353,15 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
             JOIN sa.employee e
             JOIN e.user u
             WHERE u.externalId = :userExternalId
-                AND s.status IN ('IN_PROGRESS')
+                AND s.status = 'IN_PROGRESS'
                 AND s.endTs >= :activeSince
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM Shift later
+                    WHERE later.assignment.employee = e
+                        AND later.startTs > s.startTs
+                        AND later.startExecutionTs IS NOT NULL
+                )
             ORDER BY s.startTs DESC, s.id ASC
             LIMIT 1
         """)
@@ -360,6 +369,7 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                 @Param("userExternalId") UUID userExternalId,
                 @Param("activeSince") OffsetDateTime activeSince
         );
+
 
         @Modifying(clearAutomatically = true, flushAutomatically = true)
         @Query("""

@@ -10,6 +10,8 @@ const TARGET_ACCURACY = 35;        // con esta precisión se acepta de inmediato
 const MAX_ACCURACY = 50;           // peor precisión aceptada al agotar la espera
 const GPS_WAIT_MS = 12000;
 const REQUEST_TIMEOUT_MS = 20000;
+const EARLY_OUT_MIN = 15;         // salida con más minutos de anticipación pide confirmar
+const LATE_OUT_MIN = 60;          // salida con más minutos de retraso pide confirmar
 const DASHBOARD_PATH = '/private/operations/dashboards/security-operator';
 
 let googleMapPromise = null;
@@ -17,6 +19,8 @@ let userMarkerInstance = null;
 let sitesList = [];
 let busy = false;      // hay una marcación o una ubicación en curso
 let located = false;   // la última ubicación estaba dentro del radio
+let cardState = null;  // último estado recibido del servidor
+let confirming = false; // hay una confirmación de salida abierta
 let disposed = false;  // el usuario ya salió de esta página
 
 const qs = (s) => document.querySelector(s);
@@ -35,11 +39,13 @@ document.addEventListener('fragment:will-unload', () => {
 function bindEvents() {
   const opts = { signal: lifecycle.signal };
   qs('#att-in')?.addEventListener('click', () => punch('IN'), opts);
-  qs('#att-out')?.addEventListener('click', () => punch('OUT'), opts);
+  qs('#att-out')?.addEventListener('click', () => requestPunchOut(), opts);
+  qs('#att-confirm-yes')?.addEventListener('click', () => { closeConfirm(); punch('OUT'); }, opts);
+  qs('#att-confirm-no')?.addEventListener('click', () => { closeConfirm(); syncAttendanceButtons(); }, opts);
   qs('#att-retry')?.addEventListener('click', () => locateAndSync(), opts);
   // Al volver a la app, el estado del turno pudo cambiar.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && located && !busy) syncAttendanceButtons();
+    if (document.visibilityState === 'visible' && located && !busy && !confirming) syncAttendanceButtons();
   }, opts);
 }
 
@@ -58,7 +64,27 @@ function setStatus(text, canRetry = false) {
   const status = qs('#att-status');
   const retry = qs('#att-retry');
   if (status) status.textContent = text;
-  if (retry) retry.hidden = !canRetry;
+  toggle(retry, canRetry);
+}
+
+// Se usan el atributo y la clase, por si el CSS del botón define su propio display.
+function toggle(element, visible) {
+  if (!element) return;
+  element.hidden = !visible;
+  element.classList.toggle('hidden', !visible);
+}
+
+function openConfirm(text) {
+  confirming = true;
+  setButtonsState(false, false);
+  const label = qs('#att-confirm-text');
+  if (label) label.textContent = text;
+  toggle(qs('#att-confirm'), true);
+}
+
+function closeConfirm() {
+  confirming = false;
+  if (!disposed) toggle(qs('#att-confirm'), false);
 }
 
 function notify(target, text, ms) {
@@ -144,6 +170,7 @@ async function syncAttendanceButtons() {
     const res = await fetchWithAuth('/api/attendance/attendance-card-state');
     if (!res?.ok) throw new Error(`Estado ${res?.status}`);
     const card = await res.json();
+    cardState = card;
     switch (card.status) {
       case 'CHECK_IN':
         setButtonsState(true, false);
@@ -162,6 +189,42 @@ async function syncAttendanceButtons() {
     setButtonsState(false, false);
     setStatus('No se pudo consultar el estado de tu turno.', true);
   }
+}
+
+// Texto de confirmación para una salida fuera de lo normal, o null si es normal.
+function checkOutWarning() {
+  if (!cardState?.shiftEndTs) return null;
+  const end = new Date(cardState.shiftEndTs);
+  const minutes = Math.round((end - Date.now()) / 60000);
+  const endText = formatDateTime(end);
+  if (minutes > EARLY_OUT_MIN) {
+    return `Tu turno termina el ${endText}: faltan ${formatDuration(minutes)}. ` +
+           'Si marcas la salida ahora, el turno quedará cerrado. ¿Quieres continuar?';
+  }
+  if (-minutes > LATE_OUT_MIN) {
+    return `Vas a cerrar el turno que terminó el ${endText}, con la hora de ahora como salida. ` +
+           '¿Quieres continuar?';
+  }
+  return null;
+}
+
+const formatDuration = (minutes) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');
+};
+
+const formatDateTime = (date) => {
+  const day = date.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' });
+  const time = date.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `${day} a las ${time}`;
+};
+
+function requestPunchOut() {
+  if (busy || disposed) return;
+  const warning = checkOutWarning();
+  if (warning && qs('#att-confirm')) openConfirm(warning);
+  else punch('OUT');
 }
 
 async function punch(kind) {

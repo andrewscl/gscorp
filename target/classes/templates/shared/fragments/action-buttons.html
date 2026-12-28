@@ -22,9 +22,20 @@
     </button>
 
     <button id="att-retry"
-            class="attendance-btn attendance-btn--secondary"
+            class="attendance-btn attendance-btn--secondary hidden"
             type="button"
             hidden>
             Reintentar
     </button>
+
+    <div id="att-confirm" class="attendance-actions__confirm hidden" role="alertdialog"
+         aria-labelledby="att-confirm-text" hidden>
+        <p id="att-confirm-text"></p>
+        <button id="att-confirm-yes" class="attendance-btn attendance-btn--secondary" type="button">
+            Sí, marcar salida
+        </button>
+        <button id="att-confirm-no" class="attendance-btn attendance-btn--primary" type="button">
+            Cancelar
+        </button>
+    </div>
 </div>

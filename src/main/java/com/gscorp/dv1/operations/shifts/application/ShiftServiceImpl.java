@@ -279,7 +279,7 @@ public class ShiftServiceImpl implements ShiftService {
         return projections.map(sp -> ShiftDto.fromProjection(sp, zoneId));
     }
 
-
+    @Override
     @Transactional(readOnly = true)
     public Optional<ShiftDto> getNextUnplannedShift (
                                     ZoneId zoneId,
@@ -295,6 +295,7 @@ public class ShiftServiceImpl implements ShiftService {
         return shiftOpt.map(shift -> ShiftDto.fromEntity(shift, zoneId));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<ShiftDto> getUpComingShiftsByShiftRequest(
                             ZoneId zoneId,
@@ -315,6 +316,7 @@ public class ShiftServiceImpl implements ShiftService {
     @Value("${attendance.early-checkin-minutes:45}")
     private long earlyCheckinMinutes;
 
+    @Override
     @Transactional(readOnly = true)
     public Optional<Shift> findShiftToStart(UUID userExternalId, OffsetDateTime ts) {
         return shiftRepository.findFirstShiftToAssign(
@@ -323,50 +325,45 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
     @Transactional
-    public Shift assignAndStartShift(UUID userExternalId, OffsetDateTime punchTs){
+    public Shift assignAndStartShift(UUID userExternalId, OffsetDateTime punchTs) {
         if (userExternalId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
         }
         if (punchTs == null) {
             throw new IllegalArgumentException("El timestamp de marcación es obligatorio");
         }
-        // Verificar si ya tiene un turno activo
-        Optional<Shift> activeShiftOpt = findActiveShift(userExternalId, punchTs);
-        if(activeShiftOpt.isPresent()) return activeShiftOpt.get();
-        Shift shift = findShiftToStart(userExternalId, punchTs)
-                .orElseThrow(() -> new IllegalStateException(
-                    "No se encontrao un turno asignado."
-                ));
+        Shift shift = getPunchOptions(userExternalId, punchTs).toStart()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                        "No tienes un turno por iniciar en este horario."));
         shift.setStatus(ShiftStatus.IN_PROGRESS);
         shift.setStartExecutionTs(punchTs);
         return shiftRepository.save(shift);
     }
 
     @Transactional
-    public Shift completeShift (UUID userExternalId, OffsetDateTime punchTs){
+    public Shift completeShift(UUID userExternalId, OffsetDateTime punchTs) {
         if (userExternalId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no autenticado");
         }
         if (punchTs == null) {
             throw new IllegalArgumentException("El timestamp de marcación es obligatorio");
         }
-        Optional<Shift> activeShiftOpt = findActiveShift(userExternalId, punchTs);
-        if(activeShiftOpt.isPresent()){
-            Shift shift = activeShiftOpt.get();
-            shift.setStatus(ShiftStatus.COMPLETED);
-            shift.setEndExecutionTs(punchTs);
-            return shiftRepository.save(shift);
-        }
-        throw new ResponseStatusException(HttpStatus.CONFLICT, 
-                                                "No tienes un turno en curso para cerrar.");
+        Shift shift = getPunchOptions(userExternalId, punchTs).toClose()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                        "No tienes un turno en curso para cerrar."));
+        shift.setStatus(ShiftStatus.COMPLETED);
+        shift.setEndExecutionTs(punchTs);
+        return shiftRepository.save(shift);
     }
 
+    @Override
     @Transactional
     public int markUncoveredShiftState(){
         return shiftRepository.markUncoveredShiftState(OffsetDateTime.now());
     }
 
 
+    @Override
     @Transactional(readOnly = true)
     public List<ShiftDto> getUpcomingShiftsForEmployee(
         SecurityUser securityUser,
@@ -461,7 +458,7 @@ public class ShiftServiceImpl implements ShiftService {
     }
 
 
-    @Value("${attendance.late-checkout-hours:4}")
+    @Value("${attendance.late-checkout-hours:12}")
     private long lateCheckoutHours;
 
     // Pasadas estas horas desde endTs, un turno en curso queda "por regularizar"
@@ -471,6 +468,22 @@ public class ShiftServiceImpl implements ShiftService {
     public Optional<Shift> findActiveShift(UUID userExternalId, OffsetDateTime ts) {
         return shiftRepository.findActiveShiftToAssign(
             userExternalId, ts.minusHours(lateCheckoutHours));
+    }
+
+    @Transactional(readOnly = true)
+    public PunchOptions getPunchOptions(UUID userExternalId, OffsetDateTime ts) {
+        Optional<Shift> toClose = shiftRepository.findActiveShiftToAssign(
+                userExternalId, ts.minusHours(lateCheckoutHours));
+        // Mientras el turno en curso no termine, solo se puede marcar su salida.
+        boolean running = toClose.isPresent() && !ts.isAfter(toClose.get().getEndTs());
+        Optional<Shift> toStart = running
+                ? Optional.empty()
+                : findShiftToStart(userExternalId, ts);
+        // Al abrirse la entrada siguiente ya no se puede marcar la salida anterior:
+        // ese turno queda por regularizar.
+        return toStart.isPresent()
+                ? new PunchOptions(Optional.empty(), toStart)
+                : new PunchOptions(toClose, toStart);
     }
 
 

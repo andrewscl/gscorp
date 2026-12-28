@@ -109,4 +109,7 @@ public interface ShiftService {
     Optional<Shift> findActiveShift(
         UUID userExternalId, OffsetDateTime ts);
 
+    PunchOptions getPunchOptions(
+        UUID userExternalId, OffsetDateTime ts);
+
 }
