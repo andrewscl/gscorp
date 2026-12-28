@@ -517,6 +517,48 @@ p {
 .private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td:nth-child(6) {
   width: 15%;
 }
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  background: #e5e7eb;
+  color: #374151;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge + .private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge {
+  margin-left: 0.35rem;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--unplanned {
+  background: #e5e7eb;
+  color: #374151;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--planned {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--in_progress {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--uncovered {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr td .shift-badge--cancelled {
+  background: #f3f4f6;
+  color: #6b7280;
+}
 .private-layout .main-content .content .hs-table.shifts-list .hs-table-container .table tbody tr.is-clickable {
   cursor: pointer;
 }

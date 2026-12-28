@@ -6,6 +6,7 @@
 @use '../../../abstracts/typography' as *;
 @use '../../../abstracts/alerts' as *;
 @use '../../../abstracts/tables/table' as *;
+@use '../../../abstracts/badges/shift-badge' as *;
 
 .private-layout{
     .main-content {
@@ -36,6 +37,9 @@
                                 td:nth-child(4) { width: 15%; }  
                                 td:nth-child(5) { width: 20%; }
                                 td:nth-child(6) { width: 15%; }
+                                td {
+                                    @include shift-badge();
+                                }
                                 &.is-clickable {
                                     cursor: pointer;
                                     &:hover { 

@@ -7,8 +7,11 @@
           <td th:text="${s.siteZoneName ?: '-'}">Zona</td>
           <td th:text="${s.shiftRequestCode ?: '-'}">TR001</td>
           <td th:text="${s.schedule ?: '-' }">20:00</td>
-          <td th:text="${s.status.displayName ?: '-' }">PLANNED</td>
-          <td th:text="${s.plannedEmployeeFullName ?: '-'}">Nombre empleado</td>
+          <td>
+            <span class="shift-badge"
+                th:classappend="${s.status != null ? 'shift-badge--' + s.status.name().toLowerCase() : ''}"
+                th:text="${s.status?.displayName ?: '-'}">Planificado</span>
+          </td>
           <td class="actions">
             <button type="button" class="btn btn-edit"
                     th:attr="data-path=@{/private/shifts/edit/{externalId}(externalId=${s.externalId})}"
