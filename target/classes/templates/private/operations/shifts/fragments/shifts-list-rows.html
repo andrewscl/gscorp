@@ -12,13 +12,6 @@
                 th:classappend="${s.status != null ? 'shift-badge--' + s.status.name().toLowerCase() : ''}"
                 th:text="${s.status?.displayName ?: '-'}">Planificado</span>
           </td>
-          <td class="actions">
-            <button type="button" class="btn btn-edit"
-                    th:attr="data-path=@{/private/shifts/edit/{externalId}(externalId=${s.externalId})}"
-                    th:if="${#authorization.expression('hasRole(''ADMINISTRATOR'')')}">
-              Editar
-            </button>
-          </td>
         </tr>
 
         <tr th:unless="${shifts != null and !shifts.isEmpty()}">
