@@ -331,7 +331,7 @@ public class ShiftServiceImpl implements ShiftService {
             throw new IllegalArgumentException("El timestamp de marcación es obligatorio");
         }
         // Verificar si ya tiene un turno activo
-        Optional<Shift> activeShiftOpt = shiftRepository.findActiveShiftToAssign(userExternalId);
+        Optional<Shift> activeShiftOpt = findActiveShift(userExternalId, punchTs);
         if(activeShiftOpt.isPresent()) return activeShiftOpt.get();
         Shift shift = findShiftToStart(userExternalId, punchTs)
                 .orElseThrow(() -> new IllegalStateException(
@@ -350,14 +350,15 @@ public class ShiftServiceImpl implements ShiftService {
         if (punchTs == null) {
             throw new IllegalArgumentException("El timestamp de marcación es obligatorio");
         }
-        Optional<Shift> activeShiftOpt = shiftRepository.findActiveShiftToAssign(userExternalId);
+        Optional<Shift> activeShiftOpt = findActiveShift(userExternalId, punchTs);
         if(activeShiftOpt.isPresent()){
             Shift shift = activeShiftOpt.get();
             shift.setStatus(ShiftStatus.COMPLETED);
             shift.setEndExecutionTs(punchTs);
             return shiftRepository.save(shift);
         }
-        return null;
+        throw new ResponseStatusException(HttpStatus.CONFLICT, 
+                                                "No tienes un turno en curso para cerrar.");
     }
 
     @Transactional
@@ -456,8 +457,21 @@ public class ShiftServiceImpl implements ShiftService {
                             : GeoDistanceCalculator.haversineMeters(
                                 punch.getLat(), punch.getLon(),
                                 s.getSiteLat().doubleValue(), s.getSiteLon().doubleValue());
-
         return new ShiftViewDto.Mark(ts, punch.getLat(), punch.getLon(), distance);
     }
+
+
+    @Value("${attendance.late-checkout-hours:4}")
+    private long lateCheckoutHours;
+
+    // Pasadas estas horas desde endTs, un turno en curso queda "por regularizar"
+    // y deja de bloquear la entrada siguiente.
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Shift> findActiveShift(UUID userExternalId, OffsetDateTime ts) {
+        return shiftRepository.findActiveShiftToAssign(
+            userExternalId, ts.minusHours(lateCheckoutHours));
+    }
+
 
 }

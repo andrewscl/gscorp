@@ -3,6 +3,7 @@ package com.gscorp.dv1.attendance.application;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,7 +33,6 @@ import com.gscorp.dv1.hr.employees.application.EmployeeService;
 import com.gscorp.dv1.hr.employees.web.dto.EmployeeSelectDto;
 import com.gscorp.dv1.operations.shifts.application.ShiftService;
 import com.gscorp.dv1.operations.shifts.infrastructure.Shift;
-import com.gscorp.dv1.operations.shifts.infrastructure.ShiftRepository;
 import com.gscorp.dv1.operations.sites.application.SiteService;
 import com.gscorp.dv1.operations.sites.web.dto.SiteDto;
 import com.gscorp.dv1.users.application.UserScopeService;
@@ -59,14 +59,15 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final EmployeeService employeeService;
     private final ZoneResolver zoneResolver;
     private final ClientService clientService;
-    private final ShiftRepository shiftRepository;
     private final ShiftService shiftService;
     private final UserScopeService userScopeService;
 
-    private static final double MAX_DIST_METERS = 250.0;
+    @Value("${attendance.geofence-meters:35}")
+    private double geofenceMeters;
+
     private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-
+    @Override
     @Transactional
     public AttendancePunchDto createPunch(
                                 UUID userExternalId,
@@ -107,21 +108,25 @@ public class AttendanceServiceImpl implements AttendanceService {
         String ip = req.getIp();
         String ua = req.getDeviceInfo();
         double dist = siteService.haversineMeters(lat, lon, siteLat, siteLon);
-        boolean ok  = dist <= MAX_DIST_METERS;
+        boolean ok  = dist <= geofenceMeters;
         // Buscar si existe un turno activo cubierto por el usuario
-        Optional<Shift> activeShiftOpt = shiftRepository.findActiveShiftToAssign(userExternalId);
+        Optional<Shift> activeShiftOpt = shiftService.findActiveShift(userExternalId, now);
         String nextAction;
         if(activeShiftOpt.isPresent()){
             nextAction = "OUT";
         } else {
             Optional<Shift> plannedShiftOpt = shiftService.findShiftToStart(userExternalId, now);
             System.out.println("Planned shift: " + plannedShiftOpt.orElse(null));
-            if(plannedShiftOpt.isEmpty()){
+            if (plannedShiftOpt.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No tienes un turno activo ni un turno pendiente por iniciar en este horario."
                 );
             }
             nextAction = "IN";
+        }
+        if (req.getExpectedAction() != null && !req.getExpectedAction().equalsIgnoreCase(nextAction)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "El estado de tu turno cambió. Revisa los botones y vuelve a marcar.");
         }
         AttendancePunch entity = AttendancePunch.builder()
             .siteId(nearestSite.id())
@@ -187,7 +192,6 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         return response;
     }
-
 
 
   @Transactional(readOnly = true)
@@ -642,6 +646,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         return new AttendanceSearchResult(result, fromDate, toDate);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public AttendanceCardState getAttendanceCardState(
                                 UUID userExternalId,
@@ -661,7 +666,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     return "Último marcaje: " + date + " (" + action + ")";
                 })
                 .orElse("Sin marcaciones registradas.");
-        Optional<Shift> active = shiftRepository.findActiveShiftToAssign(userExternalId);
+        Optional<Shift> active = shiftService.findActiveShift(userExternalId, now);
         if (active.isPresent()) {
             return new AttendanceCardState (
                 AttendanceCardStatus.IN_PROGRESS,

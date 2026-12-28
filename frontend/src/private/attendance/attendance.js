@@ -5,343 +5,304 @@ import { initMap } from '../../shared/maps/init-map.js';
 import { addAdvancedMarker } from '../../shared/maps/advanced-marker.js';
 import { displayAlert } from '../../shared/display-alert.js';
 
-let googleMapInstance = null;
+const MAX_DISTANCE_GEOFENCE = 35;  // metros máximos hasta el sitio
+const TARGET_ACCURACY = 35;        // con esta precisión se acepta de inmediato
+const MAX_ACCURACY = 50;           // peor precisión aceptada al agotar la espera
+const GPS_WAIT_MS = 12000;
+const REQUEST_TIMEOUT_MS = 20000;
+const DASHBOARD_PATH = '/private/operations/dashboards/security-operator';
+
+let googleMapPromise = null;
 let userMarkerInstance = null;
 let sitesList = [];
-const MAX_DISTANCE_GEOFENCE = 50;
+let busy = false;      // hay una marcación o una ubicación en curso
+let located = false;   // la última ubicación estaba dentro del radio
+let disposed = false;  // el usuario ya salió de esta página
 
-const qs  = (s) => document.querySelector(s);
+const qs = (s) => document.querySelector(s);
 const alertSuccess = qs('.alert-success');
 const alertError = qs('.alert-error');
 const alertWarning = qs('.alert-warning');
 const alertInfo = qs('.alert-info');
 
+// Al salir de la página, este módulo deja de tocar botones y de navegar.
+const lifecycle = new AbortController();
+document.addEventListener('fragment:will-unload', () => {
+  disposed = true;
+  lifecycle.abort();
+}, { once: true });
 
-(async function init() {
-  bindEvents();
-  await initComponent();
-  console.log('View attendance page initialized.');
-})();
+function bindEvents() {
+  const opts = { signal: lifecycle.signal };
+  qs('#att-in')?.addEventListener('click', () => punch('IN'), opts);
+  qs('#att-out')?.addEventListener('click', () => punch('OUT'), opts);
+  qs('#att-retry')?.addEventListener('click', () => locateAndSync(), opts);
+  // Al volver a la app, el estado del turno pudo cambiar.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && located && !busy) syncAttendanceButtons();
+  }, opts);
+}
 
+// ---------- Interfaz ----------
+
+function setButtonsState(inEnabled, outEnabled) {
+  if (disposed) return;
+  const btnIn = qs('#att-in');
+  const btnOut = qs('#att-out');
+  if (btnIn) btnIn.disabled = !inEnabled;
+  if (btnOut) btnOut.disabled = !outEnabled;
+}
+
+function setStatus(text, canRetry = false) {
+  if (disposed) return;
+  const status = qs('#att-status');
+  const retry = qs('#att-retry');
+  if (status) status.textContent = text;
+  if (retry) retry.hidden = !canRetry;
+}
+
+function notify(target, text, ms) {
+  if (!disposed) displayAlert(target, text, ms);
+}
+
+// ---------- Mapa (nunca bloquea los botones) ----------
 
 export const startViewMap = async (nearestSite) => {
-  const apiKey = googleMapsConfig.apiKey;
-
   try {
-    if (!googleMapInstance) {
-      console.log('Loading Google Maps API...');
-      await loadGoogleMapsAPI(apiKey);
-
-      googleMapInstance = await initMap('map', {
-        mapTypeId: 'hybrid',
-        zoom: 10,
-        center: {lat: -33.4489, lng: -70.6693}
-      });
+    if (!googleMapPromise) {
+      googleMapPromise = (async () => {
+        await loadGoogleMapsAPI(googleMapsConfig.apiKey);
+        return initMap('map', {
+          mapTypeId: 'hybrid',
+          zoom: 10,
+          center: { lat: -33.4489, lng: -70.6693 }
+        });
+      })();
     }
+    const map = await googleMapPromise;
+    if (disposed || !nearestSite) return { map };
 
-    if (!nearestSite) return { map: googleMapInstance};
-
-    if (userMarkerInstance){
-      userMarkerInstance.setMap(null);
-    }
-
-    userMarkerInstance = await addAdvancedMarker(googleMapInstance, nearestSite.name, nearestSite.lat, nearestSite.lon);
-
-// ⚡ MEJORA CRÍTICA: En lugar de fitBounds, centramos instantáneamente al zoom deseado
-    googleMapInstance.setCenter({ lat: parseFloat(nearestSite.lat), lng: parseFloat(nearestSite.lon) });
-    googleMapInstance.setZoom(17); // Zoom óptimo y rápido para geocercas
-
-    return { map: googleMapInstance, nearestSite, initialMarker: userMarkerInstance };
-
+    if (userMarkerInstance) userMarkerInstance.setMap(null);
+    userMarkerInstance = await addAdvancedMarker(map, nearestSite.name, nearestSite.lat, nearestSite.lon);
+    map.setCenter({ lat: parseFloat(nearestSite.lat), lng: parseFloat(nearestSite.lon) });
+    map.setZoom(17);
+    return { map, nearestSite, initialMarker: userMarkerInstance };
   } catch (error) {
-    console.error('[site-map.js] Error al cargar la API de Google Maps:'
-                                                                    , error);
+    googleMapPromise = null; // permite reintentar
+    console.error('[attendance] Error al cargar el mapa:', error);
   }
-}
+};
 
+// ---------- Flujo principal ----------
 
-async function initComponent() {
-  setButtonsState(null, null);
-  displayAlert(alertInfo,
-        'Conectando con el servicio de Georreferenciación...', 1500);
+async function locateAndSync() {
+  if (busy || disposed) return;
+  busy = true;
+  located = false;
+  setButtonsState(false, false);
+  setStatus('Obteniendo ubicación…');
+  startViewMap(null);
   try {
     await loadSites();
-    await startViewMap(null); 
-    await defineCurrentPosition();
-  } catch (e) {
-    console.error('[attendance] initComponent failed', e); 
-  }
-}
-
-async function syncAttendanceButtons() {
-  try {
-    const res = await fetchWithAuth('/api/attendance/attendance-card-state');
-    if (!res?.ok) throw new Error ('No se pudo obtener el estado del turno.');
-    const card = await res.json();
-    switch (card.status) {
-      case 'CHECK_IN':
-        setButtonsState(true, false);
-        break;
-      case 'IN_PROGRESS':
-        setButtonsState(false, true);
-        break;
-      case 'NO_SHIFT':
-      case 'COMPLETED':
-        setButtonsState(false, false);
-        break;
+    const { nearestSite } = await locateNearestSite();
+    if (disposed) return;
+    startViewMap(nearestSite);
+    if (nearestSite.distance > MAX_DISTANCE_GEOFENCE) {
+      setStatus(outOfRangeText(nearestSite), true);
+      return;
     }
+    located = true;
+    await syncAttendanceButtons();
   } catch (e) {
-    console.error('[attendance] syncAttendanceButtons failed', e);
-    displayAlert(alertError, 'Error al sincronizar el estado del usuario', 4000);
-    setButtonsState(false, false);
-  }
-}
-
-async function defineCurrentPosition() {
-  if (!navigator.geolocation) {
-    displayAlert(alertError, 'Geolocalización no soportada.', 3000);    
-    return;
-  }
-  displayAlert(alertInfo, 'Detectando el sitio mas cercano...', 3000);
-
-  try {
-      const pos = await getCurrentPosition();
-      console.log('[attendance] GPS precision:', pos.coords.accuracy);
-      if (!sitesList.length) {
-        displayAlert(alertError, 'No hay sitios configurados.', 3000);
-        return;
-      }
-      const nearestSite = getNearestSite(pos.coords.latitude,
-                                              pos.coords.longitude, sitesList);
-      if (nearestSite && nearestSite.distance <= MAX_DISTANCE_GEOFENCE) {
-        displayAlert(alertSuccess, `Estás en el sitio "${nearestSite.name}".
-                                          Puedes marcar asistencia aquí.`, 3000);
-      if(nearestSite){
-        await startViewMap(nearestSite);
-      }
-      await syncAttendanceButtons();
-      } else if (nearestSite) {
-        displayAlert(alertInfo, `El sitio más cercano es "${nearestSite.name}" a
-            ${nearestSite.distance.toFixed(1)} metros. Acércate para marcar.`, 5000);
-        if(nearestSite){
-        await startViewMap(nearestSite);
-        }
-        setTimeout(() => navigateTo('/private/operations/dashboards/security-operator'), 3000);
-      } else {
-        displayAlert(alertError, 'No se encontró ningún sitio cercano.', 5000);
-      }
-  } catch (e) {
-    displayAlert(alertError, 'No fue posible obtener la ubicación: '
-                      + (e.message || 'Tiempo de espera agotado.'), 5000);
+    console.error('[attendance] locateAndSync', e);
+    setStatus(e?.message || 'No fue posible obtener la ubicación.', true);
+  } finally {
+    busy = false;
   }
 }
 
 async function loadSites() {
+  const res = await fetchWithAuth('/api/sites/user-sites', { credentials: 'same-origin' });
+  if (!res?.ok) throw new Error('No se pudo cargar la lista de sitios. Reintenta.');
+  sitesList = await res.json();
+  if (!sitesList.length) throw new Error('No tienes sitios configurados.');
+}
+
+async function locateNearestSite() {
+  const pos = await getCurrentPosition();
+  const nearestSite = getNearestSite(pos.coords.latitude, pos.coords.longitude, sitesList);
+  if (!nearestSite) throw new Error('No se encontró ningún sitio con coordenadas.');
+  return { pos, nearestSite };
+}
+
+const outOfRangeText = (site) =>
+  `El sitio más cercano es "${site.name}", a ${site.distance.toFixed(0)} m. ` +
+  `Debes estar a ${MAX_DISTANCE_GEOFENCE} m o menos para marcar.`;
+
+async function syncAttendanceButtons() {
   try {
-    const res = await fetchWithAuth('/api/sites/user-sites', { credentials: 'same-origin' });
-    if (!res.ok) throw new Error(`Error cargando sitios: ${res.status}`);
-    sitesList = await res.json();
+    const res = await fetchWithAuth('/api/attendance/attendance-card-state');
+    if (!res?.ok) throw new Error(`Estado ${res?.status}`);
+    const card = await res.json();
+    switch (card.status) {
+      case 'CHECK_IN':
+        setButtonsState(true, false);
+        setStatus(card.statusText || 'Puedes marcar tu entrada.');
+        break;
+      case 'IN_PROGRESS':
+        setButtonsState(false, true);
+        setStatus(card.statusText || 'Turno en curso. Puedes marcar tu salida.');
+        break;
+      default:
+        setButtonsState(false, false);
+        setStatus(card.statusText || 'No tienes un turno para marcar en este horario.', true);
+    }
   } catch (e) {
-    console.error("No se pudo cargar la lista de sitios:", e);
-    sitesList = [];
+    console.error('[attendance] syncAttendanceButtons', e);
+    setButtonsState(false, false);
+    setStatus('No se pudo consultar el estado de tu turno.', true);
   }
 }
 
 async function punch(kind) {
-    const actionWidget = qs('#att-widget');
-    const endpoint = actionWidget?.dataset.punchEndpoint || '/api/attendance/punch';
-    try {
-      setButtonsState(false, false);
-      displayAlert(alertInfo, 'Obteniendo ubicación precisa, espera unos segundos...', 5000);
-      const pos = await getCurrentPosition();
-      const nearestSite = getNearestSite(pos.coords.latitude, pos.coords.longitude, sitesList);
-      if (!nearestSite || nearestSite.distance > MAX_DISTANCE_GEOFENCE) {
-        displayAlert(alertWarning,
-                `No puede marcar asistencia: está a ${nearestSite ? nearestSite.distance.toFixed(1) :
-                                                  'N/A'} metros del sitio más cercano (máx 35m).`, 3000);
-        await syncAttendanceButtons();
-        return;
-      } else {
-        displayAlert(alertInfo, `Marcando asistencia en el sitio: ${nearestSite.name}`, 3000);
-      }
-      const payload = {
+  if (busy || disposed) return;
+  busy = true;
+  setButtonsState(false, false);
+  setStatus('Verificando ubicación…');
+  try {
+    const { pos, nearestSite } = await locateNearestSite();
+    if (disposed) return;
+    if (nearestSite.distance > MAX_DISTANCE_GEOFENCE) {
+      located = false;
+      notify(alertWarning, outOfRangeText(nearestSite), 5000);
+      setStatus(outOfRangeText(nearestSite), true);
+      return;
+    }
+    setStatus(`Registrando ${kind === 'IN' ? 'entrada' : 'salida'} en ${nearestSite.name}…`);
+    const data = await sendPunch(kind, pos);
+
+    const hora = data.ts
+      ? ' a las ' + new Date(data.ts).toLocaleTimeString('es-CL', { hour12: false }) : '';
+    const text = `${data.action === 'OUT' ? 'Salida' : 'Entrada'} registrada${hora}. ✅`;
+    notify(alertSuccess, text, 3000);
+    setStatus(text);
+    setTimeout(() => { if (!disposed) navigateTo(DASHBOARD_PATH); }, 1500);
+  } catch (e) {
+    console.error('[attendance] punch', e);
+    notify(alertError, 'Error en marcación: ' + (e?.message || 'desconocido'), 5000);
+    // El servidor pudo haber guardado la marcación: se muestra su estado real.
+    if (!disposed) await syncAttendanceButtons();
+  } finally {
+    busy = false;
+  }
+}
+
+async function sendPunch(kind, pos) {
+  const endpoint = qs('#att-widget')?.dataset.punchEndpoint || '/api/attendance/punch';
+  const ac = new AbortController();
+  const timer = setTimeout(
+    () => ac.abort(new Error('El servidor tardó demasiado. Revisa el estado antes de reintentar.')),
+    REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetchWithAuth(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        expectedAction: kind,
         clientTs: new Date().toISOString(),
         lat: pos.coords.latitude,
         lon: pos.coords.longitude,
         accuracy: pos.coords.accuracy,
-        clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
-      };
-      displayAlert(alertInfo, 'Registrando asistencia...', 3000);
-      // Timeout de red (20s)
-      const ac = new AbortController();
-      const t  = setTimeout(() => ac.abort('timeout'), 20000);
-      const res = await fetchWithAuth(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: ac.signal,
-        credentials: 'same-origin'
-      }).finally(() => clearTimeout(t));
-
-      let resData = {};
-      try {
-        resData = await res.json();
-      } catch {
-        try { resData = { textFallback: await res.text() }; } catch {}
-      }
-
-      if (!res.ok) {
-        let reason = `Error ${res.status}`;
-        if (resData?.error) {
-          reason = resData.error + (resData.details ? `: ${resData.details}` : '');
-        } else if (resData?.textFallback) {
-          reason = resData.textFallback;
-        }
-        throw new Error(reason);
-      }
-      const hora = resData.ts ? new Date(resData.ts).toLocaleTimeString('es-CL', { hour12: false }) : '';
-      const distancia = typeof resData.distanceM === 'number' ? `${resData.distanceM} metros` : '';
-      displayAlert(alertSuccess, `Marcación registrada correctamente${hora ? ' a las ' + hora :
-                                          ''}${distancia ? ' a ' + distancia : ''}. ✅`, 3000);
-      setTimeout(() => navigateTo('/private/operations/dashboards/security-operator'), 1500);
-    } catch (e) {
-      displayAlert(alertError, 'Error en marcación: ' + (e?.message || 'desconocido'), 3000);
-      await syncAttendanceButtons();
+        clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      }),
+      signal: ac.signal,
+      credentials: 'same-origin'
+    });
+    if (!res) throw new Error('Sin respuesta del servidor.');
+    const raw = await res.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch { /* respuesta que no es JSON */ }
+    if (!res.ok) {
+      throw new Error(data.details || data.message || data.error || `Error ${res.status}`);
     }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-function setButtonsState(inStatus, outStatus) {
-    const btnIn = qs('#att-in');
-    const btnOut = qs('#att-out');
+// ---------- Ubicación ----------
 
-    if (btnIn) {
-      if(inStatus === null) {
-        btnIn.classList.add('hidden');
-        btnIn.hidden = true;
-      } else {
-        btnIn.classList.remove('hidden');
-        btnIn.hidden = false;
-        btnIn.disabled = !inStatus;
-      }
-    }
-
-    if (btnOut) {
-      if(outStatus === null) {
-        btnOut.classList.add('hidden');
-        btnOut.hidden = true;
-      } else {
-        btnOut.classList.remove('hidden');
-        btnOut.hidden = false;
-        btnOut.disabled = !outStatus;
-      }
-    }
-}
-
-// Inicializar botones
-function bindEvents() {
-    const btnIn = qs('#att-in');
-    const btnOut = qs('#att-out');
-    if (btnIn) {
-      btnIn.addEventListener('click', () => punch('IN'));
-    }
-    if (btnOut) {
-      btnOut.addEventListener('click', () => {
-          punch('OUT');
-      }); 
-    }
-}
-
-//Funciones de utilidad operativa
 function getDistanceMeters(lat1, lon1, lat2, lon2) {
-  // Fórmula Haversine
-  const R = 6371000; // Radio tierra en metros
-  const toRad = x => x * Math.PI / 180;
+  const R = 6371000;
+  const toRad = (x) => x * Math.PI / 180;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return R * c;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function getNearestSite(userLat, userLon, sites) {
   let nearest = null;
-  let minDistance = Infinity;
   for (const site of sites) {
     if (typeof site.lat !== 'number' || typeof site.lon !== 'number') continue;
-    const d = getDistanceMeters(userLat, userLon, site.lat, site.lon);
-    if (d < minDistance) {
-      minDistance = d;
-      nearest = { ...site, distance: d };
-    }
+    const distance = getDistanceMeters(userLat, userLon, site.lat, site.lon);
+    if (!nearest || distance < nearest.distance) nearest = { ...site, distance };
   }
   return nearest;
 }
 
-const getCurrentPosition = ({
-  targetAccuracy = 50,
-  maxAccuracy = MAX_DISTANCE_GEOFENCE,
-  waitMs = 5000,
-} = {} ) => new Promise((resolve, reject) => {
-  if (!navigator.geolocation){
-    reject(new Error('Geolocalización no soportada'));
-    return;
-  }
-
-  let watchId = null;
-  let timerId = null;
-  let bestPosition = null;
-  let finished = false;
-
-  const finish = (callback, value) => {
-    if(finished) return;
-    finished = true;
-    if(watchId !== null) {
-      navigator.geolocation.clearWatch(watchId);
-    }
-    if(timerId !== null) {
-      clearTimeout(timerId);
-    }
-    callback(value);
-  };
-  watchId = navigator.geolocation.watchPosition(
-    (position) => {
-      if(
-        !bestPosition ||
-        position.coords.accuracy < bestPosition.coords.accuracy
-      ) {
-        bestPosition = position;
-        console.log('[attendance] New best position:', position.coords.accuracy);
-      }
-      if(position.coords.accuracy <= targetAccuracy) {
-        finish(resolve, position);
-      }
-    },
-    (error) => {
-      finish(
-        reject, new Error(error.message || 'No se pudo obtener ubicación')
-      );
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: waitMs + 5000, // 5 segundos extra para el timeout
-      maximumAge: 0
-    }
-  );
-  timerId = setTimeout(() => {
-    if(!bestPosition) {
-      finish(reject, new Error('No se pudo obtener ubicación'));
+function getCurrentPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Este dispositivo no permite obtener la ubicación.'));
       return;
     }
-    if(bestPosition.coords.accuracy > maxAccuracy) {
-      finish(reject, new Error(
-            `Ubicación imprecisa (±${Math.round(bestPosition.coords.accuracy)} m). ` +
-            'Activa la ubicación precisa y vuelve a intentar en un lugar abierto.'
-          )
-        );
-        return;
-    }
-    finish(resolve, bestPosition);
-  }, waitMs);
-});
+    let best = null;
+    let done = false;
+    let watchId = null;
+    let timerId = null;
+
+    const finish = (callback, value) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timerId);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      callback(value);
+    };
+
+    timerId = setTimeout(() => {
+      if (!best) {
+        finish(reject, new Error('No se pudo obtener tu ubicación. Revisa que el GPS esté activo.'));
+      } else if (best.coords.accuracy > MAX_ACCURACY) {
+        finish(reject, new Error(
+          `Ubicación imprecisa (±${Math.round(best.coords.accuracy)} m). ` +
+          'Activa la ubicación precisa y reintenta en un lugar abierto.'));
+      } else {
+        finish(resolve, best);
+      }
+    }, GPS_WAIT_MS);
+
+    watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        if (!best || position.coords.accuracy < best.coords.accuracy) best = position;
+        if (position.coords.accuracy <= TARGET_ACCURACY) finish(resolve, position);
+      },
+      (error) => {
+        // Solo el permiso denegado es definitivo; los demás errores pueden recuperarse.
+        if (error.code === 1) {
+          finish(reject, new Error('Debes permitir el acceso a tu ubicación para marcar.'));
+        }
+      },
+      { enableHighAccuracy: true, timeout: GPS_WAIT_MS, maximumAge: 0 }
+    );
+  });
+}
+
+// ---------- Inicio (al final, con todo ya definido) ----------
+
+(async function init() {
+  bindEvents();
+  await locateAndSync();
+})();

@@ -1,18 +1,30 @@
 <div th:fragment="action-buttons(endpoint, inText, outText)"
-     th:data-punch-endpoint="${endpoint}" 
+     id="att-widget"
+     th:data-punch-endpoint="${endpoint}"
      class="attendance-actions">
-     
+
+    <p id="att-status" class="attendance-actions__status" role="status">Obteniendo ubicación…</p>
+
     <button id="att-in"
             th:text="${inText}"
-            class="attendance-btn attendance-btn--primary" 
-            type="button">
+            class="attendance-btn attendance-btn--primary"
+            type="button"
+            disabled>
             Marcar entrada
     </button>
-    
-    <button id="att-out" 
+
+    <button id="att-out"
             th:text="${outText}"
-            class="attendance-btn attendance-btn--secondary" 
-            type="button">
+            class="attendance-btn attendance-btn--secondary"
+            type="button"
+            disabled>
             Marcar salida
+    </button>
+
+    <button id="att-retry"
+            class="attendance-btn attendance-btn--secondary"
+            type="button"
+            hidden>
+            Reintentar
     </button>
 </div>

@@ -334,7 +334,8 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
                 AND s.startTs <= :windowEnd
                 AND s.endTs >= :punchTs
                 AND s.status IN ('PLANNED', 'UNCOVERED')
-            ORDER BY s.startTs ASC
+            ORDER BY s.startTs DESC, s.id ASC
+            LIMIT 1
         """)
         Optional<Shift> findFirstShiftToAssign(
                 @Param("userExternalId") UUID userExternalId,
@@ -350,11 +351,14 @@ public interface ShiftRepository extends JpaRepository<Shift, Long>{
             JOIN sa.employee e
             JOIN e.user u
             WHERE u.externalId = :userExternalId
-            AND s.status IN ('IN_PROGRESS')
-            ORDER BY s.startTs DESC
+                AND s.status IN ('IN_PROGRESS')
+                AND s.endTs >= :activeSince
+            ORDER BY s.startTs DESC, s.id ASC
+            LIMIT 1
         """)
         Optional<Shift> findActiveShiftToAssign(
-                @Param("userExternalId") UUID userExternalId
+                @Param("userExternalId") UUID userExternalId,
+                @Param("activeSince") OffsetDateTime activeSince
         );
 
         @Modifying(clearAutomatically = true, flushAutomatically = true)

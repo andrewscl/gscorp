@@ -106,4 +106,7 @@ public interface ShiftService {
         UUID shiftExternalId
     );
 
+    Optional<Shift> findActiveShift(
+        UUID userExternalId, OffsetDateTime ts);
+
 }
