@@ -1,31 +1,100 @@
 // Hoja completa del detalle de turno: no depende de la del detalle de ronda.
 .view-shift {
-    .pp-card { padding: 1.25rem; background: #fff; border: 1px solid #e3e6ea; border-radius: 0.75rem; }
+    .pp-card {
+      padding: 1.25rem;
+      background: #fff;
+      border: 1px solid #e3e6ea;
+      border-radius: 0.75rem;
+      .pp-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        &__title { 
+          margin: 0;
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: #202124;
+        }
+          &__sub {
+            margin: 0.25rem 0 0;
+            font-size: 0.875rem;
+            color: #5f6368;
+          }
+        .pp-badge {
+            flex-shrink: 0; padding: 0.25rem 0.75rem; border-radius: 999px;
+            font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+            &--ok    { background: #e6f4ea; color: #137333; }
+            &--info  { background: #e8f0fe; color: #1a56c4; }
+            &--warn  { background: #fef7e0; color: #b06000; }
+            &--bad   { background: #fce8e6; color: #b3261e; }
+            &--muted { background: #eceff1; color: #5f6368; }
+        }
+      }
+      .pp-grid {
+        display: grid; 
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 1.25rem; 
+        margin-top: 1.25rem;
+        @media (max-width: 768px) { 
+          grid-template-columns: minmax(0, 1fr); 
+        }
+        .pp-label {
+          margin: 0 0 0.5rem; 
+          font-size: 0.8125rem; 
+          font-weight: 600; 
+          color: #5f6368;
+        }
+        .detail-section {
+          .vs-guard {
+              display: flex; 
+              align-items: center; 
+              gap: 1rem;
+              &[hidden] { display: none; }
+              &__text { display: flex; flex-direction: column; min-width: 0; }
+              &__name { font-size: 1.0625rem; font-weight: 600; color: #202124; }
+              &__role { font-size: 0.875rem; color: #5f6368; }
+          }
+          .pp-summary {
+              display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+              gap: 0.75rem; margin-top: 1rem;
+          }
+          section {
+              margin-top: 1.25rem;
+          }
+        }
+        aside {
+          .pp-map { 
+            height: 20rem; 
+            background: #f3f4f6; 
+            border-radius: 0.75rem; 
+            overflow: hidden; 
+          }
+          .vs-legend {
+              list-style: none; 
+              margin: 0.5rem 0 0; 
+              padding: 0;
+              font-size: 0.8125rem; 
+              line-height: 1.6; 
+              color: #5f6368;
+          }
+        }
+      }
+    }
 
-    // Encabezado
-    .pp-head {
-        display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
-        &__title { margin: 0; font-size: 1.125rem; font-weight: 600; color: #202124; }
-        &__sub { margin: 0.25rem 0 0; font-size: 0.875rem; color: #5f6368; }
-    }
-    .pp-badge {
-        flex-shrink: 0; padding: 0.25rem 0.75rem; border-radius: 999px;
-        font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
-        &--ok    { background: #e6f4ea; color: #137333; }
-        &--info  { background: #e8f0fe; color: #1a56c4; }
-        &--warn  { background: #fef7e0; color: #b06000; }
-        &--bad   { background: #fce8e6; color: #b3261e; }
-        &--muted { background: #eceff1; color: #5f6368; }
+    // Foto ampliada
+    .pp-viewer {
+        position: fixed; inset: 0; margin: auto; padding: 1rem; border: 0; border-radius: 0.75rem;
+        max-width: min(90vw, 40rem); text-align: center;
+        &::backdrop { background: rgba(0, 0, 0, 0.6); }
+        img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 0.5rem; }
+        p { margin: 0.5rem 0 0; font-size: 0.875rem; color: #202124; }
+        &__close {
+            display: block; margin: 0 0 0.5rem auto; padding: 0.25rem 0.5rem;
+            border: 0; background: none; font-size: 1rem; cursor: pointer;
+        }
     }
 
-    // Guardia
-    .vs-guard {
-        display: flex; align-items: center; gap: 1rem; margin-top: 1rem;
-        &[hidden] { display: none; }
-        &__text { display: flex; flex-direction: column; min-width: 0; }
-        &__name { font-size: 1.0625rem; font-weight: 600; color: #202124; }
-        &__role { font-size: 0.875rem; color: #5f6368; }
-    }
     .vs-avatar {
         display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         width: 5rem; height: 5rem; padding: 0; border: 0; border-radius: 50%; overflow: hidden;
@@ -36,11 +105,6 @@
         &:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
     }
 
-    // Entrada, salida y tiempo en el sitio
-    .pp-summary {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-        gap: 0.75rem; margin-top: 1rem;
-    }
     .pp-metric {
         padding: 0.625rem 0.8rem; background: #f3f4f6; border-radius: 0.5rem;
         &__label { font-size: 0.75rem; color: #5f6368; }
@@ -48,14 +112,6 @@
     }
     .vs-metric__note { display: block; margin-top: 0.125rem; font-size: 0.75rem; color: #5f6368; }
     .pp-empty { margin: 0; font-size: 0.875rem; color: #5f6368; }
-
-    // Columnas: actividad y mapa
-    .pp-grid {
-        display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-        gap: 1.25rem; margin-top: 1.25rem;
-        @media (max-width: 768px) { grid-template-columns: minmax(0, 1fr); }
-    }
-    .pp-label { margin: 0 0 0.5rem; font-size: 0.8125rem; font-weight: 600; color: #5f6368; }
 
     .pp-item {
         display: flex; gap: 0.625rem; padding: 0.75rem 0; border-top: 1px solid #e3e6ea;
@@ -72,23 +128,7 @@
         &__meta { margin: 0.125rem 0 0; font-size: 0.75rem; color: #5f6368; }
     }
 
-    .pp-map { height: 20rem; background: #f3f4f6; border-radius: 0.75rem; overflow: hidden; }
-    .vs-legend {
-        list-style: none; margin: 0.5rem 0 0; padding: 0;
-        font-size: 0.8125rem; line-height: 1.6; color: #5f6368;
-    }
     .vs-map-error { padding: 1rem; }
 
-    // Foto ampliada
-    .pp-viewer {
-        position: fixed; inset: 0; margin: auto; padding: 1rem; border: 0; border-radius: 0.75rem;
-        max-width: min(90vw, 40rem); text-align: center;
-        &::backdrop { background: rgba(0, 0, 0, 0.6); }
-        img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 0.5rem; }
-        p { margin: 0.5rem 0 0; font-size: 0.875rem; color: #202124; }
-        &__close {
-            display: block; margin: 0 0 0.5rem auto; padding: 0.25rem 0.5rem;
-            border: 0; background: none; font-size: 1rem; cursor: pointer;
-        }
-    }
+
 }
