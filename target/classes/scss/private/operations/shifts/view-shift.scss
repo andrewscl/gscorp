@@ -1,4 +1,5 @@
-// Hoja completa del detalle de turno: no depende de la del detalle de ronda.
+@use '../../../abstracts/buttons/footer-buttons' as * ;
+
 .view-shift {
     .pp-card {
       padding: 1.25rem;
@@ -130,5 +131,7 @@
 
     .vs-map-error { padding: 1rem; }
 
-
+    .footer-actions {
+      @include footer();
+    }
 }
