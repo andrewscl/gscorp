@@ -1,4 +1,4 @@
-    package com.gscorp.dv1.operations.shiftrequests.application;
+package com.gscorp.dv1.operations.shiftrequests.application;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -15,12 +15,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -144,36 +144,33 @@ public class ShiftRequestServiceImpl implements ShiftRequestService {
                 CreateShiftRequest req,
                 UUID userExternalId) {
 
-        System.out.println("=== CREATE SHIFT REQUEST ===");
-        System.out.println("req: " + req);
-
-        try{
-
         LocalDate start = req.startDate();
-        LocalDate end = req.endDate() != null ? req.endDate() : start;
-        if (end.isBefore(start)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha de fin no puede ser anterior a la fecha de inicio");
+        LocalDate end = req.endDate();
+        if (start == null || end == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Las fechas de inicio y fin son obligatorias");
         }
-        UUID siteExternalId = req.siteExternalId();
+        if (end.isBefore(start)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La fecha de fin no puede ser anterior a la fecha de inicio");
+        }
+        if (req.schedules() == null || req.schedules().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Debe ingresar al menos un tramo de horario");
+        }
         ProjectScope scope = userScopeService.getProjectScope();
         Site site = siteService.findByExternalId(
-                        scope.ignoreFilter(), scope.projectIds(), siteExternalId)
+                        scope.ignoreFilter(), scope.projectIds(), req.siteExternalId())
                             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Site no encontrado"));
         SiteZone siteZone = siteZoneService.findByExternalId(req.siteZoneExternalId());
-        System.out.println("Buscando siteZone: " + req.siteZoneExternalId());
-        ShiftPattern shiftPattern = shiftPatternService.findByExternalId(req.shiftPatternExternalId());
-        System.out.println("Buscando shiftPattern: " + req.shiftPatternExternalId());
-        ShiftRequest saved = buildAndSaveShiftRequestWithRetries(req, site, siteZone, shiftPattern, start, end);
-        ShiftRequest enriched = shiftRequestRepository.findByIdWithSiteAndSchedules(saved.getId())
-                .orElse(saved);
-        System.out.println("=== CREATE SHIFT REQUEST SUCCESS ===");
-        System.out.println("enriched: " + enriched);
-        return ShiftRequestDtoWithSchedules.fromEntity(enriched);
-
-        } catch (Exception e) {
-            log.error("Error creating shift request: {}", e.getMessage(), e);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al crear la solicitud de turno: " + e.getMessage(), e);
+        if (siteZone == null || !siteZone.getSite().getId().equals(site.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La zona no pertenece al sitio");
         }
+        ShiftPattern shiftPattern = shiftPatternService.findByExternalId(req.shiftPatternExternalId());
+        if (shiftPattern == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sistema de turno no encontrado");
+        }
+        return buildAndSaveShiftRequestWithRetries(req, site, siteZone, shiftPattern, start, end);
     }
 
     private ShiftRequest buildAndSaveShiftRequest(CreateShiftRequest req,
@@ -237,37 +234,36 @@ public class ShiftRequestServiceImpl implements ShiftRequestService {
     }
 
 
-    private ShiftRequest buildAndSaveShiftRequestWithRetries(CreateShiftRequest req,
-                                                                Site site,
-                                                                SiteZone siteZone,
-                                                                ShiftPattern shiftPattern,
-                                                                LocalDate start,
-                                                                LocalDate end) {
-        final int MAX_ATTEMPTS = 3;
-        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    private ShiftRequestDtoWithSchedules buildAndSaveShiftRequestWithRetries(
+            CreateShiftRequest req, Site site, SiteZone siteZone,
+            ShiftPattern shiftPattern, LocalDate start, LocalDate end) {
+        final int maxAttempts = 3;
+        TransactionTemplate newTx = new TransactionTemplate(transactionTemplate.getTransactionManager());
+        newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                //Ejecutar el intento dentro de su propia transacción
-                return transactionTemplate.execute(status -> {
-                    return buildAndSaveShiftRequest(req, site, siteZone, shiftPattern, start, end);
+                return newTx.execute(status -> {
+                    ShiftRequest saved = buildAndSaveShiftRequest(
+                            req, site, siteZone, shiftPattern, start, end);
+                    shiftRequestRepository.flush();
+                    return ShiftRequestDtoWithSchedules.fromEntity(saved);
                 });
-            } catch (DataIntegrityViolationException dive) {
-                if (attempt == MAX_ATTEMPTS) {
-                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo generar un código único para la solicitud de turno", dive);
+            } catch (DataIntegrityViolationException e) {
+                if (!isUniqueViolation(e)) throw e;
+                log.warn("Código de solicitud repetido (intento {}/{})", attempt, maxAttempts, e);
+                if (attempt == maxAttempts) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "No se pudo generar un código único. Intente nuevamente.", e);
                 }
-                // else continuar y reintentar (el helper volverá a calcular next code)
-            } catch (IncorrectResultSizeDataAccessException irsdae) {
-                // la query de lastCode devolvió >1 fila; reintentar (posible estado inconsistente momentáneo)
-                log.warn("IncorrectResultSize al obtener lastCode (intento {}/{}). Reintentando...", attempt, MAX_ATTEMPTS, irsdae);
-                if (attempt == MAX_ATTEMPTS) {
-                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al calcular el código del requerimiento (result size mismatch).", irsdae);
-                }
-            } catch (RuntimeException rte) {
-                // cualquier runtime inesperado: rethrow (o decidir si reintentar)
-                log.error("Error inesperado al crear ShiftRequest (intento {}/{}): {}", attempt, MAX_ATTEMPTS, rte.getMessage(), rte);
-                throw rte;
             }
         }
-        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo crear la solicitud de turno");
+        throw new IllegalStateException("No se pudo crear la solicitud de turno");
+    }
+
+    private static boolean isUniqueViolation(DataIntegrityViolationException e) {
+        return e.getCause() instanceof org.hibernate.exception.ConstraintViolationException cve
+                && "23505".equals(cve.getSQLState());
     }
 
 

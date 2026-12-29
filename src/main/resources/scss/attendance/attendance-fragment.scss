@@ -57,9 +57,9 @@
   }
 
 
-  .attendance-actions{
-    display: flex;
-    justify-content: center;
+  .attendance-actions {
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 1rem;
     padding: 15px;
     background: $background-color;
@@ -67,19 +67,48 @@
     border-bottom-left-radius: 12px;
     border-bottom-right-radius: 12px;
     @include montserrat-font($size: 1.5rem, $weight: 700);
-    .attendance-btn{
-      @include btn-primary-variant (
-                $bg-color: #3498db,
-                $color: #fff,
-                $padding: 1.25rem 1.5rem,
-                $border-radius: 0.5rem);
-    flex: 1;
-    min-width: 0;
-    };
 
-    &.hidden{
+    &__status,
+    &__confirm p {
+      margin: 0;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    &__confirm {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .attendance-btn {
+      @include btn-primary-variant(
+        $bg-color: #3498db,
+        $color: #fff,
+        $padding: 1.25rem 1.5rem,
+        $border-radius: 0.5rem
+      );
+      & {
+        width: 100%;
+        margin: 0;
+        box-sizing: border-box;
+      }
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    &.hidden,
+    .hidden,
+    [hidden] {
+      display: none !important;
+    }
+
+    &:has(> .attendance-actions__confirm:not([hidden])) > .attendance-btn {
       display: none;
     }
+
   }
 
   .alert-container {

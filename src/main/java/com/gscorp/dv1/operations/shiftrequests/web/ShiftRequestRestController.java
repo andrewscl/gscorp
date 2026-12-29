@@ -74,37 +74,18 @@ public class ShiftRequestRestController {
             @Valid @RequestBody CreateShiftRequest req,
             @AuthenticationPrincipal SecurityUser securityUser,
             UriComponentsBuilder ucb) {
-        System.out.println("=== CONTROLLER: createShiftRequest ===");
-        System.out.println("req recibido: " + req);
-        System.out.println("securityUser: " + securityUser);
-
-        try {
 
         UUID userExternalId = securityUser.getUser().getExternalId();
         ShiftRequestDtoWithSchedules dto = shiftRequestService
                                                 .createShiftRequest(req, userExternalId);
-        System.out.println("DTO: " + dto);
-        UUID externalId = dto != null ? dto.externalId() : null;
-        if (externalId != null) {
-            URI uri = ucb.path("/api/shift-requests/{externalId}")
-                        .buildAndExpand(externalId)
-                        .toUri();
-            return ResponseEntity.created(uri).body(dto);
-        } else {
-            return ResponseEntity.status(HttpStatus.CREATED).body(dto);
-        }
-
-        } catch (Exception e) {
-            System.out.println("=== ERROR CREATING SHIFT REQUEST ===");
-            log.error("Error creating shift request: {}", e.getMessage(), e);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error al crear la solicitud de turno: " + e.getMessage(), e);
-
-        }
+        URI uri = ucb.path("/api/shift-requests/{externalId}")
+                    .buildAndExpand(dto.externalId())
+                    .toUri();
+        return ResponseEntity.created(uri).body(dto);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidationError(MethodArgumentNotValidException e) {
-        System.err.println("=== VALIDATION ERROR ===");
         e.getBindingResult().getAllErrors().forEach(error -> {
             System.err.println("Field: " + error.getObjectName() + " - " + error.getDefaultMessage());
         });
