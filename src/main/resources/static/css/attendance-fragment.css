@@ -99,8 +99,15 @@
   box-sizing: border-box;
 }
 .attendance-card .attendance-actions .attendance-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  display: none;
+}
+.attendance-card .attendance-actions .attendance-btn {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 .attendance-card .attendance-actions.hidden,
 .attendance-card .attendance-actions .hidden,
