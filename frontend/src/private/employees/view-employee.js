@@ -4,8 +4,8 @@ import { initTabPanels} from '../../shared//tabs-handler.js'
 import { displayAlert } from '../../shared/display-alert.js'
 
 const qs = (s) => document.querySelector(s);
-const alertError = qs('.alertError');
-const alertSuccess = qs('.alertSuccess');
+const alertError = qs('.alert-error');
+const alertSuccess = qs('.alert-success');
 
 const cancelViewEmployee = () => {
     // Asumiendo una ruta similar a tu ejemplo de compañías
