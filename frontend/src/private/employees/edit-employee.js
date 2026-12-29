@@ -114,16 +114,20 @@ async function onSubmitEdit(e) {
     });
 
     if (!res.ok) {
-      const msg = await res.text().catch(() => '');
-      throw new Error(msg || 'No se pudo actualizar el empleado');
+        const raw = await res.text().catch(() => '');
+        let msg = raw;
+        try {
+            const data = JSON.parse(raw);
+            msg = data.detail || data.message || data.error;
+        } catch { /* la respuesta no es JSON */ }
+        throw new Error(msg || 'No se pudo actualizar el empleado');
     }
 
     displayAlert(alertSuccess, 'Empleado actualizado correctamente', 2500);
-    setTimeout(() => {
-        navigateTo('/private/employees/table-view');
-    }, 600);
+    setTimeout(() => { navigateTo('/private/employees/table-view'); }, 1500);
   } catch (e2) {
-    if (err) err.textContent = e2.message;
+    console.error('[edit-employee] guardar', e2);
+    displayAlert(alertError, e2.message, 5000);
   }
 }
 

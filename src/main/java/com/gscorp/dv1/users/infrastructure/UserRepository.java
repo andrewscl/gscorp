@@ -158,4 +158,6 @@ public interface UserRepository extends JpaRepository<User, Long>{
         @Param("externalId") UUID externalId
     );
 
+    boolean existsByMailIgnoreCaseAndIdNot(String mail, Long id);
+
 }

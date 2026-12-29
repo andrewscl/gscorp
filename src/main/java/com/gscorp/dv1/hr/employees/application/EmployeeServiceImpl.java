@@ -55,6 +55,7 @@ import com.gscorp.dv1.hr.employees.web.dto.request.EmployeeCreationResult;
 import com.gscorp.dv1.hr.employees.web.dto.request.UpdateEmployeeRequest;
 import com.gscorp.dv1.operations.shiftpatterns.application.ShiftPatternService;
 import com.gscorp.dv1.operations.shiftpatterns.infrastructure.ShiftPattern;
+import com.gscorp.dv1.users.application.UserMailSyncService;
 import com.gscorp.dv1.users.application.UserScopeService;
 import com.gscorp.dv1.users.application.dto.ProjectScope;
 import com.gscorp.dv1.users.infrastructure.User;
@@ -78,6 +79,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final ShiftPatternService shiftPatternService;
     private final CompanyRepository companyRepo;
     private final UserScopeService userScopeService;
+    private final UserMailSyncService userMailSyncService;
 
     @Value("${file.upload-dir}")
     private String uploadDir;
@@ -385,7 +387,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         entity.setFatherSurname(req.getFatherSurname());
         entity.setMotherSurname(req.getMotherSurname());
         entity.setRut(req.getRut());
-        entity.setMail(req.getMail());
+
+        if (req.getMail() != null && !req.getMail().isBlank()) {
+            userMailSyncService.syncMail(entity.getUser(), req.getMail());
+            entity.setMail(req.getMail().trim());
+        }
+
         entity.setPhone(req.getPhone());
         entity.setSecondaryPhone(req.getSecondaryPhone());
         entity.setGender(req.getGender());
@@ -445,8 +452,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         if(photoUrl != null){
         entity.setPhotoUrl(photoUrl);
         }
-        log.debug(req.getProjectExternalIds().toString());
-        List<UUID> selectedProjectExternalIds = req.getProjectExternalIds();
+
+        List<UUID> selectedProjectExternalIds = req.getProjectExternalIds() != null
+                ? req.getProjectExternalIds()
+                : List.of();
+        log.debug("Proyectos seleccionados: {}", selectedProjectExternalIds);
+
         Set<UUID> allowedProjectExternalIds = projectService
                                 .findDtosByCompanyExternalId(entity.getCompany().getExternalId())
                                 .stream()
