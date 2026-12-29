@@ -31,6 +31,7 @@ import com.gscorp.dv1.components.dto.ZoneResolutionResult;
 import com.gscorp.dv1.config.security.SecurityUser;
 import com.gscorp.dv1.enums.DayOfWeek;
 import com.gscorp.dv1.enums.ShiftRequestStatus;
+import com.gscorp.dv1.enums.ShiftRequestType;
 import com.gscorp.dv1.enums.ShiftStatus;
 import com.gscorp.dv1.operations.shiftassignments.application.ShiftAssignmentProcessor;
 import com.gscorp.dv1.operations.shiftrequests.infrastructure.ShiftRequest;
@@ -75,15 +76,26 @@ public class ShiftServiceImpl implements ShiftService {
 
     @Transactional
     public void generateShiftsForNext30days(ShiftRequest shiftRequest, String username, ZoneId zone) {
-        LocalDate start = LocalDate.now();
-        Optional <Shift> lastGeneratedShift = shiftRepository
-            .findFirstByShiftRequestExternalIdOrderByShiftDateDesc(shiftRequest.getExternalId());
+
+        LocalDate today = LocalDate.now(zone);
+        LocalDate start = today;
+        if (shiftRequest.getStartDate() != null && shiftRequest.getStartDate().isAfter(start)) {
+            start = shiftRequest.getStartDate();
+        }
+        Optional<Shift> lastGeneratedShift = shiftRepository
+                .findFirstByShiftRequestExternalIdOrderByShiftDateDesc(shiftRequest.getExternalId());
         if (lastGeneratedShift.isPresent()) {
             LocalDate lastDate = lastGeneratedShift.get().getShiftDate();
-            if (!lastDate.isBefore(start)) {start = lastDate.plusDays(1);}
+            if (!lastDate.isBefore(start)) start = lastDate.plusDays(1);
         }
-        LocalDate end = LocalDate.now().plusDays(30);
-        if ( start.isAfter(end) ) return;
+        LocalDate end = today.plusDays(30);
+        if (shiftRequest.getType() == ShiftRequestType.SPORADIC   // se quita en el paso 6
+                && shiftRequest.getEndDate() != null
+                && shiftRequest.getEndDate().isBefore(end)) {
+            end = shiftRequest.getEndDate();
+        }
+        if (start.isAfter(end)) return;
+
         List<ShiftRequestScheduleProjection> schedules =
                 shiftRequestScheduleRepository.findByShiftRequestId(shiftRequest.getId());
         if(schedules.isEmpty()) return;
