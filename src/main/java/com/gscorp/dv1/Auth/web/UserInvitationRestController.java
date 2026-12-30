@@ -129,25 +129,26 @@ public class UserInvitationRestController {
         return ResponseEntity.ok(message);
     }
 
+
     @PostMapping("/resend-employee-invite")
     public ResponseEntity<String> resendInvitationByEmployeeId(
-        @RequestBody ResendInvitationRequest request) {
-
-        var result = userInvitationService.prepareResendInvitationByEmployeeId(request.employeeExternalId());
-        if (result.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+            @RequestBody ResendInvitationRequest request) {
         try {
+            var result = userInvitationService
+                    .prepareResendInvitationByEmployeeId(request.employeeExternalId());
+            if (result.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
             userInvitationService.executeResendInvitation(result.get());
             return ResponseEntity.ok("Invitación reenviada correctamente");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (IllegalStateException e) {
-            log.error("Error al reenviar la invitación: {}", e.getMessage());
+            log.error("Error al reenviar la invitación", e);
             return ResponseEntity.internalServerError()
                     .body("No se pudo reenviar la invitación: " + e.getMessage());
         }
-
     }
-
 
 
 }

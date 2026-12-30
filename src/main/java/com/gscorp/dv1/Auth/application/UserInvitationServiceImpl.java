@@ -19,6 +19,7 @@ import com.gscorp.dv1.hr.employees.application.EmployeeService;
 import com.gscorp.dv1.hr.employees.web.dto.EmployeeSelectDto;
 import com.gscorp.dv1.services.EmailTemplateUtils;
 import com.gscorp.dv1.services.GmailService;
+import com.gscorp.dv1.users.application.UserMailSyncService;
 import com.gscorp.dv1.users.application.UserService;
 import com.gscorp.dv1.users.infrastructure.User;
 import com.gscorp.dv1.users.infrastructure.UserRepository;
@@ -37,7 +38,8 @@ public class UserInvitationServiceImpl implements UserInvitationService {
     private final EmployeeService employeeService;
     private final UserRepository userRepo;
     private final GmailService gmailService;
-    private final TemplateEngine templateEngine; 
+    private final TemplateEngine templateEngine;
+    private final UserMailSyncService userMailSyncService;
     
     private static final Duration INVITE_TTL = Duration.ofHours(24);
 
@@ -115,6 +117,10 @@ public class UserInvitationServiceImpl implements UserInvitationService {
             .orElseThrow(
                 () -> new IllegalArgumentException("No se encontró un usuario para" + 
                                     "el empleado con ID externo: " + employeeExternalId));
+
+        if (user.getEmployee() != null) {
+            userMailSyncService.syncMail(user, user.getEmployee().getMail());
+        }
 
         PasswordResetToken token = passwordResetTokenService.createToken(user, INVITE_TTL, TokenPurpose.INVITATION);
 

@@ -1,1 +1,0 @@
-import{n}from"../../navigation-handler.js";import"../../auth.js";const a=t=>document.querySelector(t);function r(){n("/private/patrols/create",!0)}function o(){const t=a("#addPatrolBtn");t&&t.addEventListener("click",r)}(function(){o(),a(".patrols-table")?.addEventListener("keydown",e=>{e.key==="Enter"&&e.target.matches("tr[data-path]")&&e.target.click()})})();
